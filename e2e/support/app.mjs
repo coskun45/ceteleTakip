@@ -1,0 +1,81 @@
+// Shared E2E helpers: replaces the Supabase CDN bundle with tests/fake-supabase.js
+// and seeds an in-memory backend. The real backend is never contacted.
+import { test as base, expect } from "@playwright/test";
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
+const FAKE_SUPABASE = readFileSync(path.join(root, "tests", "fake-supabase.js"), "utf8");
+
+export const TEACHER = { id: "teacher-1", email: "ogretmen@test.local", password: "ogretmen123" };
+export const STUDENT = { id: "user-ali", email: "ali@test.local", password: "ali12345" };
+
+export function seed(extraTables = {}) {
+  return {
+    users: [TEACHER, STUDENT],
+    tables: {
+      profiles: [
+        { id: TEACHER.id, full_name: "Ayşe Öğretmen", role: "teacher" },
+        { id: STUDENT.id, full_name: "Ali Yılmaz", role: "student" }
+      ],
+      students: [
+        { id: "stu-ali", user_id: STUDENT.id, full_name: "Ali Yılmaz", grade: 3, quran_level: "Elif Ba" },
+        { id: "stu-ayse", user_id: "user-ayse", full_name: "Ayşe Kaya", grade: 4, quran_level: "Kur'an" }
+      ],
+      activity_settings: [
+        { activity_key: "kuran", activity_name: "Kur'an Okuma", unit: "sayfa", points_per_unit: 2, max_points: 0, max_amount: 0, max_weekly_amount: 0, is_active: true },
+        { activity_key: "namaz", activity_name: "Namaz", unit: "vakit", points_per_unit: 1, max_points: 35, max_amount: 35, max_weekly_amount: 35, is_active: true }
+      ],
+      ...extraTables
+    }
+  };
+}
+
+export const test = base.extend({
+  seedData: [seed(), { option: true }],
+  page: async ({ page, seedData }, use) => {
+    const errors = [];
+    page.on("pageerror", e => errors.push(e.message));
+    // Block any real Supabase traffic.
+    await page.route(/supabase\.co/, route => route.abort());
+    await page.route(/cdn\.jsdelivr\.net\/npm\/@supabase\/supabase-js/, route =>
+      route.fulfill({ contentType: "application/javascript", body: FAKE_SUPABASE })
+    );
+    // Freeze the date (timers keep running) so week/month logic is deterministic.
+    await page.clock.setFixedTime(new Date("2026-11-25T10:00:00+01:00"));
+    await page.addInitScript(s => { window.__FAKE_SUPABASE_SEED__ = s; }, seedData);
+    page.appErrors = errors;
+    await use(page);
+  }
+});
+export { expect };
+
+export async function login(page, { type, email, password }) {
+  await page.goto("/index.html");
+  await page.locator("#agbOnayKutusu").check();
+  await page.locator("#girisTuru").selectOption(type);
+  await page.locator("#email").fill(email);
+  await page.locator("#password").fill(password);
+  await page.locator("#password").press("Enter"); // submits #loginForm
+}
+
+export async function loginTeacher(page) {
+  await login(page, { type: "ogretmen", ...TEACHER });
+  await expect(page.locator("#app")).toBeVisible();
+}
+
+export async function loginStudent(page) {
+  await login(page, { type: "ogrenci", ...STUDENT });
+  await expect(page.locator("#ogrenciPaneli")).toBeVisible();
+}
+
+/** Open a teacher page through the grouped header menu, like a user would. */
+export async function openTeacherPage(page, key) {
+  const chip = page.locator(`#teacherNav [data-tab="${key}"]`).first();
+  if (!(await chip.isVisible())) {
+    const group = await chip.evaluate(el => el.closest(".hnav-group")?.dataset.group);
+    await page.locator(`#teacherNav .hnav-group[data-group="${group}"] > .hnav-btn`).click();
+  }
+  await chip.click();
+}

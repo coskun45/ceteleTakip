@@ -3,7 +3,7 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <title>Gelişim Takip · Akıllı Gelişim Paneli</title>
 <link rel="manifest" href="manifest.json">
@@ -1150,6 +1150,343 @@ table.ezber-matrix-table td {
   padding: 0;
 }
  
+/* ==================== NAVİGASYON (UX) ==================== */
+.brand-left { cursor: pointer; }
+.brand-left:focus-visible { outline: 2px solid #ffffff; outline-offset: 4px; border-radius: 8px; }
+.header-logout-btn {
+  width: auto !important;
+  margin: 0 !important;
+  padding: 6px 12px !important;
+  border-radius: 999px !important;
+  font-size: 12.5px !important;
+  background: rgba(255, 255, 255, 0.12) !important;
+  border: 1px solid rgba(255, 255, 255, 0.35) !important;
+  box-shadow: none !important;
+}
+.header-avatar {
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  color: #0f3d2e;
+  background: #ffffff;
+  border: 2px solid rgba(255, 255, 255, 0.6);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+  user-select: none;
+  cursor: default;
+}
+.crumbs {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 14px;
+  color: var(--muted);
+  min-width: 0;
+}
+.crumbs .crumb-home {
+  background: none !important;
+  color: var(--accent) !important;
+  box-shadow: none !important;
+  padding: 2px 4px !important;
+  font-weight: 700;
+  text-decoration: underline;
+}
+.crumbs .crumb-sep { color: #9bb3a6; }
+.crumbs .crumb-current { font-weight: 800; color: var(--primary-dark); }
+button.secondary { color: #ffffff; }
+.nav-panel {
+  display: block;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  margin-bottom: 14px;
+  box-shadow: var(--shadow-sm);
+}
+.nav-group-items { display: flex; flex-wrap: wrap; gap: 6px; }
+
+/* Header'daki öğretmen menüsü: grup butonları + tıklayınca açılan menüler */
+.header-nav { flex: 1; display: flex; justify-content: center; min-width: 0; background: transparent; border: 0; padding: 0; }
+.header-nav-groups { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: center; }
+.hnav-group { position: relative; }
+header button.hnav-btn {
+  width: auto;
+  margin: 0;
+  padding: 7px 12px;
+  font-size: 13.5px;
+  font-weight: 700;
+  border-radius: 999px;
+  background: transparent;
+  color: #ffffff;
+  border: 1px solid transparent;
+  box-shadow: none;
+  white-space: nowrap;
+}
+header button.hnav-btn:hover { background: rgba(255, 255, 255, 0.14); transform: none; }
+header button.hnav-btn[aria-expanded="true"] { background: rgba(255, 255, 255, 0.22); border-color: rgba(255, 255, 255, 0.4); }
+header button.hnav-btn.active,
+header button.hnav-btn[aria-current="page"] { background: #ffffff; color: var(--primary-dark); }
+.hnav-caret { font-size: 10px; margin-left: 3px; opacity: 0.8; }
+.hnav-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  min-width: 220px;
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: 0 18px 40px rgba(15, 61, 46, 0.22);
+  padding: 6px;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  text-align: left;
+}
+.hnav-menu[hidden] { display: none; }
+.hnav-menu button.nav-chip {
+  width: 100%;
+  margin: 0;
+  padding: 9px 12px;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: left;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--primary-dark);
+  border: 0;
+  box-shadow: none;
+}
+.hnav-menu button.nav-chip:hover { background: var(--surface-2); transform: none; }
+.hnav-menu button.nav-chip[aria-current="page"] { background: linear-gradient(135deg, #15803d, #0f766e); color: #ffffff; }
+.hnav-menu button.nav-chip.danger-chip { color: var(--danger); border-top: 1px solid var(--border); border-radius: 0 0 10px 10px; margin-top: 4px; }
+.hnav-menu button.nav-chip.danger-chip[aria-current="page"] { background: var(--danger); color: #ffffff; }
+
+@media (max-width: 900px) {
+  .header-nav { order: 3; flex-basis: 100%; }
+  .hnav-group { position: static; }
+  .hnav-menu { left: 12px; right: 12px; top: auto; margin-top: 8px; }
+}
+.nav-panel button.nav-chip {
+  width: auto;
+  margin: 0;
+  padding: 7px 11px;
+  font-size: 13px;
+  font-weight: 700;
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--primary-dark);
+  border: 1px solid var(--border);
+  box-shadow: none;
+}
+.nav-panel button.nav-chip:hover { border-color: var(--primary-strong); transform: none; }
+.nav-panel button.nav-chip[aria-current="page"] {
+  background: linear-gradient(135deg, #15803d, #0f766e);
+  color: #ffffff;
+  border-color: transparent;
+}
+.nav-panel button.nav-chip.danger-chip { color: var(--danger); border-color: #fecaca; background: #fff5f5; }
+.nav-panel button.nav-chip.danger-chip[aria-current="page"] { background: var(--danger); color: #ffffff; }
+.nav-panel.student-nav .nav-group-items {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  scrollbar-width: thin;
+}
+.nav-panel.student-nav .nav-chip { white-space: nowrap; flex-shrink: 0; }
+.quick-actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 10px;
+  margin-top: 14px;
+}
+.quick-actions button { margin: 0; text-align: left; padding: 12px 14px; }
+.quick-actions .qa-count {
+  display: inline-block;
+  background: #ffffff;
+  color: var(--primary-dark);
+  border-radius: 999px;
+  padding: 0 8px;
+  margin-left: 4px;
+  font-size: 12px;
+}
+.login-agb summary { cursor: pointer; font-weight: 700; color: var(--accent); margin-top: 6px; }
+main .card, main [id] { scroll-margin-top: 84px; }
+
+/* ===== Ödev / mesaj arama ===== */
+.hw-search-row { display: flex; flex-direction: column; gap: 4px; margin: 10px 0; }
+.hw-search-row .hw-search-input { width: 100%; margin: 0; }
+.hw-search-info { color: var(--muted, #64748b); min-height: 1em; }
+
+/* ===== Mesaj balonları (öğrenci ↔ öğretmen) ===== */
+.msg-thread { display: flex; flex-direction: column; gap: 10px; margin: 12px 0 4px; }
+.msg-row { display: flex; align-items: flex-end; gap: 8px; max-width: 100%; }
+.msg-row.is-self { flex-direction: row-reverse; }
+.msg-avatar {
+  flex: 0 0 34px; width: 34px; height: 34px; border-radius: 50%;
+  display: grid; place-items: center; font-size: 17px;
+  border: 2px solid #ffffff; box-shadow: var(--shadow-sm);
+}
+.from-teacher .msg-avatar { background: #dcfce7; }
+.from-student .msg-avatar { background: #e0f2fe; }
+.msg-bubble {
+  min-width: 0; max-width: min(560px, 86%);
+  padding: 10px 13px; border-radius: 16px;
+  border: 1px solid var(--border); background: #ffffff;
+  box-shadow: var(--shadow-sm); overflow-wrap: anywhere;
+}
+.from-teacher .msg-bubble { background: #f0fdf4; border-color: #bbf7d0; border-bottom-left-radius: 4px; }
+.from-student .msg-bubble { background: #f0f9ff; border-color: #bae6fd; border-bottom-left-radius: 4px; }
+.msg-row.is-self .msg-bubble { border-bottom-left-radius: 16px; border-bottom-right-radius: 4px; }
+.msg-head { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-bottom: 4px; font-size: 12px; color: var(--muted); }
+.msg-sender {
+  font-weight: 800; font-size: 11.5px; letter-spacing: .02em; text-transform: uppercase;
+  padding: 2px 8px; border-radius: 999px;
+}
+.from-teacher .msg-sender { background: #15803d; color: #ffffff; }
+.from-student .msg-sender { background: #0369a1; color: #ffffff; }
+.msg-name { font-weight: 700; color: var(--text); }
+.msg-tag { font-weight: 700; padding: 1px 7px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border); color: var(--primary-dark); }
+.msg-tag.tag-revise { background: #fef2f2; border-color: #fecaca; color: #991b1b; }
+.msg-tag.tag-done { background: #ecfdf5; border-color: #a7f3d0; color: #065f46; }
+.msg-time { margin-left: auto; font-size: 11.5px; }
+.msg-body p { margin: 4px 0; }
+.msg-body > :last-child { margin-bottom: 0; }
+.msg-status { align-self: center; font-size: 12.5px; font-weight: 700; color: var(--muted); background: var(--surface-2); border: 1px dashed var(--border); padding: 4px 12px; border-radius: 999px; }
+
+/* ===== Öğrenci arayüzü: sol kenar çubuğu ===== */
+main:has(> #ogrenciPaneli:not([style*="none"])) { max-width: 1200px; }
+.student-shell { display: grid; grid-template-columns: 248px minmax(0, 1fr); gap: 20px; align-items: start; }
+.student-sidebar {
+  position: sticky; top: 84px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  box-shadow: var(--shadow-sm); padding: 14px; display: flex; flex-direction: column; gap: 12px;
+  max-height: calc(100vh - 100px); overflow-y: auto;
+}
+.side-profile { display: flex; align-items: center; gap: 10px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+.side-avatar {
+  flex: 0 0 42px; width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center;
+  font-size: 20px; background: linear-gradient(135deg, #15803d, #0f766e); color: #ffffff;
+}
+.side-profile h2 { margin: 0; font-size: 15px; line-height: 1.25; color: var(--primary-dark); }
+.side-profile .side-sub { font-size: 12px; color: var(--muted); }
+.side-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.side-stat { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 6px 8px; font-size: 11.5px; color: var(--muted); }
+main #ogrenciPaneli { background: transparent; }
+.student-sidebar #ogrenciAdi {
+  background: none; color: var(--primary-dark); padding: 0; margin: 0;
+  border-radius: 0; box-shadow: none; text-align: left; font-size: 15px; line-height: 1.3;
+}
+.student-sidebar #ogrenciSinif,
+.student-sidebar #ogrenciSeviye {
+  display: inline; background: none; border: 0; padding: 0; margin: 0;
+  border-radius: 0; color: inherit;
+}
+.side-stat { min-width: 0; }
+.student-sidebar .side-stat #ogrenciSeviye { display: block; color: var(--primary-dark); font-weight: 800; }
+.side-stat b { display: block; font-size: 13px; color: var(--primary-dark); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nav-panel.student-nav { background: transparent; border: 0; box-shadow: none; padding: 0; margin: 0; }
+.nav-panel.student-nav .nav-group-title { font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 10px 8px 4px; }
+.nav-panel.student-nav .nav-group:first-child .nav-group-title { margin-top: 0; }
+.nav-panel.student-nav .nav-group-items { flex-direction: column; flex-wrap: nowrap; gap: 2px; overflow: visible; padding: 0; }
+.nav-panel.student-nav button.nav-chip {
+  width: 100%; display: flex; align-items: center; gap: 10px; text-align: left;
+  padding: 9px 10px; border-radius: 10px; border: 0; background: transparent;
+  font-size: 14px; white-space: nowrap;
+}
+.nav-panel.student-nav button.nav-chip:hover { background: var(--surface-2); }
+.nav-panel.student-nav button.nav-chip[aria-current="page"] { background: linear-gradient(135deg, #15803d, #0f766e); color: #ffffff; box-shadow: 0 6px 14px rgba(15, 118, 110, .25); }
+.nav-panel.student-nav .side-ico { width: 22px; text-align: center; font-size: 16px; }
+.student-main { min-width: 0; }
+#studentPageNav { padding: 12px 16px; }
+#studentPageNav .crumbs { display: none; }
+#studentPageNav .page-nav-title { display: block; text-align: left; font-size: 18px; margin: 0; flex: 1; }
+.student-main .motivation-banner { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)) !important; gap: 10px; }
+.student-main .motivation-card { padding: 12px 14px; }
+.student-main .motivation-big-number { font-size: 26px; }
+
+/* ===== Öğrenci UX: çetele kartları ===== */
+.tracker-card { transition: border-color .2s, background .2s; }
+.tracker-card.goal-met { border-color: #86efac; background: #f0fdf4; }
+.tracker-card .tracker-name { margin: 0; font-size: 15px; }
+.tracker-progress { height: 8px; border-radius: 999px; background: #e2ece6; overflow: hidden; margin-top: 10px; }
+.tracker-progress-fill { height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, #15803d, #0f766e); transition: width .25s ease; }
+.tracker-card.goal-met .tracker-progress-fill { background: #16a34a; }
+.tracker-progress-label { display: block; margin-top: 4px; font-weight: 700; }
+.tracker-card.goal-met .tracker-progress-label { color: #166534; }
+.tracker-input-row { display: flex; align-items: center; gap: 8px; }
+.tracker-input-row .tracker-input { flex: 1; font-size: 18px; font-weight: 700; }
+.tracker-unit { color: var(--muted); font-weight: 700; font-size: 13px; white-space: nowrap; }
+.tracker-card .quick-add-row { grid-template-columns: repeat(3, 1fr) auto; }
+.tracker-card .quick-add-row button { min-height: 42px; font-size: 15px; font-weight: 800; }
+button.link-btn {
+  width: auto; margin: 0; padding: 6px 10px; background: transparent; color: var(--accent);
+  border: 0; box-shadow: none; font-size: 13px; font-weight: 700; text-decoration: underline;
+}
+button.link-btn:hover { background: var(--surface-2); transform: none; }
+.tracker-card .quick-add-row button.link-btn { min-height: 42px; font-size: 13px; color: var(--muted); }
+.tracker-save-bar {
+  position: sticky; bottom: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; flex-wrap: wrap; margin: 12px -4px 0; padding: 10px 4px;
+  background: linear-gradient(180deg, rgba(255,255,255,0), var(--surface) 30%);
+}
+.tracker-save-bar button { width: auto; margin: 0; flex: 0 1 auto; }
+.tracker-dirty { font-weight: 700; }
+.tracker-dirty.is-dirty { color: var(--accent-warm); }
+.tracker-save-bar.is-dirty button { box-shadow: 0 0 0 3px rgba(217, 119, 6, .25); }
+button[aria-busy="true"] { opacity: .75; cursor: progress; }
+.popup-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+.popup-actions button { width: auto; margin: 0; }
+
+/* ===== Öğrenci UX: ödevler ===== */
+.due-chip { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 700; background: var(--surface-2); border: 1px solid var(--border); color: var(--primary-dark); white-space: nowrap; }
+.due-chip.due-soon { background: #fef3c7; border-color: #fcd34d; color: #92400e; }
+.due-chip.due-late { background: #fee2e2; border-color: #fca5a5; color: #991b1b; }
+.hw-submit-context { margin: 8px 0 4px; padding: 10px 12px; border-radius: 12px; background: var(--surface-2); border: 1px dashed var(--border); }
+#ogrOdevGonderKart.no-hw-selected .hw-submit-fields { opacity: .55; }
+.file-pick-list { margin: 4px 0; padding-left: 18px; font-size: 13.5px; }
+.rec-indicator { margin: 6px 0; font-weight: 800; color: var(--danger); }
+.form-msg.is-success { color: #166534; font-weight: 700; }
+.form-msg.is-error { color: var(--danger); font-weight: 700; }
+button.summary-pill { width: auto; margin: 0; cursor: pointer; box-shadow: none; }
+button.summary-pill:hover { filter: brightness(.97); transform: none; }
+
+/* ===== Öğrenci UX: gezinme rozeti & odak ===== */
+.nav-badge { margin-left: auto; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: var(--danger); color: #ffffff; font-size: 11.5px; font-weight: 800; display: inline-grid; place-items: center; }
+.nav-badge[hidden] { display: none; }
+#ogrenciPaneli :is(button, input, select, textarea, [role="button"]):focus-visible { outline: 3px solid #0284c7; outline-offset: 2px; }
+#ogrenciPaneli .motivation-card:hover { border-color: var(--primary-strong); }
+
+@media (max-width: 860px) {
+  .student-shell { grid-template-columns: 1fr; gap: 12px; }
+  .student-sidebar { position: sticky; top: 0; z-index: 20; max-height: none; padding: 8px 10px; gap: 8px; border-radius: 14px; }
+  .side-profile { padding-bottom: 8px; }
+  .side-avatar { width: 34px; height: 34px; flex-basis: 34px; font-size: 16px; }
+  .side-stats { display: none; }
+  .nav-panel.student-nav .nav-groups { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: thin; padding-bottom: 2px; }
+  .nav-panel.student-nav .nav-group-title { display: none; }
+  .nav-panel.student-nav .nav-group-items { flex-direction: row; }
+  .nav-panel.student-nav button.nav-chip { width: auto; padding: 8px 12px; border-radius: 999px; background: var(--surface-2); font-size: 13px; }
+  .msg-bubble { max-width: 90%; }
+  #studentPageNav { flex-wrap: nowrap; padding: 8px 12px; }
+  #studentPageNav .page-nav-title { font-size: 16px; }
+  #studentPageNav .home-btn { width: auto !important; flex-shrink: 0; }
+}
+
+
+@media (max-width: 560px) {
+  .header-badge { display: none; }
+  .page-nav-bar .home-btn { width: 100% !important; }
+}
+
 @media (max-width: 560px) {
   .audio-row, .two-col-grid {
     grid-template-columns: 1fr;
@@ -1233,20 +1570,313 @@ table.ezber-matrix-table td {
     transform: scale(1) translateY(0);
   }
 }
+/* ==================== MOBİL (≤760px) ==================== */
+/* Alt sekme çubuğu ve alt sayfa masaüstünde gizli. */
+.m-tabbar, .m-sheet { display: none; }
+body { min-height: 100dvh; -webkit-tap-highlight-color: rgba(21, 128, 61, 0.12); }
+button, [role="button"], a, label, select, input { touch-action: manipulation; }
+
+/* Dokunmatik cihazlarda hover efektleri "takılı" kalmasın. */
+@media (hover: none) {
+  button:hover, .student-mini-card:hover { transform: none; filter: none; }
+  .card:hover { box-shadow: var(--shadow-sm); }
+}
+
+/* Tablet (761–860px): öğrenci menüsü yatay kaydırmalı çipler yerine açılır menü. */
+.student-nav-toggle { display: none; }
+@media (max-width: 860px) {
+  .student-sidebar { position: relative; top: auto; z-index: 25; overflow: visible; max-height: none; }
+  .student-nav-toggle {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    width: 100%; min-height: 46px; margin: 0; padding: 10px 14px; border-radius: 12px;
+    background: var(--surface-2); color: var(--primary-dark); border: 1px solid var(--border);
+    box-shadow: none; font-size: 15px; font-weight: 800; text-align: left;
+  }
+  .student-nav-toggle:hover { transform: none; filter: none; border-color: var(--primary-strong); }
+  .snt-label { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .snt-caret { font-size: 11px; transition: transform .18s ease; }
+  #studentNav.is-open .snt-caret { transform: rotate(180deg); }
+  .nav-panel.student-nav .nav-groups,
+  .nav-panel.student-nav .nav-group-items { display: none; }
+  #studentNav.is-open .nav-groups {
+    display: flex; flex-direction: column; gap: 2px; overflow: visible;
+    position: absolute; left: 10px; right: 10px; top: calc(100% - 4px); z-index: 26;
+    background: #ffffff; border: 1px solid var(--border); border-radius: 14px; padding: 6px;
+    box-shadow: 0 18px 40px rgba(15, 61, 46, 0.22); max-height: 70vh; overflow-y: auto;
+  }
+  #studentNav.is-open .nav-group-title { display: block; margin: 8px 10px 2px; }
+  #studentNav.is-open .nav-group-items { display: flex; flex-direction: column; gap: 2px; }
+  #studentNav.is-open button.nav-chip {
+    width: 100%; min-height: 46px; padding: 10px 12px; border-radius: 10px;
+    background: transparent; font-size: 15px;
+  }
+  #studentNav.is-open button.nav-chip[aria-current="page"] { background: linear-gradient(135deg, #15803d, #0f766e); color: #ffffff; }
+}
+
+@media (max-width: 760px) {
+  :root { --m-tabbar-h: 62px; --m-header-h: 56px; }
+  html { -webkit-text-size-adjust: 100%; }
+
+  /* --- Header: tek satır, kompakt --- */
+  header {
+    flex-wrap: nowrap;
+    padding: calc(8px + env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 8px max(12px, env(safe-area-inset-left));
+    min-height: var(--m-header-h);
+    font-size: 17px;
+  }
+  .brand-left { min-width: 0; gap: 8px; }
+  .brand-left > span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .brand-icon-badge { width: 34px; height: 34px; border-radius: 10px; font-size: 18px; }
+  .header-right-group { flex-wrap: nowrap; gap: 6px; flex-shrink: 0; }
+  .header-badge, .hdr-label { display: none; }
+  .notif-bell-btn, .header-logout-btn {
+    min-width: 44px; min-height: 44px; padding: 0 10px !important;
+    justify-content: center; font-size: 18px !important; gap: 2px;
+  }
+  .notif-bell-btn .notif-count-pill { font-size: 10.5px; padding: 0 5px; min-width: 16px; }
+  .header-avatar { width: 32px; height: 32px; flex-basis: 32px; font-size: 12px; }
+  body.has-m-tabbar #teacherNav { display: none !important; }
+
+  /* --- Sayfa iskeleti --- */
+  main {
+    margin: 12px auto 24px;
+    padding: 0 max(12px, env(safe-area-inset-right)) 0 max(12px, env(safe-area-inset-left));
+  }
+  body.has-m-tabbar main { padding-bottom: calc(var(--m-tabbar-h) + env(safe-area-inset-bottom) + 16px); }
+  main .card, main [id] { scroll-margin-top: calc(var(--m-header-h) + 12px); }
+  .card { padding: 16px 14px; border-radius: 16px; margin: 12px 0; }
+  .card .card { padding: 14px 12px; }
+  h2 { font-size: 19px; line-height: 1.3; }
+  h3 { font-size: 16px; line-height: 1.35; }
+
+  /* --- Formlar: iOS yakınlaştırmasını engelle, dokunma alanları >=44px --- */
+  input, select, textarea { font-size: 16px; min-height: 46px; }
+  input[type="checkbox"], input[type="radio"] { min-height: 0; width: 22px !important; height: 22px; }
+  input[type="file"] { padding: 10px; font-size: 14px; }
+  button { min-height: 44px; }
+  textarea { min-height: 110px; }
+
+  /* --- Sayfa başlığı çubuğu: breadcrumb yerine başlık; Ana Sayfa alt çubukta --- */
+  /* Konum alt çubukta görünür ve her kartın kendi başlığı var: çubuğu yalnızca ekran okuyucuya bırak. */
+  body.has-m-tabbar .page-nav-bar {
+    position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+  }
+
+  /* --- Öğretmen: sınıf filtresi, özet, öğrenci kartları --- */
+  .class-bar { padding: 12px 14px; gap: 8px; }
+  .class-bar > div { min-width: 0; }
+  .class-bar select { width: 100%; min-width: 0; }
+  .quick-actions { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .quick-actions button { padding: 12px; font-size: 14px; line-height: 1.3; min-height: 64px; }
+  .kpi-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .kpi-box { padding: 12px; }
+  .kpi-label { font-size: 11px; }
+  .kpi-value, #teacherSummaryBox .kpi-value { font-size: 22px; }
+  .student-mini-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .student-mini-card { min-height: 72px; }
+  .student-detail-panel { padding: 12px; }
+  .student-action-go-btn { min-height: 44px; padding: 10px 14px !important; font-size: 14px !important; }
+  .two-col-grid, .audio-row { grid-template-columns: 1fr; gap: 0 10px; }
+  .attendance-row { flex-direction: column; align-items: stretch; gap: 6px; padding: 10px 12px; }
+  .attendance-row select { width: 100%; min-width: 0; }
+  .profile-info > span { font-size: 13px; padding: 6px 11px; }
+  /* JS'in ürettiği satır içi sabit genişlikler taşmasın. */
+  #app [style*="min-width"], #ogrenciPaneli [style*="min-width"] { min-width: 0 !important; max-width: 100%; }
+  .activity-item-card, .ezber-edit-card { padding: 12px; }
+  .activity-item-card input[type="number"] { max-width: 100%; }
+
+  /* --- Öğrenci: kenar çubuğu -> kompakt profil satırı; menü alt çubukta --- */
+  .student-shell { grid-template-columns: 1fr; gap: 10px; }
+  body.has-m-tabbar .student-sidebar {
+    position: static; max-height: none; padding: 10px 12px; gap: 0; border-radius: 14px;
+    flex-direction: row; align-items: center;
+  }
+  body.has-m-tabbar .student-sidebar .student-nav { display: none; }
+  body.has-m-tabbar .side-profile { border-bottom: 0; padding-bottom: 0; flex: 1; min-width: 0; }
+  body.has-m-tabbar .student-sidebar #ogrenciAdi { font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  body.has-m-tabbar .side-stats { display: none; }
+  .side-avatar { width: 36px; height: 36px; flex-basis: 36px; font-size: 17px; }
+  #studentPageNav { padding: 10px 14px; }
+  .motivation-banner,
+  .student-main .motivation-banner,
+  #studentMotivationBanner { grid-template-columns: 1fr 1fr !important; gap: 8px; margin: 10px 0; }
+  .motivation-card, .student-main .motivation-card { padding: 10px; border-width: 1.5px; border-radius: 14px; }
+  .motivation-label { font-size: 10.5px; letter-spacing: 0.2px; line-height: 1.3; }
+  .motivation-big-number, .student-main .motivation-big-number { font-size: 24px; margin: 4px 0 2px; }
+  .motivation-sub { font-size: 11.5px; line-height: 1.3; }
+  .notif-box { padding: 12px 14px; }
+
+  /* Çetele */
+  .week-strip-wrap { padding: 10px 8px; }
+  .week-days-grid { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+  .week-day-btn { padding: 6px 0; min-height: 52px; font-size: 11px; border-radius: 10px; }
+  .tracker-card .quick-add-row { grid-template-columns: repeat(3, 1fr) auto; gap: 6px; }
+  .tracker-card .quick-add-row button { min-height: 44px; }
+  .tracker-input-row .tracker-input { min-height: 48px; }
+  .tracker-save-bar {
+    bottom: calc(var(--m-tabbar-h) + env(safe-area-inset-bottom));
+    margin: 12px -14px -16px; padding: 10px 14px 12px; flex-wrap: nowrap;
+    background: rgba(255, 255, 255, 0.96); border-top: 1px solid var(--border);
+    backdrop-filter: blur(8px); border-radius: 0 0 16px 16px;
+  }
+  .tracker-save-bar .tracker-dirty { flex: 1 1 auto; font-size: 12px; line-height: 1.3; min-width: 0; }
+  .tracker-save-bar button { flex: 0 1 auto; padding: 12px 14px; font-size: 15px; }
+  .summary-pills-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .summary-pills-row .summary-pill { justify-content: center; font-size: 12.5px; padding: 8px 6px; text-align: center; }
+  body:not(.has-m-tabbar) .tracker-save-bar { bottom: env(safe-area-inset-bottom); }
+
+  /* Ödevler & mesajlar */
+  .hw-bucket-header-btn, .date-group-toggle-btn, .sub-accordion-btn { min-height: 50px; }
+  .hw-bucket-body, .date-group-body, .sub-accordion-body { padding: 10px; }
+  .msg-bubble { max-width: 88%; }
+  .msg-avatar { flex-basis: 30px; width: 30px; height: 30px; font-size: 15px; }
+  .summary-pill { padding: 8px 12px; }
+  button.summary-pill { min-height: 40px; }
+
+  /* --- Tablolar -> kart görünümü --- */
+  .lesson-table-wrap { border: 0; background: transparent; overflow: visible; }
+  table.lesson-table { min-width: 0; display: block; }
+  table.lesson-table thead { display: none; }
+  table.lesson-table tbody { display: grid; gap: 10px; }
+  table.lesson-table tr {
+    display: block; background: #ffffff; border: 1px solid var(--border);
+    border-radius: 14px; padding: 6px 12px; box-shadow: var(--shadow-sm);
+  }
+  table.lesson-table td {
+    display: grid; grid-template-columns: minmax(88px, 34%) minmax(0, 1fr); gap: 10px;
+    padding: 8px 0; border-bottom: 1px dashed var(--border); overflow-wrap: anywhere;
+  }
+  table.lesson-table tr td:last-child { border-bottom: 0; }
+  table.lesson-table td::before {
+    content: attr(data-label); font-size: 12px; font-weight: 800; color: var(--muted);
+    text-transform: uppercase; letter-spacing: .02em; line-height: 1.4;
+  }
+  table.lesson-table td:not([data-label]) { display: block; }
+  table.lesson-table td:not([data-label])::before { content: none; }
+  table.lesson-table td:has(> button) { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  table.lesson-table td:has(> button)::before { flex: 0 0 100%; }
+  table.lesson-table td button { flex: 1 1 120px; width: auto; min-height: 44px; margin: 0 !important; font-size: 14px !important; }
+
+  /* Ezber matrisi: yatay kaydırma kalır, kaydırılabildiği gösterilir. */
+  .matrix-scroll-wrap { -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
+  .matrix-scroll-wrap::before {
+    content: "← Tabloyu yana kaydırabilirsin →"; display: block; position: sticky; left: 0;
+    font-size: 11.5px; font-weight: 700; color: var(--muted); padding: 6px 10px;
+  }
+  table.ezber-matrix-table { min-width: 0; width: auto; }
+  .matrix-item-cell, .matrix-reached-label, .matrix-legend-cell { min-width: 110px; max-width: 130px; }
+  .matrix-editable-input { min-height: 40px; width: 52px !important; font-size: 16px !important; }
+
+  /* --- Toast: alt-orta, sekme çubuğunun üstünde --- */
+  .toast-banner {
+    top: auto; left: 12px; right: 12px; max-width: none; text-align: center;
+    bottom: calc(env(safe-area-inset-bottom) + 16px);
+    transform: translateY(10px);
+  }
+  body.has-m-tabbar .toast-banner { bottom: calc(var(--m-tabbar-h) + env(safe-area-inset-bottom) + 12px); }
+  .toast-banner.show { transform: translateY(0); }
+
+  /* --- Popup -> alt sayfa --- */
+  .popup-backdrop { align-items: flex-end; padding: 0; }
+  .popup-card {
+    max-width: none; border-radius: 22px 22px 0 0; border-bottom: 0;
+    padding: 22px 18px calc(18px + env(safe-area-inset-bottom));
+    animation: mSheetUp .24s ease-out;
+  }
+  .popup-actions { flex-direction: column-reverse; }
+  .popup-actions button { width: 100%; }
+
+  /* --- Alt sekme çubuğu --- */
+  .m-tabbar:not([hidden]) {
+    display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+    background: rgba(255, 255, 255, 0.97); backdrop-filter: blur(12px);
+    border-top: 1px solid var(--border); box-shadow: 0 -6px 20px rgba(16, 59, 44, 0.08);
+    padding: 4px max(4px, env(safe-area-inset-right)) env(safe-area-inset-bottom) max(4px, env(safe-area-inset-left));
+  }
+  .m-tabbar .m-tab {
+    flex: 1 1 0; min-width: 0; height: var(--m-tabbar-h); min-height: 0; margin: 0; padding: 6px 2px;
+    background: transparent; color: var(--muted); border: 0; border-radius: 12px; box-shadow: none;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    font-size: 11px; font-weight: 700; line-height: 1.15;
+  }
+  .m-tabbar .m-tab:active { background: var(--surface-2); transform: none; }
+  .m-tab-ico {
+    position: relative; font-size: 20px; line-height: 1; width: 52px; height: 30px; border-radius: 999px;
+    display: grid; place-items: center; transition: background .18s ease;
+  }
+  .m-tab-text { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .m-tabbar .m-tab[aria-current="page"] { color: var(--primary-dark); font-weight: 800; }
+  .m-tabbar .m-tab[aria-current="page"] .m-tab-ico { background: #d1fae5; }
+  .m-tabbar .m-tab[aria-expanded="true"] .m-tab-ico { background: var(--surface-2); }
+  .m-tab .m-badge {
+    position: absolute; top: -4px; right: 4px; margin: 0; min-width: 18px; height: 18px;
+    font-size: 10.5px; padding: 0 5px; border: 2px solid #ffffff; box-sizing: content-box;
+  }
+
+  /* --- Alt sayfa (bottom sheet) --- */
+  .m-sheet:not([hidden]) { display: block; position: fixed; inset: 0; z-index: 9000; }
+  .m-sheet-backdrop { position: absolute; inset: 0; background: rgba(15, 23, 42, 0.45); animation: mFade .2s ease-out; }
+  .m-sheet-panel {
+    position: absolute; left: 0; right: 0; bottom: 0; max-height: 82dvh; overflow-y: auto;
+    background: #ffffff; border-radius: 22px 22px 0 0; box-shadow: 0 -16px 40px rgba(15, 23, 42, 0.25);
+    padding: 6px 12px calc(14px + env(safe-area-inset-bottom)); animation: mSheetUp .24s ease-out;
+    overscroll-behavior: contain;
+  }
+  .m-sheet-handle { width: 40px; height: 5px; border-radius: 999px; background: #cbd5e1; margin: 4px auto 6px; }
+  .m-sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 4px 8px; }
+  .m-sheet-head h2 { margin: 0; font-size: 17px; }
+  .m-sheet-close {
+    width: 40px; height: 40px; min-height: 0; margin: 0; padding: 0; border-radius: 999px;
+    background: var(--surface-2); color: var(--primary-dark); border: 1px solid var(--border); box-shadow: none; font-size: 16px;
+  }
+  .m-sheet-list { display: flex; flex-direction: column; gap: 4px; }
+  .m-sheet-item {
+    display: flex; align-items: center; gap: 12px; width: 100%; min-height: 54px; margin: 0;
+    padding: 10px 12px; border-radius: 14px; text-align: left; font-size: 16px; font-weight: 700;
+    background: transparent; color: var(--text); border: 0; box-shadow: none;
+  }
+  .m-sheet-item:active { background: var(--surface-2); transform: none; }
+  .m-sheet-item[aria-current="page"] { background: #ecfdf5; color: var(--primary-dark); box-shadow: inset 3px 0 0 var(--primary-strong); }
+  .m-sheet-item.is-danger { color: var(--danger); }
+  .m-sheet-ico { width: 38px; height: 38px; flex: 0 0 38px; border-radius: 12px; background: var(--surface-2); display: grid; place-items: center; font-size: 19px; }
+  .m-sheet-text { flex: 1; min-width: 0; }
+  .m-sheet-chev { color: #94a3b8; font-size: 22px; line-height: 1; }
+  body.m-sheet-open { overflow: hidden; }
+}
+
+@media (max-width: 380px) {
+  .quick-actions { grid-template-columns: 1fr; }
+  .quick-actions button { min-height: 52px; }
+  .m-tabbar .m-tab { font-size: 10.5px; }
+  .m-tab-ico { width: 46px; }
+  table.lesson-table td { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+}
+
+@keyframes mSheetUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+@keyframes mFade { from { opacity: 0; } to { opacity: 1; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
 </style>
 </head>
 <body>
 <header>
-<div class="brand-left">
+<div class="brand-left" role="link" tabindex="0" title="Ana sayfaya dön" onclick="goHome()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();goHome();}">
   <span id="headerAppIconBadge" class="brand-icon-badge">🚀</span>
   <span>Gelişim Takip</span>
 </div>
+<nav class="header-nav" id="teacherNav" aria-label="Öğretmen menüsü" style="display:none;">
+  <div class="header-nav-groups" id="teacherNavGroups"></div>
+</nav>
 <div class="header-right-group">
-  <button type="button" class="notif-bell-btn" onclick="openNotificationCenter()">
-    <span>🔔 Bildirimler</span>
+  <button type="button" id="headerNotifBtn" class="notif-bell-btn" aria-label="Bildirimler" onclick="openNotificationCenter()" style="display:none;">
+    <span aria-hidden="true">🔔</span><span class="hdr-label">Bildirimler</span>
     <span id="headerNotifCount" class="notif-count-pill">0</span>
   </button>
-  <span class="header-badge">Akıllı Gelişim & Seri v6.3</span>
+  <button type="button" id="headerLogoutBtn" class="header-logout-btn" onclick="logout()" aria-label="Çıkış yap" style="display:none;"><span aria-hidden="true">🚪</span><span class="hdr-label">Çıkış</span></button>
+  <div id="headerAvatar" class="header-avatar" role="img" aria-label="Profil" title="" style="display:none;"></div>
 </div>
 </header>
  
@@ -1259,72 +1889,64 @@ table.ezber-matrix-table td {
   <h2>✨ Hoş Geldin! Giriş Yap</h2>
   <p><small>Öğretmen veya öğrenci hesabınla giriş yaparak hedeflerini, ödevlerini ve gelişimini yönet. Herkes kendi hesabıyla giriş yapmalıdır.</small></p>
 
-  <div class="notif-box" style="margin:12px 0;">
-    <strong>📜 AGB &amp; Datenschutzordnung (Kullanım Koşulları ve Veri Koruma Bilgilendirmesi)</strong>
-    <p style="margin:6px 0 0;font-size:13.5px;">
-      Bu uygulamada kimsenin kişisel/şahsi bilgisi (Kimlik numarası, soyadı, e-posta, IP adresi, ev adresi vb.) toplanmaz veya kaydedilmez; yalnızca giriş doğrulaması için gerekli teknik oturum (e-posta ve şifre) kullanılır. Uygulamayı kullanarak kurallara (AGB) ve veri koruma ilkelerine (Datenschutzordnung) uymayı kabul edersiniz.
-    </p>
-    <label style="display:flex;align-items:center;gap:8px;margin-top:10px;cursor:pointer;font-weight:800;">
-      <input id="agbOnayKutusu" type="checkbox" style="width:auto;margin:0;padding:0;">
-      <span>AGB ve Datenschutzordnung metnini okudum, anladım ve kabul ediyorum. *</span>
-    </label>
-  </div>
- 
+  <form id="loginForm" onsubmit="event.preventDefault(); girisYap();" novalidate>
+  <label for="girisTuru">1. Kim olarak giriş yapıyorsun?</label>
   <select id="girisTuru">
     <option value="">Giriş türünü seçin</option>
     <option value="ogretmen">👩‍🏫 Öğretmen Girişi</option>
     <option value="ogrenci">🎓 Öğrenci Girişi</option>
   </select>
- 
-  <input id="email" type="email" placeholder="E-posta adresi" autocomplete="off" data-lpignore="true">
+
+  <label for="email">2. Hesap bilgilerin</label>
+  <input id="email" type="email" inputmode="email" autocapitalize="off" spellcheck="false" placeholder="E-posta adresi" autocomplete="off" data-lpignore="true">
   <input id="password" type="password" placeholder="Şifre" autocomplete="off" data-lpignore="true">
- 
-  <button type="button" onclick="girisYap()">Giriş Yap →</button>
-  <p id="message" style="color:var(--danger);font-weight:700;"></p>
+
+  <div class="notif-box login-agb" style="margin:12px 0;">
+    <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:800;">
+      <input id="agbOnayKutusu" type="checkbox" style="width:auto;margin:0;padding:0;">
+      <span>3. AGB ve Datenschutzordnung metnini okudum, anladım ve kabul ediyorum. *</span>
+    </label>
+    <details>
+      <summary>📜 Metni oku (Kullanım Koşulları ve Veri Koruma)</summary>
+      <p style="margin:6px 0 0;font-size:13.5px;">
+        Bu uygulamada kimsenin kişisel/şahsi bilgisi (Kimlik numarası, soyadı, e-posta, IP adresi, ev adresi vb.) toplanmaz veya kaydedilmez; yalnızca giriş doğrulaması için gerekli teknik oturum (e-posta ve şifre) kullanılır. Uygulamayı kullanarak kurallara (AGB) ve veri koruma ilkelerine (Datenschutzordnung) uymayı kabul edersiniz.
+      </p>
+    </details>
+  </div>
+
+  <button type="submit">Giriş Yap →</button>
+  </form>
+  <p id="message" role="alert" style="color:var(--danger);font-weight:700;"></p>
 </section>
 
  
 <!-- ÖĞRETMEN PANELİ -->
 <section id="app" style="display:none">
   <div class="page-nav-bar" id="teacherPageNav">
-    <button type="button" class="secondary" onclick="stepTeacherSection(-1)">← Geri</button>
-    <span class="page-nav-title" id="teacherCurrentPageLabel">📋 Öğretmen Kontrol Özeti</span>
-    <button type="button" class="info" onclick="stepTeacherSection(1)">İleri →</button>
+    <div class="crumbs" id="teacherCrumbs" aria-label="Bulunduğun yer"></div>
+    <span class="page-nav-title" id="teacherCurrentPageLabel" hidden>📋 Kontrol Özeti</span>
+    <button type="button" class="secondary home-btn" id="teacherHomeBtn" onclick="showTeacherSummaryView()">🏠 Ana Sayfaya Dön</button>
   </div>
- 
+
   <div class="class-bar">
     <div>
       <strong>🏫 Aktif Sınıf Filtresi:</strong>
       <small id="activeClassSummary">Tüm sınıflar gösteriliyor</small>
     </div>
-    <select id="activeTeacherClassSelect" onchange="onActiveTeacherClassChange()">
+    <select id="activeTeacherClassSelect" onchange="onActiveTeacherClassChange()" aria-label="Aktif sınıf">
       <option value="ALL">📚 Tüm Sınıflarım</option>
     </select>
   </div>
- 
-  <div class="teacher-menu">
-    <button type="button" class="info" onclick="teacherTab('siniflarim', { focusId: 'newClassName' })">🏫 Sınıflarım</button>
-    <button type="button" onclick="teacherTab('ogrenciekle', { focusId: 'studentName' })">➕ Öğrenci Ekle</button>
-    <button type="button" onclick="teacherTab('ogrenciler', { focusId: 'studentSearchInput' })">👥 Öğrenciler</button>
-    <button type="button" onclick="teacherTab('raporlar', { focusId: 'classOverview' })">📊 Raporlar</button>
-    <button type="button" onclick="teacherTab('hedefler', { focusId: 'targetAmount' })">🎯 Hedefler</button>
-    <button type="button" onclick="teacherTab('odevgonder', { focusId: 'homeworkTitle' })">📤 Ödev Gönder</button>
-    <button type="button" onclick="teacherTab('odevler', { focusId: 'odevlerBolumu' })">📚 Ödevler</button>
-    <button type="button" onclick="teacherTab('puanlar', { focusId: 'dynamicActivitySettingsList' })">⭐ Puan Ayarları</button>
-    <button type="button" onclick="teacherTab('notlar', { focusId: 'noteTitle' })">📝 Gelişim Notları</button>
-    <button type="button" onclick="teacherTab('dersnotlari', { focusId: 'dersNotuBaslik' })">📖 Ders Notları</button>
-    <button type="button" class="info" onclick="teacherTab('derskatilim', { focusId: 'lessonSessionTitle' })">📅 Ders & Katılım</button>
-    <button type="button" class="warn" onclick="teacherTab('ezber', { focusId: 'newMemTitle' })">🧠 Ezber Çizelgesi</button>
-    <button type="button" class="info" onclick="teacherTab('simge', { focusId: 'customIconEmoji' })">🎨 Simge & Bildirim</button>
-    <button type="button" class="danger" onclick="teacherTab('sifirlama', { focusId: 'resetMessage' })">🧹 Sıfırla</button>
-    <button type="button" class="info" id="ogretmenEkleButonu" onclick="teacherTab('ogretmenekle', { focusId: 'teacherName' })" style="display:none;">
-      👩‍🏫 Öğretmen Ekle
-    </button>
-    <button type="button" class="secondary" onclick="logout()">🚪 Çıkış</button>
-  </div>
- 
+
   <div id="teacherSummaryBox" class="card" style="display:none;">
     <h3>📋 Öğretmen Kontrol Özeti</h3>
+    <div class="quick-actions" aria-label="Hızlı işlemler">
+      <button type="button" onclick="teacherTab('odevler', { focusId: 'odevlerBolumu' })">📬 Değerlendirilecek Ödevler <span class="qa-count" id="qaPendingCount">0</span></button>
+      <button type="button" class="info" onclick="teacherTab('odevgonder', { focusId: 'homeworkTitle' })">📤 Yeni Ödev Gönder</button>
+      <button type="button" class="info" onclick="teacherTab('derskatilim', { focusId: 'lessonSessionTitle' })">📅 Bugünün Dersini & Katılımını Gir</button>
+      <button type="button" class="secondary" onclick="teacherTab('ogrenciekle', { focusId: 'studentName' })">➕ Öğrenci Ekle</button>
+    </div>
+    <h3 style="margin-top:18px;">📈 Bu Hafta</h3>
     <div class="kpi-grid">
       <div class="kpi-box" style="cursor:pointer;" onclick="teacherTab('ogrenciler', { focusId: 'students' })"><div class="kpi-label">Toplam Öğrenci</div><div class="kpi-value" id="sumStudents">0</div></div>
       <div class="kpi-box" style="cursor:pointer;" onclick="teacherTab('raporlar', { focusId: 'teacherWeeklyReport' })"><div class="kpi-label">Bu Hafta Aktif</div><div class="kpi-value" id="sumActive">0 / 0</div></div>
@@ -1419,7 +2041,7 @@ table.ezber-matrix-table td {
  
   <div class="card" id="ogrenciListesiBolumu" style="display:none;">
     <h2>👥 Öğrenci Listesi</h2>
-    <input id="studentSearchInput" type="search" placeholder="🔍 Öğrenci adına göre ara..." oninput="filterStudentsList()">
+    <input id="studentSearchInput" type="search" enterkeyhint="search" placeholder="🔍 Öğrenci adına göre ara..." oninput="filterStudentsList()">
     <small>İsme tıklayarak öğrencinin kartını açabilir; kart içindeki butonlarla doğrudan öğrencinin <b>ödevlerine</b>, <b>hedeflerine / çetelesine</b> ve <b>gelişim dosyasına</b> ulaşabilirsin.</small>
     <div id="students">Yükleniyor...</div>
     <div class="audio-row">
@@ -1580,11 +2202,6 @@ table.ezber-matrix-table td {
       <button type="button" class="secondary" onclick="homeworkSesDurdur()">⏹️ Kaydı Durdur</button>
     </div>
     <audio id="homeworkSesOynat" controls></audio>
-    <div class="audio-row">
-      <button type="button" class="info" onclick="homeworkSesKaydet()">🎙️ Ses Kaydet</button>
-      <button type="button" class="secondary" onclick="homeworkSesDurdur()">⏹️ Kaydı Durdur</button>
-    </div>
-    <audio id="homeworkSesOynat" controls></audio>
     <div id="teacherHomeworkAudioList"></div>
 
     <button type="button" onclick="addHomework()">Ödevi Kaydet</button>
@@ -1592,8 +2209,12 @@ table.ezber-matrix-table td {
  
   <div class="card" id="odevlerBolumu" style="display:none;">
     <h2>📚 Ödevler (4 Bölüm)</h2>
-    <small>Aşağıdaki 4 bölüm alt alta sıralanmıştır. Her bölüme tıklayarak açıp kapatabilirsin.</small>
- 
+    <small>Aşağıdaki 4 bölüm alt alta sıralanmıştır. Her bölüme tıklayarak açıp kapatabilirsin. Ödevler en son güncellenen en üstte olacak şekilde sıralanır.</small>
+    <div class="hw-search-row">
+      <input type="search" enterkeyhint="search" id="teacherHwSearch" class="hw-search-input" autocomplete="off" placeholder="🔍 Ödev ve mesajlarda ara (başlık, açıklama, öğrenci, mesaj, not)..." aria-label="Ödev ve mesajlarda ara" oninput="filterHomeworkList('odevlerBolumu', this.value, 'teacherHwSearch')">
+      <small class="hw-search-info" id="teacherHwSearchInfo" aria-live="polite"></small>
+    </div>
+
     <div id="teacherMenuHomeworkTodoSection" class="hw-bucket-section"></div>
     <div id="teacherMenuHomeworkReviseSection" class="hw-bucket-section"></div>
     <div id="teacherMenuHomeworkPendingSection" class="hw-bucket-section"></div>
@@ -1734,7 +2355,7 @@ table.ezber-matrix-table td {
       </div>
       <div>
         <label for="teacherMemSearch">Sure / Dua veya Düzeltme Ara</label>
-        <input id="teacherMemSearch" type="search" placeholder="🔍 Ara..." oninput="renderTeacherMemorizationViews()">
+        <input id="teacherMemSearch" type="search" enterkeyhint="search" placeholder="🔍 Ara..." oninput="renderTeacherMemorizationViews()">
       </div>
     </div>
  
@@ -1768,51 +2389,52 @@ table.ezber-matrix-table td {
  
 <!-- ÖĞRENCİ PANELİ -->
 <div id="ogrenciPaneli" style="display:none;">
-  <div class="page-nav-bar" id="studentPageNav">
-    <button type="button" class="secondary" onclick="stepStudentSection(-1)">← Geri</button>
-    <span class="page-nav-title" id="studentCurrentPageLabel">⚡ Çetele Gir</span>
-    <button type="button" class="info" onclick="stepStudentSection(1)">İleri →</button>
-  </div>
- 
-  <div class="teacher-menu">
-    <button type="button" onclick="ogrenciTab('cetele', { focusId: 'aktiviteTarihi' })">⚡ Çetele Gir</button>
-    <button type="button" onclick="ogrenciTab('gelisim', { focusId: 'haftalikIlerleme' })">📊 Gelişimim</button>
-    <button type="button" onclick="ogrenciTab('hedefler', { focusId: 'ogrenciHedefler' })">🎯 Hedeflerim</button>
-    <button type="button" onclick="ogrenciTab('odev', { focusId: 'ogrenciOdevler' })">📚 Ödevlerim</button>
-    <button type="button" onclick="ogrenciTab('not', { focusId: 'ogrenciNotlar' })">📝 Notlarım</button>
-    <button type="button" onclick="ogrenciTab('dersnotlari', { focusId: 'ogrenciDersNotlari' })">📖 Ders Notları</button>
-    <button type="button" class="info" onclick="ogrenciTab('derskatilim', { focusId: 'studentLessonSessionsTable' })">📅 Ders & Katılımım</button>
-    <button type="button" class="warn" onclick="ogrenciTab('ezber', { focusId: 'studentMemSearch' })">🧠 Ezber Çizelgem</button>
-    <button type="button" class="secondary" onclick="logout()">🚪 Çıkış</button>
-  </div>
- 
-  <div class="student-profile">
-    <h2 id="ogrenciAdi">Hoş geldin!</h2>
-    <div class="profile-info">
-      <span>🎓 Sınıflar: <b id="ogrenciSinif"></b></span>
-      <span>📖 Kur’an seviyesi: <b id="ogrenciSeviye"></b></span>
-      <span>🔥 Seri: <b id="ogrenciSeri">0 gün</b></span>
-      <span>🏅 Rozet: <b id="ogrenciRozet">Başlangıç Filizi</b></span>
+<div class="student-shell">
+  <aside class="student-sidebar" aria-label="Öğrenci kenar çubuğu">
+    <div class="side-profile">
+      <div class="side-avatar" aria-hidden="true">🎓</div>
+      <div style="min-width:0;">
+        <h2 id="ogrenciAdi">Hoş geldin!</h2>
+        <div class="side-sub">🎓 <span id="ogrenciSinif"></span></div>
+      </div>
     </div>
+    <div class="side-stats">
+      <span class="side-stat">🔥 Seri<b id="ogrenciSeri">0 gün</b></span>
+      <span class="side-stat">🏅 Rozet<b id="ogrenciRozet">Başlangıç Filizi</b></span>
+      <span class="side-stat" style="grid-column:1/-1;">📖 Kur’an seviyesi<b id="ogrenciSeviye"></b></span>
+    </div>
+    <nav class="nav-panel student-nav" id="studentNav" aria-label="Öğrenci menüsü">
+      <button type="button" class="student-nav-toggle" id="studentNavToggle" aria-expanded="false" aria-controls="studentNavGroups" onclick="toggleStudentNavDropdown()">
+        <span class="snt-label" id="studentNavToggleLabel">⚡ Çetele Gir</span><span class="snt-caret" aria-hidden="true">▼</span>
+      </button>
+      <div class="nav-groups" id="studentNavGroups"></div>
+    </nav>
+  </aside>
+
+  <div class="student-main">
+  <div class="page-nav-bar" id="studentPageNav">
+    <div class="crumbs" id="studentCrumbs" aria-label="Bulunduğun yer"></div>
+    <h1 class="page-nav-title" id="studentCurrentPageLabel">⚡ Çetele Gir</h1>
+    <button type="button" class="secondary home-btn" id="studentHomeBtn" onclick="ogrenciTab('cetele', { focusId: 'aktiviteTarihi' })">🏠 Ana Sayfa</button>
   </div>
  
   <div class="motivation-banner" id="studentMotivationBanner" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));">
-    <div class="motivation-card" onclick="ogrenciTab('gelisim', { focusId: 'haftalikPuan' })">
+    <div class="motivation-card" role="button" tabindex="0" onclick="ogrenciTab('gelisim', { focusId: 'haftalikPuan' })">
       <div class="motivation-label">⭐ Haftalık Toplam Başarı Puanı</div>
       <div class="motivation-big-number" id="ogrenciBuyukPuan">0</div>
       <div class="motivation-sub" id="ogrenciPuanKirilimi">Çetele + Ödev + Notlar</div>
     </div>
-    <div class="motivation-card accent" onclick="ogrenciTab('hedefler', { focusId: 'ogrenciHedefler' })">
+    <div class="motivation-card accent" role="button" tabindex="0" onclick="ogrenciTab('hedefler', { focusId: 'ogrenciHedefler' })">
       <div class="motivation-label">🎯 Haftalık Hedef Başarı Yüzdesi</div>
       <div class="motivation-big-number" id="ogrenciBuyukYuzde">%0</div>
       <div class="motivation-sub" id="ogrenciYuzdeMesaji">Harika başlangıç! Devam et 🚀</div>
     </div>
-    <div class="motivation-card" onclick="ogrenciTab('gelisim', { focusId: 'aylikPuan' })">
+    <div class="motivation-card" role="button" tabindex="0" onclick="ogrenciTab('gelisim', { focusId: 'aylikPuan' })">
       <div class="motivation-label">🗓️ Aylık Toplam Başarı Puanı</div>
       <div class="motivation-big-number" id="ogrenciAylikPuan">0</div>
       <div class="motivation-sub" id="ogrenciAylikPuanKirilimi">Bu Ay Toplam Puan</div>
     </div>
-    <div class="motivation-card accent" onclick="ogrenciTab('gelisim', { focusId: 'aylikYuzde' })">
+    <div class="motivation-card accent" role="button" tabindex="0" onclick="ogrenciTab('gelisim', { focusId: 'aylikYuzde' })">
       <div class="motivation-label">📈 Aylık Toplam Yüzdesi</div>
       <div class="motivation-big-number" id="ogrenciAylikYuzde">%0</div>
       <div class="motivation-sub" id="ogrenciAylikYuzdeMesaji">Aylık Hedef Ortalaması</div>
@@ -1828,26 +2450,37 @@ table.ezber-matrix-table td {
  
   <div class="card" id="ogrOdevlerKart" style="display:none;">
     <h2>📚 Ödevlerim</h2>
+    <div class="hw-search-row">
+      <input type="search" enterkeyhint="search" id="studentHwSearch" class="hw-search-input" autocomplete="off" placeholder="🔍 Ödev ve mesajlarda ara (başlık, açıklama, mesaj, öğretmen notu)..." aria-label="Ödev ve mesajlarda ara" oninput="filterHomeworkList('ogrenciOdevler', this.value, 'studentHwSearch')">
+      <small class="hw-search-info" id="studentHwSearchInfo" aria-live="polite"></small>
+    </div>
     <div id="ogrenciOdevler">Henüz ödev yok.</div>
   </div>
  
   <div class="card" id="ogrOdevGonderKart" style="display:none;">
     <h2>📤 Ödevimi Gönder</h2>
-    <select id="gonderilecekOdev">
+    <label for="gonderilecekOdev">1. Hangi ödevi gönderiyorsun?</label>
+    <select id="gonderilecekOdev" onchange="updateHomeworkSubmitContext()">
       <option value="">Ödevi seçiniz</option>
     </select>
-    <textarea id="odevYazi" placeholder="Ödevini buraya yaz"></textarea>
-    <label for="odevDosya">Fotoğraf, ses, video veya PDF seç:</label>
-    <input id="odevDosya" type="file" multiple accept="image/*,audio/*,video/*,.pdf">
+    <div id="hwSubmitContext" class="hw-submit-context" aria-live="polite"></div>
+    <div class="hw-submit-fields">
+    <label for="odevYazi">2. ✍️ Öğretmenine mesajın / ödev yanıtın</label>
+    <textarea id="odevYazi" placeholder="Ödevini veya öğretmenine mesajını buraya yaz..."></textarea>
+    <label for="odevDosya">3. 📎 Fotoğraf, ses, video veya PDF ekle <small>(isteğe bağlı, birden fazla seçebilirsin)</small></label>
+    <input id="odevDosya" type="file" multiple accept="image/*,audio/*,video/*,.pdf" onchange="renderSelectedHomeworkFiles()">
+    <div id="odevDosyaListesi"></div>
     <div class="audio-row">
-      <button type="button" class="info" onclick="sesKaydet()">🎙️ Ses Kaydet</button>
-      <button type="button" class="secondary" onclick="sesDurdur()">⏹️ Kaydı Durdur</button>
+      <button type="button" class="info" id="studentRecStartBtn" onclick="sesKaydet()">🎙️ Ses Kaydet</button>
+      <button type="button" class="secondary" id="studentRecStopBtn" onclick="sesDurdur()" disabled>⏹️ Kaydı Durdur</button>
     </div>
-    <audio id="sesOynat" controls></audio>
+    <div id="studentRecIndicator" class="rec-indicator" role="status" aria-live="polite" hidden></div>
+    <audio id="sesOynat" controls hidden></audio>
     <div id="studentAudioList"></div>
+    </div>
 
-    <button type="button" onclick="odevGonder()">Ödevimi Gönder 🚀</button>
-    <p id="gonderiMesaj"></p>
+    <button type="button" id="odevGonderBtn" onclick="odevGonder()">Ödevimi Gönder 🚀</button>
+    <p id="gonderiMesaj" class="form-msg" role="status" aria-live="polite"></p>
   </div>
  
   <div class="card" id="ogrCeteleKart" style="display:none;">
@@ -1860,7 +2493,10 @@ table.ezber-matrix-table td {
       onchange="onStudentDateChange()">
     <div id="weekDaysPicker" class="week-strip-wrap"></div>
     <div id="gunlukAktiviteler">Haftalık etkinlikler yükleniyor...</div>
-    <button type="button" onclick="gunlukKaydet()">Haftalık Çetelemi Kaydet ✅</button>
+    <div class="tracker-save-bar" id="trackerSaveBar">
+      <small id="trackerDirtyIndicator" class="tracker-dirty" aria-live="polite">Tüm değişiklikler kayıtlı</small>
+      <button type="button" id="trackerSaveBtn" onclick="gunlukKaydet()">Haftalık Çetelemi Kaydet ✅</button>
+    </div>
     <p id="gunlukMesaj" style="display:none;"></p>
   </div>
  
@@ -1909,7 +2545,7 @@ table.ezber-matrix-table td {
       </div>
       <div>
         <label for="studentMemSearch">Sure / Dua veya Düzeltme Ara</label>
-        <input id="studentMemSearch" type="search" placeholder="🔍 Ara..." oninput="renderStudentMemorizationTable()">
+        <input id="studentMemSearch" type="search" enterkeyhint="search" placeholder="🔍 Ara..." oninput="renderStudentMemorizationTable()">
       </div>
     </div>
  
@@ -1918,16 +2554,35 @@ table.ezber-matrix-table td {
     <h3 style="margin-top:18px;">📋 Detaylı Ezber Durum Listem</h3>
     <div id="studentMemorizationTable">Ezber çizelgesi yükleniyor...</div>
   </div>
+  </div><!-- /.student-main -->
+</div><!-- /.student-shell -->
 </div>
 </main>
+
+<!-- MOBİL ALT SEKME ÇUBUĞU (yalnızca dar ekranlarda görünür) -->
+<nav id="mobileTabBar" class="m-tabbar" aria-label="Alt menü" hidden></nav>
+<div id="mobileSheet" class="m-sheet" hidden>
+  <div class="m-sheet-backdrop" onclick="closeMobileSheet()"></div>
+  <div class="m-sheet-panel" role="dialog" aria-modal="true" aria-labelledby="mobileSheetTitle">
+    <div class="m-sheet-handle" aria-hidden="true"></div>
+    <div class="m-sheet-head">
+      <h2 id="mobileSheetTitle">Menü</h2>
+      <button type="button" class="m-sheet-close" aria-label="Menüyü kapat" onclick="closeMobileSheet()">✕</button>
+    </div>
+    <div class="m-sheet-list" id="mobileSheetList"></div>
+  </div>
+</div>
  
 <!-- BAŞARILI ÇETELE KAYIT POPUP -->
 <div id="trackerSuccessPopup" class="popup-backdrop" role="dialog" aria-modal="true" aria-labelledby="popupTitle" style="display:none;">
 <div class="popup-card">
   <div class="popup-icon">✓</div>
   <h3 id="popupTitle">Haftalık Çetele Kaydedildi!</h3>
-  <p id="popupDesc">Haftalık hedefler güncellendi ve Gelişimim ekranına geçildi.</p>
-  <button type="button" onclick="closeTrackerPopup()">Tamam</button>
+  <p id="popupDesc">Haftalık çetelen kaydedildi. Puanın ve hedeflerin güncellendi.</p>
+  <div class="popup-actions">
+    <button type="button" id="popupPrimaryBtn" onclick="goToProgressFromPopup()">📊 Gelişimimi Gör</button>
+    <button type="button" class="secondary" onclick="closeTrackerPopup()">Tamam</button>
+  </div>
 </div>
 </div>
  
@@ -1954,34 +2609,48 @@ const REVISION_NOTES_STORAGE_KEY = "gelisim_takip_odev_duzeltme_v2";
 const CUSTOM_APP_ICON_KEY = "gelisim_takip_custom_icon_v1";
 const MONTHLY_ARCHIVE_STORAGE_KEY = "gelisim_takip_aylik_arsiv_v1";
  
-const TEACHER_PAGE_ORDER = [
-{ key: "ozet", label: "📋 Kontrol Özeti & Bildirimler" },
-{ key: "siniflarim", label: "🏫 Sınıflarım" },
-{ key: "ogrenciekle", label: "➕ Öğrenci Ekle" },
-{ key: "ogrenciler", label: "👥 Öğrenciler" },
-{ key: "raporlar", label: "📊 Raporlar" },
-{ key: "hedefler", label: "🎯 Hedefler" },
-{ key: "odevgonder", label: "📤 Ödev Gönder" },
-{ key: "odevler", label: "📚 Ödevler" },
-{ key: "puanlar", label: "⭐ Puan Ayarları" },
-{ key: "notlar", label: "📝 Gelişim Notları" },
-{ key: "dersnotlari", label: "📖 Ders Notları" },
-{ key: "derskatilim", label: "📅 Ders & Katılım" },
-{ key: "ezber", label: "🧠 Ezber Çizelgesi" },
-{ key: "simge", label: "🎨 Simge & Bildirim" },
-{ key: "sifirlama", label: "🧹 Sıfırla" },
-{ key: "ogretmenekle", label: "👩‍🏫 Öğretmen Ekle" }
+// Menü, breadcrumb ve URL hash bu listelerden üretilir (tek kaynak).
+const TEACHER_NAV_GROUPS = [
+{ key: "home", label: "🏠 Ana Sayfa" },
+{ key: "sinif", label: "👥 Sınıf & Öğrenci" },
+{ key: "odev", label: "📚 Ödev" },
+{ key: "takip", label: "📈 Takip & Değerlendirme", short: "📈 Takip" },
+{ key: "ayar", label: "⚙️ Ayarlar" }
 ];
- 
+
+const TEACHER_PAGE_ORDER = [
+{ key: "ozet", label: "📋 Kontrol Özeti", group: "home" },
+{ key: "siniflarim", label: "🏫 Sınıflarım", group: "sinif", focusId: "newClassName" },
+{ key: "ogrenciler", label: "👥 Öğrenciler", group: "sinif", focusId: "studentSearchInput" },
+{ key: "ogrenciekle", label: "➕ Öğrenci Ekle", group: "sinif", focusId: "studentName" },
+{ key: "odevgonder", label: "📤 Ödev Gönder", group: "odev", focusId: "homeworkTitle" },
+{ key: "odevler", label: "📚 Ödevler", group: "odev", focusId: "odevlerBolumu" },
+{ key: "derskatilim", label: "📅 Ders & Katılım", group: "takip", focusId: "lessonSessionTitle" },
+{ key: "hedefler", label: "🎯 Hedefler", group: "takip", focusId: "targetAmount" },
+{ key: "ezber", label: "🧠 Ezber Çizelgesi", group: "takip", focusId: "newMemTitle" },
+{ key: "notlar", label: "📝 Gelişim Notları", group: "takip", focusId: "noteTitle" },
+{ key: "dersnotlari", label: "📖 Ders Notları", group: "takip", focusId: "dersNotuBaslik" },
+{ key: "raporlar", label: "📊 Raporlar", group: "takip", focusId: "classOverview" },
+{ key: "puanlar", label: "⭐ Puan Ayarları", group: "ayar", focusId: "dynamicActivitySettingsList" },
+{ key: "simge", label: "🎨 Simge & Bildirim", group: "ayar", focusId: "customIconEmoji" },
+{ key: "ogretmenekle", label: "👩‍🏫 Öğretmen Ekle", group: "ayar", focusId: "teacherName", mainOnly: true },
+{ key: "sifirlama", label: "🧹 Sıfırla", group: "ayar", focusId: "resetMessage", danger: true }
+];
+
+const STUDENT_NAV_GROUPS = [
+{ key: "takip", label: "Takibim" },
+{ key: "ders", label: "Ders & Ödev" }
+];
+
 const STUDENT_PAGE_ORDER = [
-{ key: "cetele", label: "⚡ Çetele Gir" },
-{ key: "gelisim", label: "📊 Gelişimim" },
-{ key: "hedefler", label: "🎯 Hedeflerim" },
-{ key: "odev", label: "📚 Ödevlerim" },
-{ key: "not", label: "📝 Notlarım" },
-{ key: "dersnotlari", label: "📖 Ders Notları" },
-{ key: "derskatilim", label: "📅 Ders & Katılımım" },
-{ key: "ezber", label: "🧠 Ezber Çizelgem" }
+{ key: "cetele", label: "⚡ Çetele Gir", group: "takip", focusId: "aktiviteTarihi" },
+{ key: "gelisim", label: "📊 Gelişimim", group: "takip", focusId: "haftalikIlerleme" },
+{ key: "hedefler", label: "🎯 Hedeflerim", group: "takip", focusId: "ogrenciHedefler" },
+{ key: "ezber", label: "🧠 Ezber Çizelgem", group: "takip", focusId: "studentMemSearch" },
+{ key: "odev", label: "📚 Ödevlerim", group: "ders", focusId: "ogrenciOdevler" },
+{ key: "not", label: "📝 Notlarım", group: "ders", focusId: "ogrenciNotlar" },
+{ key: "dersnotlari", label: "📖 Ders Notları", group: "ders", focusId: "ogrenciDersNotlari" },
+{ key: "derskatilim", label: "📅 Ders & Katılımım", group: "ders", focusId: "studentLessonSessionsTable" }
 ];
  
 let currentTeacherPageIndex = 0;
@@ -2150,7 +2819,7 @@ pill.style.background = num > 0 ? "#ef4444" : "rgba(255,255,255,0.25)";
  
 function openNotificationCenter() {
 if (aktifOgrenciId) {
-  ogrenciTab("odev", { focusId: "ogrenciBildirimKutusu" });
+  ogrenciTab("cetele", { focusId: "ogrenciBildirimKutusu" });
 } else if (aktifOgretmenUserId) {
   showTeacherSummaryView();
   focusElementSmooth("teacherNotificationsPanel");
@@ -2197,6 +2866,13 @@ let dersNotuKaydedici = null;
 let dersNotuSesParcalari = [];
 let dersNotuSesBlob = null;
  
+// Mikrofon izni beklenirken (getUserMedia) ikinci tıklamanın ikinci bir kaydedici
+// başlatmasını önlemek için kaydedici başına "başlatılıyor" bayrağı.
+const recorderStarting = {};
+function isRecorderBusy(key, recorder) {
+return Boolean(recorderStarting[key]) || Boolean(recorder && recorder.state === "recording");
+}
+
 let homeworkRecorder = null;
 let homeworkChunks = [];
 let homeworkSesBlob = null;
@@ -2264,7 +2940,10 @@ requestAnimationFrame(() => {
   if (!el) return;
   el.scrollIntoView({ behavior: "smooth", block: "center" });
   el.classList.add("focus-highlight");
-  if (typeof el.focus === "function" && ["INPUT", "TEXTAREA", "SELECT", "BUTTON"].includes(el.tagName)) {
+  // Dokunmatik cihazlarda metin alanına otomatik odaklanma klavyeyi istemeden açar; yalnızca vurgula.
+  const isTouch = window.matchMedia?.("(hover: none) and (pointer: coarse)").matches;
+  const opensKeyboard = ["INPUT", "TEXTAREA", "SELECT"].includes(el.tagName);
+  if (typeof el.focus === "function" && ["INPUT", "TEXTAREA", "SELECT", "BUTTON"].includes(el.tagName) && !(isTouch && opensKeyboard)) {
     try { el.focus({ preventScroll: true }); } catch (_) {}
   }
   setTimeout(() => el.classList.remove("focus-highlight"), 1400);
@@ -2281,6 +2960,11 @@ d.setDate(d.getDate() + deltaDays);
 return d.toLocaleDateString("en-CA");
 }
  
+// Satır içi onclick/oninput içine güvenli JS string literal'i (tırnaklar dahil) yazar.
+function jsAttr(v) {
+return escapeHTML(JSON.stringify(String(v ?? "")));
+}
+
 function escapeHTML(str) {
 return String(str ?? "")
   .replace(/&/g, "&amp;")
@@ -2346,7 +3030,7 @@ wrap.appendChild(body);
 return { wrap, body, btn };
 }
  
-function createFourBucketsAccordionContainer(buckets, openByDefault = false) {
+function createFourBucketsAccordionContainer(buckets, openByDefault = false, openKeys = []) {
 const container = document.createElement("div");
  
 const defs = [
@@ -2360,24 +3044,27 @@ defs.forEach(def => {
   const sec = document.createElement("div");
   sec.className = "hw-bucket-section";
  
+  const isOpen0 = openByDefault || (openKeys.includes(def.key) && def.items.length > 0);
   const btn = document.createElement("button");
   btn.type = "button";
   btn.className = `hw-bucket-header-btn ${def.cls}`;
+  btn.dataset.bucket = def.key;
+  btn.setAttribute("aria-expanded", isOpen0 ? "true" : "false");
   btn.innerHTML =
     `<span>${def.title}</span>` +
     `<span style="display:flex;align-items:center;gap:8px;">` +
       `<span class="status-badge status-pending">${def.items.length}</span>` +
-      `<span class="bucket-arrow">${openByDefault ? "▲" : "▼"}</span>` +
+      `<span class="bucket-arrow" aria-hidden="true">${isOpen0 ? "▲" : "▼"}</span>` +
     `</span>`;
- 
+
   const body = document.createElement("div");
   body.className = "hw-bucket-body";
-  body.style.display = openByDefault ? "block" : "none";
+  body.style.display = isOpen0 ? "block" : "none";
  
   if (!def.items.length) {
     body.innerHTML = `<p style="margin:0;"><small>Bu başlıkta kayıt bulunmuyor.</small></p>`;
   } else {
-    def.items.forEach(node => {
+    sortNodesByActivityDesc(def.items.slice()).forEach(node => {
       if (node instanceof Node) body.appendChild(node);
     });
   }
@@ -2385,6 +3072,7 @@ defs.forEach(def => {
   btn.addEventListener("click", () => {
     const isOpen = body.style.display !== "none";
     body.style.display = isOpen ? "none" : "block";
+    btn.setAttribute("aria-expanded", isOpen ? "false" : "true");
     const arrow = btn.querySelector(".bucket-arrow");
     if (arrow) arrow.textContent = isOpen ? "▼" : "▲";
   });
@@ -2396,7 +3084,112 @@ defs.forEach(def => {
  
 return container;
 }
- 
+
+/* ==================== ÖDEV / MESAJ ARAMA & SIRALAMA ==================== */
+function normalizeSearchText(s) {
+return String(s || "")
+  .toLocaleLowerCase("tr-TR")
+  .normalize("NFD")
+  .replace(/̇/g, "")
+  .replace(/ı/g, "i")
+  .normalize("NFC");
+}
+
+function hwTimeValue(v) {
+if (!v) return 0;
+const t = Date.parse(String(v));
+return isNaN(t) ? 0 : t;
+}
+
+// Ödevin son hareket zamanı: veriliş veya son gönderim (hangisi daha yeniyse).
+function hwActivityTime(homework, submission) {
+return Math.max(hwTimeValue(homework?.assigned_at), hwTimeValue(submission?.submitted_at));
+}
+
+// Gönderimdeki mesaj metinleri (öğrenci yanıtı + öğretmen notu) aranabilir metin olarak.
+function submissionSearchText(submission, bucketKey) {
+if (!submission) return "";
+const a = unpackAttachmentsTag("OGRENCI_DOSYALAR", submission.answer_text);
+const b = unpackAttachmentsTag("OGRETMEN_SES_DOSYALARI", a.cleanText);
+return [
+  b.cleanText,
+  stripRevisionMarker(submission.teacher_note),
+  bucketKey === "revise" ? getRevisionNote(submission) : "",
+  submission.file_name
+].filter(Boolean).join(" ");
+}
+
+function tagHomeworkNode(node, homework, submission, searchParts) {
+node.dataset.sortTime = String(hwActivityTime(homework, submission));
+node.dataset.search = normalizeSearchText((searchParts || []).filter(Boolean).join(" "));
+return node;
+}
+
+// En güncel en üstte.
+function sortNodesByActivityDesc(nodes) {
+return nodes.sort((a, b) => Number(b.dataset?.sortTime || 0) - Number(a.dataset?.sortTime || 0));
+}
+
+function sortBucketBodyByActivity(body) {
+if (!body) return;
+const cards = Array.from(body.children).filter(n => n.classList && n.classList.contains("sub-accordion-card"));
+sortNodesByActivityDesc(cards).forEach(c => body.appendChild(c));
+}
+
+function homeworkSearchBoxHTML(rootId, inputId) {
+return `<div class="hw-search-row">` +
+  `<input type="search" enterkeyhint="search" id="${escapeHTML(inputId)}" class="hw-search-input" autocomplete="off" ` +
+    `placeholder="🔍 Ödev ve mesajlarda ara (başlık, açıklama, öğrenci, mesaj, not)..." ` +
+    `aria-label="Ödev ve mesajlarda ara" ` +
+    `oninput="filterHomeworkList('${escapeHTML(rootId)}', this.value, '${escapeHTML(inputId)}')">` +
+  `<small class="hw-search-info" id="${escapeHTML(inputId)}Info" aria-live="polite"></small>` +
+`</div>`;
+}
+
+function filterHomeworkList(rootId, query, inputId) {
+const root = document.getElementById(rootId);
+if (!root) return;
+const q = normalizeSearchText(query).trim();
+let totalHits = 0;
+
+root.querySelectorAll(".hw-bucket-section").forEach(sec => {
+  const body = sec.querySelector(".hw-bucket-body");
+  const badge = sec.querySelector(".hw-bucket-header-btn .status-badge");
+  const arrow = sec.querySelector(".bucket-arrow");
+  const cards = body ? Array.from(body.querySelectorAll(":scope > .sub-accordion-card")) : [];
+  let hits = 0;
+  cards.forEach(card => {
+    const hay = card.dataset.search || normalizeSearchText(card.textContent);
+    const match = !q || hay.includes(q);
+    card.style.display = match ? "" : "none";
+    if (match) hits++;
+  });
+  totalHits += hits;
+  if (badge) badge.textContent = String(q ? hits : cards.length);
+  const btn = sec.querySelector(".hw-bucket-header-btn");
+  if (!body) return;
+  if (q) {
+    // Arama başlamadan önceki açık/kapalı durumu sakla.
+    if (body.dataset.preSearchDisplay === undefined) body.dataset.preSearchDisplay = body.style.display || "block";
+    body.style.display = hits ? "block" : "none";
+  } else if (body.dataset.preSearchDisplay !== undefined) {
+    body.style.display = body.dataset.preSearchDisplay;
+    delete body.dataset.preSearchDisplay;
+  }
+  const open = body.style.display !== "none";
+  if (arrow) arrow.textContent = open ? "▲" : "▼";
+  if (btn) btn.setAttribute("aria-expanded", open ? "true" : "false");
+});
+
+const info = inputId ? document.getElementById(inputId + "Info") : null;
+if (info) info.textContent = q ? (totalHits ? `${totalHits} sonuç bulundu` : "Sonuç bulunamadı") : "";
+}
+
+function reapplyHomeworkSearch(rootId, inputId) {
+const input = document.getElementById(inputId);
+if (input && input.value) filterHomeworkList(rootId, input.value, inputId);
+}
+
 /* ==================== ÖĞRETMEN ÖDEV KONTROL SES KAYDI ==================== */
 function getReviewScopeKey(submissionId) {
 return "rev_audio_" + String(submissionId);
@@ -2780,9 +3573,9 @@ panel.innerHTML = `
  
   <div class="audio-row" style="margin-top:12px;">
     <button type="button" class="info" onclick="openStudentDevelopmentFile('${escapeHTML(student.id)}')">📁 Gelişim Dosyası</button>
-    <button type="button" class="secondary" onclick="resetStudentPassword('${escapeHTML(student.id)}', '${escapeHTML(student.full_name)}')">🔑 Şifre Yenile</button>
+    <button type="button" class="secondary" onclick="resetStudentPassword(${jsAttr(student.id)}, ${jsAttr(student.full_name)})">🔑 Şifre Yenile</button>
   </div>
-  <button type="button" class="danger" onclick="deleteStudent('${escapeHTML(student.id)}', '${escapeHTML(student.full_name)}')">🗑️ Öğrenciyi Sil</button>
+  <button type="button" class="danger" onclick="deleteStudent(${jsAttr(student.id)}, ${jsAttr(student.full_name)})">🗑️ Öğrenciyi Sil</button>
 `;
  
 if (initialSection === "odevler") {
@@ -2900,8 +3693,9 @@ box.innerHTML = `
     <h3 style="margin:0;">📚 ${escapeHTML(studentName)} — Ödevleri (${odevler.length})</h3>
     <button type="button" class="secondary student-action-go-btn" onclick="document.getElementById('studentCardDynamicSection').style.display='none'">Gizle</button>
   </div>
+  ${odevler.length ? homeworkSearchBoxHTML("studentCardDynamicSection", "studentCardHwSearch") : ""}
 `;
- 
+
 if (!odevler.length && !gonderimler.length) {
   box.innerHTML += "<p>Bu öğrenciye henüz ödev atanmamış.</p>";
   return;
@@ -2936,7 +3730,7 @@ for (let i = 0; i < odevler.length; i++) {
       ogrenciEkler
     );
     const mevcutOgretmenSesHtml = mevcutOgretmenSesleri.length
-      ? `<div style="margin-top:6px;"><small><b>Önceki Öğretmen Ses Kayıtları:</b></small>${await renderAttachmentsHTML(null, mevcutOgretmenSesleri)}</div>`
+      ? renderMsgBubble("teacher", `<small><b>🎙️ Önceki ses kayıtları</b></small>${await renderAttachmentsHTML(null, mevcutOgretmenSesleri)}`, { selfRole: "teacher", name: "Sen" })
       : "";
  
     const puanId = `card_puan_${o.id}_${g.id}`;
@@ -2956,13 +3750,14 @@ for (let i = 0; i < odevler.length; i++) {
           <strong>📤 Öğrenci Gönderimi</strong>
           ${durumBadge}
         </div>
-        <p style="margin:6px 0;">${escapeHTML(ogrenciYanit || "Dosyalı gönderi")}</p>
-        ${ogrenciDosyaHtml}
-        ${mevcutOgretmenSesHtml}
+        <div class="msg-thread">
+          ${renderMsgBubble("student", msgText(ogrenciYanit, "📎 Dosyalı gönderi") + ogrenciDosyaHtml, { selfRole: "teacher", name: studentName, tag: "Gönderim", time: g.submitted_at })}
+          ${mevcutOgretmenSesHtml}
+        </div>
         <label for="${escapeHTML(puanId)}" style="margin-top:8px;">⭐ Ödev Puanı (0 - 100)</label>
         <input type="number" id="${escapeHTML(puanId)}" min="0" max="100" value="${g.teacher_points ?? ""}" placeholder="0 - 100">
         <label for="${escapeHTML(notId)}">📝 Öğretmen Notu</label>
-        <textarea id="${escapeHTML(notId)}" placeholder="Not veya düzeltme açıklaması...">${escapeHTML(g.teacher_note || (needsRev ? getRevisionNote(g) : ""))}</textarea>
+        <textarea id="${escapeHTML(notId)}" placeholder="Not veya düzeltme açıklaması...">${escapeHTML(stripRevisionMarker(g.teacher_note) || (needsRev ? getRevisionNote(g) : ""))}</textarea>
         ${buildReviewRecorderBlockHTML(scopeKey)}
         <div class="audio-row">
           <button type="button" onclick="approveSubmissionWithEvaluation('${escapeHTML(g.id)}', '${escapeHTML(puanId)}', '${escapeHTML(notId)}', '${escapeHTML(o.id)}', '${escapeHTML(studentId)}').then(() => openStudentCardHomeworks('${escapeHTML(studentId)}'))">✅ Kabul Et / Onayla</button>
@@ -2980,9 +3775,11 @@ for (let i = 0; i < odevler.length; i++) {
     gonderimHtml +
     `<button type="button" class="danger" style="margin-top:10px;" onclick="deleteHomework('${escapeHTML(o.id)}').then(() => openStudentCardHomeworks('${escapeHTML(studentId)}'))">🗑️ Ödevi Sil</button>`;
  
-  buckets[bucketKey].push(createAccordionNode(hwHeaderHtml, hwBodyHtml, false).wrap);
+  buckets[bucketKey].push(tagHomeworkNode(createAccordionNode(hwHeaderHtml, hwBodyHtml, false).wrap, o, g, [
+    `#${hwNo}`, o.title, odevAciklama, o.file_name, o.assigned_at, o.due_date, studentName, submissionSearchText(g, bucketKey)
+  ]));
 }
- 
+
 box.appendChild(createFourBucketsAccordionContainer(buckets, false));
 mountedScopes.forEach(sk => renderReviewRecorderUI(sk));
 }
@@ -3192,16 +3989,29 @@ if (submission.submitted_at && entry.updatedAt) {
 return entry;
 }
  
+// teacher_note başındaki bu işaret, DB status kısıtı 'revision_requested'a izin vermediğinde
+// düzeltme isteğini cihazdan bağımsız olarak DB'de taşır.
+const REVISION_NOTE_MARKER = "[[DUZELTME]] ";
+
+function hasRevisionMarker(note) {
+return typeof note === "string" && note.startsWith(REVISION_NOTE_MARKER);
+}
+
+function stripRevisionMarker(note) {
+return hasRevisionMarker(note) ? note.slice(REVISION_NOTE_MARKER.length) : note;
+}
+
 function isSubmissionNeedsRevision(submission) {
 if (!submission) return false;
 if (submission.status === "revision_requested" || submission.status === "needs_revision") return true;
+if (submission.status === "submitted" && hasRevisionMarker(submission.teacher_note)) return true;
 if (submission.status === "reviewed" || submission.status === "completed") return false;
 return Boolean(getRevisionEntry(submission));
 }
  
 function getRevisionNote(submission) {
 const entry = getRevisionEntry(submission);
-return entry?.note || submission?.teacher_note || "Lütfen ödevinizi kontrol edip düzelterek tekrar gönderin.";
+return entry?.note || stripRevisionMarker(submission?.teacher_note) || "Lütfen ödevinizi kontrol edip düzelterek tekrar gönderin.";
 }
  
 /* ==================== ÖĞRETMEN SINIF YÖNETİMİ ==================== */
@@ -3363,6 +4173,13 @@ function getStudentsInClass(classId) {
 return tumOgrenciListesi.filter(s => isStudentInClass(s.id, classId));
 }
  
+// Aktif kapsamdaki öğrenciler. Belirli bir sınıf seçiliyse o sınıf boş olsa bile
+// TÜM öğrencilere düşülmez (boş sınıfa verilen ödev herkese gitmesin).
+function getScopeStudentPool() {
+if (seciliSinifId && seciliSinifId !== "ALL") return gorunenOgrenciListesi;
+return gorunenOgrenciListesi.length ? gorunenOgrenciListesi : tumOgrenciListesi;
+}
+
 function getFilteredStudents() {
 if (!seciliSinifId || seciliSinifId === "ALL") {
   return tumOgrenciListesi;
@@ -3747,7 +4564,7 @@ if (!sel) return;
 const prev = sel.value;
 sel.innerHTML = "";
  
-const liste = gorunenOgrenciListesi.length ? gorunenOgrenciListesi : tumOgrenciListesi;
+const liste = getScopeStudentPool();
 liste.forEach(ogr => {
   const opt = document.createElement("option");
   opt.value = ogr.id;
@@ -3974,7 +4791,7 @@ const listEl = document.getElementById("teacherMemorizationList");
 const matrixWrap = document.getElementById("teacherMemorizationMatrixWrap");
 if (!listEl && !matrixWrap) return;
  
-const kapsamOgrencileri = gorunenOgrenciListesi.length ? gorunenOgrenciListesi : tumOgrenciListesi;
+const kapsamOgrencileri = getScopeStudentPool();
 const targetStudents = kapsamOgrencileri.length
   ? kapsamOgrencileri
   : (studentId ? [{ id: studentId, full_name: "Öğrenci" }] : []);
@@ -4040,7 +4857,7 @@ function renderTeacherMemorizationViews() {
 const catFilter = document.getElementById("teacherMemFilterCat")?.value || "ALL";
 const q = (document.getElementById("teacherMemSearch")?.value || "").toLowerCase().trim();
 const matrixWrap = document.getElementById("teacherMemorizationMatrixWrap");
-const kapsamOgrencileri = gorunenOgrenciListesi.length ? gorunenOgrenciListesi : tumOgrenciListesi;
+const kapsamOgrencileri = getScopeStudentPool();
  
 if (matrixWrap) {
   matrixWrap.innerHTML = renderMemorizationMatrixHTML(
@@ -4410,6 +5227,18 @@ box.innerHTML = `
     </table>
   </div>
 `;
+labelTableCells(box);
+}
+ 
+// Mobilde tablo satırları kart olarak gösterilir: her hücreye sütun başlığını data-label olarak yaz.
+function labelTableCells(root) {
+if (!root) return;
+root.querySelectorAll("table.lesson-table").forEach(table => {
+  const heads = [...table.querySelectorAll("thead th")].map(th => th.textContent.trim());
+  table.querySelectorAll("tbody tr").forEach(tr => {
+    [...tr.children].forEach((td, i) => { if (heads[i]) td.setAttribute("data-label", heads[i]); });
+  });
+});
 }
  
 /* ==================== DERS TARİHİ, KATILIM & DERSTE NE İŞLENDİ ==================== */
@@ -4470,7 +5299,7 @@ function renderTeacherStudentAttendanceHistory(sessions) {
 const box = document.getElementById("teacherStudentAttendanceHistory");
 if (!box) return;
  
-const liste = gorunenOgrenciListesi.length ? gorunenOgrenciListesi : tumOgrenciListesi;
+const liste = getScopeStudentPool();
 if (!liste.length) {
   box.innerHTML = "<p>Seçili kapsamda öğrenci bulunmuyor.</p>";
   return;
@@ -4531,7 +5360,7 @@ function renderLessonAttendanceInputs(existingAttendance = {}) {
 const box = document.getElementById("lessonAttendanceInputs");
 if (!box) return;
  
-const liste = gorunenOgrenciListesi.length ? gorunenOgrenciListesi : tumOgrenciListesi;
+const liste = getScopeStudentPool();
 if (!liste.length) {
   box.innerHTML = "<small>Seçili kapsamda öğrenci bulunmuyor.</small>";
   return;
@@ -4580,7 +5409,7 @@ const mevcutKayit = editingId
   : null;
  
 const attendance = normalizeAttendanceMap(mevcutKayit?.attendance);
-const hedefListe = gorunenOgrenciListesi.length ? gorunenOgrenciListesi : tumOgrenciListesi;
+const hedefListe = getScopeStudentPool();
 hedefListe.forEach(ogr => {
   const sel = document.getElementById("att_" + ogr.id);
   if (sel) attendance[ogr.id] = sel.value;
@@ -4676,7 +5505,7 @@ if (!sessions.length) {
   return;
 }
  
-const aktifListe = gorunenOgrenciListesi.length ? gorunenOgrenciListesi : tumOgrenciListesi;
+const aktifListe = getScopeStudentPool();
 const activeIdSet = new Set(aktifListe.map(o => String(o.id)));
 const nameMap = Object.fromEntries(tumOgrenciListesi.map(o => [o.id, o.full_name]));
  
@@ -4727,6 +5556,7 @@ box.innerHTML = `
     </table>
   </div>
 `;
+labelTableCells(box);
 }
  
 async function loadStudentLessonSessions(studentId) {
@@ -4785,6 +5615,7 @@ box.innerHTML = `
     </table>
   </div>
 `;
+labelTableCells(box);
 }
  
 /* ==================== PUAN, HEDEF VE TEKİLLEŞTİRİLMİŞ RAPOR MOTORU ==================== */
@@ -4825,7 +5656,69 @@ if (cap > 0 && nextVal > cap) {
 }
 el.value = nextVal;
 }
- 
+
+/* ---- Çetele kartları: olay yönetimi (inline handler yok → kesme işaretli adlar güvenli) ---- */
+function bindTrackerContainer(container) {
+if (!container || container.dataset.trackerBound === "1") return;
+container.dataset.trackerBound = "1";
+container.addEventListener("input", e => {
+  const inp = e.target.closest?.(".tracker-input");
+  if (!inp) return;
+  enforceTrackerInputLimit(inp, Number(inp.dataset.maxWeeklyRemain || 0), inp.dataset.actName || "", inp.dataset.unit || "");
+  updateTrackerCardProgress(inp.closest(".tracker-card"));
+  updateTrackerDirtyState();
+}, true); // capture: bubbles:false olarak tetiklenen input olaylarını da yakala
+container.addEventListener("click", e => {
+  const btn = e.target.closest?.("button[data-quick]");
+  if (!btn) return;
+  const card = btn.closest(".tracker-card");
+  const inp = card?.querySelector(".tracker-input");
+  if (!inp) return;
+  const q = btn.dataset.quick;
+  if (q === "reset") {
+    inp.value = 0;
+  } else {
+    const cap = Number(inp.dataset.maxWeeklyRemain || 0);
+    addQuickAmount(inp.id, Number(q), cap, cap);
+  }
+  updateTrackerCardProgress(card);
+  updateTrackerDirtyState();
+});
+}
+
+function updateTrackerCardProgress(card) {
+if (!card) return;
+const inp = card.querySelector(".tracker-input");
+const target = Number(card.dataset.target || 0);
+const val = Math.max(0, Number(inp?.value || 0)) || 0;
+const textEl = card.querySelector(".tracker-target-text");
+if (textEl && target > 0) textEl.textContent = `${val}/${target}`;
+const fill = card.querySelector(".tracker-progress-fill");
+const label = card.querySelector(".tracker-progress-label");
+if (target > 0) {
+  const pct = Math.min(100, Math.round((val / target) * 100));
+  if (fill) fill.style.width = pct + "%";
+  if (label) label.textContent = val >= target ? `✓ Hedefe ulaştın! (%${pct})` : `Hedefin %${pct}'i · ${target - val} kaldı`;
+  card.classList.toggle("goal-met", val >= target);
+}
+}
+
+function isTrackerDirty() {
+return Array.from(document.querySelectorAll("#gunlukAktiviteler .tracker-input"))
+  .some(inp => Number(inp.value || 0) !== Number(inp.dataset.initial || 0));
+}
+
+function updateTrackerDirtyState() {
+const dirty = isTrackerDirty();
+const ind = document.getElementById("trackerDirtyIndicator");
+if (ind) {
+  ind.textContent = dirty ? "● Kaydedilmemiş değişiklik var" : "Tüm değişiklikler kayıtlı";
+  ind.classList.toggle("is-dirty", dirty);
+}
+document.getElementById("trackerSaveBar")?.classList.toggle("is-dirty", dirty);
+return dirty;
+}
+
 function filterStudentsList() {
 const q = (document.getElementById("studentSearchInput")?.value || "").toLowerCase().trim();
 document.querySelectorAll(".student-mini-card").forEach(card => {
@@ -4900,6 +5793,7 @@ tarihAlani.value = min;
 await onStudentDateChange();
 }
  
+let trackerShownWeekStart = null;
 function applyWeekDateRestrictions() {
 const tarihAlani = document.getElementById("aktiviteTarihi");
 if (!tarihAlani) return;
@@ -4909,6 +5803,7 @@ tarihAlani.removeAttribute("min");
 tarihAlani.max = currentWeek.max;
 const chosenWeek = getCurrentWeekBounds(tarihAlani.value || currentWeek.min);
 tarihAlani.value = chosenWeek.min;
+trackerShownWeekStart = chosenWeek.min;
 renderWeekDaysPicker(chosenWeek.min);
 }
  
@@ -4916,12 +5811,18 @@ function showTrackerPopup(dateText) {
 const popup = document.getElementById("trackerSuccessPopup");
 const desc = document.getElementById("popupDesc");
 if (desc && dateText) {
-  desc.textContent = `${dateText} için haftalık hedefler güncellendi ve Gelişimim ekranına geçildi.`;
+  desc.textContent = `${dateText} için haftalık çetelen kaydedildi. Puanın ve hedeflerin güncellendi.`;
 }
 if (popup) {
   popup.style.display = "flex";
   popup.classList.add("show");
+  setTimeout(() => document.getElementById("popupPrimaryBtn")?.focus(), 0);
 }
+}
+
+function goToProgressFromPopup() {
+closeTrackerPopup();
+ogrenciTab("gelisim", { focusId: "haftalikIlerleme" });
 }
  
 function closeTrackerPopup() {
@@ -4933,6 +5834,19 @@ if (popup) {
 }
  
 async function onStudentDateChange() {
+const tarihAlani = document.getElementById("aktiviteTarihi");
+if (isTrackerDirty()) {
+  const ok = typeof window.confirm === "function"
+    ? window.confirm("Çetelende kaydedilmemiş değişiklikler var. Başka haftaya geçersen kaybolacak. Devam edilsin mi?")
+    : true;
+  if (!ok) {
+    if (tarihAlani && trackerShownWeekStart) {
+      tarihAlani.value = trackerShownWeekStart;
+      renderWeekDaysPicker(trackerShownWeekStart);
+    }
+    return;
+  }
+}
 applyWeekDateRestrictions();
 if (aktifOgrenciId) {
   await loadDailyTracker(aktifOgrenciId);
@@ -5286,7 +6200,7 @@ if (levelSel) levelSel.style.display = scope === "level" ? "block" : "none";
  
 async function resolveTargetStudentIds() {
 const scope = document.getElementById("targetScopeType")?.value || "single";
-const basePool = gorunenOgrenciListesi.length ? gorunenOgrenciListesi : tumOgrenciListesi;
+const basePool = getScopeStudentPool();
  
 if (scope === "single") {
   const id = document.getElementById("targetStudent")?.value;
@@ -5441,25 +6355,50 @@ if (tur === "ogretmen") {
 }
 
  
+// Rol sorgusu ağ/RLS hatası verirse "rol yok" sayma: ROLE_LOOKUP_FAILED döndür.
+const ROLE_LOOKUP_FAILED = "__role_lookup_failed__";
+
 async function getUserRoleFromDB(userId) {
-const { data: profile } = await db
-  .from("profiles")
-  .select("role")
-  .eq("id", userId)
-  .maybeSingle();
+let profile = null;
+let profileFailed = false;
+try {
+  const res = await db
+    .from("profiles")
+    .select("role")
+    .eq("id", userId)
+    .maybeSingle();
+  if (res.error) profileFailed = true;
+  profile = res.data;
+} catch (_) {
+  profileFailed = true;
+}
  
 if (profile?.role) {
   return String(profile.role).toLowerCase();
 }
  
-const { data: studentRow } = await db
-  .from("students")
-  .select("id")
-  .eq("user_id", userId)
-  .maybeSingle();
+let studentRow = null;
+let studentFailed = false;
+try {
+  const res = await db
+    .from("students")
+    .select("id")
+    .eq("user_id", userId)
+    .maybeSingle();
+  if (res.error) studentFailed = true;
+  studentRow = res.data;
+} catch (_) {
+  studentFailed = true;
+}
  
 if (studentRow) return "student";
+if (profileFailed || studentFailed) return ROLE_LOOKUP_FAILED;
 return null;
+}
+
+// Öğretmen paneline yalnızca açıkça öğretmen/admin rolü olan hesaplar girebilir.
+function isTeacherAccount(role, userId) {
+return role === "teacher" || role === "admin" || userId === ANA_OGRETMEN_ID;
 }
  
 async function login() {
@@ -5479,13 +6418,19 @@ if (error) {
 }
  
 const role = await getUserRoleFromDB(data.user.id);
-const { data: studentCheck } = await db.from("students").select("id").eq("user_id", data.user.id).maybeSingle();
-const isTeacher = role === "teacher" || role === "admin" || data.user.id === ANA_OGRETMEN_ID || (!studentCheck && role !== "student");
+const isTeacher = isTeacherAccount(role, data.user.id);
 
- 
+if (!isTeacher && role === ROLE_LOOKUP_FAILED) {
+  await db.auth.signOut();
+  messageEl.textContent = "Hesap bilgileri alınamadı (bağlantı sorunu). Lütfen biraz sonra tekrar deneyin.";
+  return;
+}
+
 if (!isTeacher) {
   await db.auth.signOut();
-  messageEl.textContent = "Bu hesap öğrenci hesabına ait. Lütfen 'Öğrenci Girişi' seçin.";
+  messageEl.textContent = role === "student"
+    ? "Bu hesap öğrenci hesabına ait. Lütfen 'Öğrenci Girişi' seçin."
+    : "Bu hesaba öğretmen yetkisi tanımlanmamış. Lütfen ana öğretmenle iletişime geçin.";
   return;
 }
  
@@ -5510,7 +6455,8 @@ await fetchActiveActivities();
 await loadStudents();
 await fetchTeacherClassesAndMembers();
 await refreshTeacherViewsForActiveClass();
-showTeacherSummaryView();
+setLoggedInChrome(true);
+await openTeacherInitialPage();
 }
  
 async function ogrenciGiris() {
@@ -5569,11 +6515,19 @@ await loadStudentLessonMaterials();
 await loadStudentLessonSessions(ogr.id);
 await loadStudentMemorization(ogr.id);
 await loadStudentNotifications(ogr.id);
- 
-ogrenciTab("cetele", { focusId: "aktiviteTarihi" });
+
+setLoggedInChrome(true);
+openStudentInitialPage();
 }
  
 async function logout() {
+if (aktifOgrenciId && isTrackerDirty()) {
+  const ok = typeof window.confirm === "function"
+    ? window.confirm("Çetelende kaydedilmemiş değişiklikler var. Çıkış yaparsan kaybolacak. Devam edilsin mi?")
+    : true;
+  if (!ok) { document.getElementById("trackerSaveBtn")?.focus(); return; }
+}
+resetStudentDrafts();
 revokeAllBlobUrls();
 clearReviewAudioScope(activeReviewScopeKey || "");
 reviewAudioBlobsByScope.clear();
@@ -5589,12 +6543,44 @@ seciliOgrenciKartId = null;
 aktifKartAltBolum = null;
 setHeaderNotificationCount(0);
 await db.auth.signOut();
+setLoggedInChrome(false);
+try { history.replaceState(null, "", location.pathname + location.search); } catch (_) {}
 document.getElementById("login").style.display = "block";
 document.getElementById("app").style.display = "none";
 document.getElementById("ogrenciPaneli").style.display = "none";
 document.getElementById("message").textContent = "";
 }
  
+// Çıkışta öğrenciye ait taslakları temizle: ortak cihazda bir sonraki öğrenci bunları göndermesin.
+function resetStudentDrafts() {
+if (sesKaydedici) {
+  try {
+    sesKaydedici.onstop = null;
+    if (sesKaydedici.state !== "inactive") sesKaydedici.stop();
+    sesKaydedici.stream?.getTracks().forEach(t => t.stop());
+  } catch (_) {}
+  sesKaydedici = null;
+}
+if (studentRecTimer) { clearInterval(studentRecTimer); studentRecTimer = null; }
+setStudentRecordingUI(false);
+studentAudioBlobs = [];
+sesParcalari = [];
+kaydedilenSes = null;
+kaydedilenSesListesi = [];
+renderAudioBlobList("studentAudioList", studentAudioBlobs, "Ses Kaydım");
+const yazi = document.getElementById("odevYazi");
+if (yazi) yazi.value = "";
+const dosya = document.getElementById("odevDosya");
+if (dosya) { dosya.value = ""; renderSelectedHomeworkFiles(); }
+const gm = document.getElementById("gonderiMesaj");
+if (gm) gm.textContent = "";
+// Çetele girişlerini temizle ve kartı gizle (giriş ekranında "beforeunload" uyarısı çıkmasın).
+const akt = document.getElementById("gunlukAktiviteler");
+if (akt) akt.innerHTML = "";
+const kart = document.getElementById("ogrCeteleKart");
+if (kart) kart.style.display = "none";
+}
+
 async function addTeacher() {
 const fullName = document.getElementById("teacherName").value.trim();
 const email = document.getElementById("teacherEmail").value.trim();
@@ -5622,13 +6608,21 @@ if (error) {
 }
  
 const newUserId = data.user?.id;
-if (newUserId) {
-  await safeQuery(
-    () => db.from("profiles").upsert([{ id: newUserId, full_name: fullName, role: "teacher" }], { onConflict: "id" }),
-    () => null
-  );
+if (!newUserId) {
+  msg.textContent = "Öğretmen hesabı oluşturulamadı: kullanıcı ID alınamadı.";
+  return;
 }
- 
+
+const profileRes = await safeQuery(
+  () => db.from("profiles").upsert([{ id: newUserId, full_name: fullName, role: "teacher" }], { onConflict: "id" }),
+  errMsg => ({ errorMsg: errMsg })
+);
+if (profileRes?.errorMsg) {
+  msg.textContent = "⚠️ Hesap açıldı ama öğretmen rolü kaydedilemedi: " + profileRes.errorMsg +
+    ". Bu hesap öğretmen olarak giriş yapamaz; Supabase'de profiles tablosuna role='teacher' ekleyin.";
+  return;
+}
+
 document.getElementById("teacherName").value = "";
 document.getElementById("teacherEmail").value = "";
 document.getElementById("teacherPassword").value = "";
@@ -5823,36 +6817,456 @@ await refreshTeacherViewsForActiveClass();
 }
  
 /* ==================== NAVİGASYON & SEKMELER ==================== */
+let navFromHistory = false;
+
+function renderNavChip(item, onclickJs) {
+const cls = "nav-chip" + (item.danger ? " danger-chip" : "");
+const idAttr = item.key === "ogretmenekle" ? ' id="ogretmenEkleButonu" style="display:none;"' : "";
+return `<button type="button" class="${cls}" data-tab="${item.key}"${idAttr} onclick="${onclickJs}">${escapeHTML(item.label)}</button>`;
+}
+
+// Header menüsü: "Ana Sayfa" doğrudan link, diğer gruplar tıklayınca açılan menü.
+function renderTeacherNav() {
+const wrap = document.getElementById("teacherNavGroups");
+if (!wrap) return;
+wrap.innerHTML = TEACHER_NAV_GROUPS.map(g => {
+  const items = TEACHER_PAGE_ORDER.filter(p => p.group === g.key);
+  const title = escapeHTML(g.short || g.label);
+  if (items.length === 1) {
+    const p = items[0];
+    return `<div class="nav-group hnav-group" data-group="${g.key}"><button type="button" class="hnav-btn" data-tab="${p.key}" onclick="navTeacherTo('${p.key}')">${title}</button></div>`;
+  }
+  const chips = items.map(p => renderNavChip(p, `navTeacherTo('${p.key}')`)).join("");
+  return `<div class="nav-group hnav-group" data-group="${g.key}">` +
+    `<button type="button" class="hnav-btn" aria-haspopup="true" aria-expanded="false" aria-controls="hnavMenu_${g.key}" onclick="toggleNavGroup('${g.key}')">${title}<span class="hnav-caret">▼</span></button>` +
+    `<div class="hnav-menu" id="hnavMenu_${g.key}" role="group" aria-label="${escapeHTML(g.label)}" hidden>${chips}</div></div>`;
+}).join("");
+}
+
+function toggleNavGroup(groupKey) {
+const menu = document.getElementById("hnavMenu_" + groupKey);
+if (!menu) return;
+const willOpen = menu.hidden;
+closeNavPanel("teacherNav");
+if (willOpen) {
+  menu.hidden = false;
+  menu.previousElementSibling?.setAttribute("aria-expanded", "true");
+  const first = menu.querySelector("[aria-current='page']") || menu.querySelector("button:not([style*='display: none'])");
+  try { first?.focus({ preventScroll: true }); } catch (_) {}
+}
+}
+
+// Menü dışına tıklayınca veya Esc ile açık menüyü kapat.
+document.addEventListener("click", e => {
+if (!e.target.closest || !e.target.closest("#teacherNav")) closeNavPanel("teacherNav");
+});
+document.addEventListener("keydown", e => {
+if (e.key !== "Escape") return;
+const open = document.querySelector("#teacherNav .hnav-menu:not([hidden])");
+if (!open) return;
+closeNavPanel("teacherNav");
+open.previousElementSibling?.focus();
+});
+
+// Kaydedilmemiş çetele değişikliği varken sayfadan ayrılmayı uyar.
+window.addEventListener("beforeunload", e => {
+const kart = document.getElementById("ogrCeteleKart");
+if (kart && kart.style.display !== "none" && isTrackerDirty()) { e.preventDefault(); e.returnValue = ""; }
+});
+
+// Öğrenci tarafı: Esc başarı popup'ını kapatır; role="button" olan kart/kutular Enter/Space ile çalışır.
+document.addEventListener("keydown", e => {
+if (e.key === "Escape") {
+  const popup = document.getElementById("trackerSuccessPopup");
+  if (popup && popup.style.display !== "none") closeTrackerPopup();
+  return;
+}
+if (e.key !== "Enter" && e.key !== " ") return;
+const t = e.target;
+if (!t || t.getAttribute?.("role") !== "button" || t.tagName === "BUTTON") return;
+e.preventDefault();
+t.click();
+});
+
+function renderStudentNav() {
+const wrap = document.getElementById("studentNavGroups");
+if (!wrap) return;
+const chip = p => {
+  const sp = p.label.indexOf(" ");
+  const ico = sp > 0 ? p.label.slice(0, sp) : "";
+  const text = sp > 0 ? p.label.slice(sp + 1) : p.label;
+  return `<button type="button" class="nav-chip" data-tab="${p.key}" onclick="navStudentTo('${p.key}')"><span class="side-ico" aria-hidden="true">${escapeHTML(ico)}</span><span class="nav-chip-text">${escapeHTML(text)}</span><span class="nav-badge" data-badge-for="${p.key}" hidden></span></button>`;
+};
+wrap.innerHTML = STUDENT_NAV_GROUPS.map(g =>
+  `<div class="nav-group"><div class="nav-group-title">${escapeHTML(g.label)}</div><div class="nav-group-items">${STUDENT_PAGE_ORDER.filter(p => p.group === g.key).map(chip).join("")}</div></div>`
+).join("");
+}
+
+function navTeacherTo(key) {
+closeNavPanel("teacherNav");
+if (key === "ozet") return showTeacherSummaryView();
+const item = TEACHER_PAGE_ORDER.find(x => x.key === key);
+return teacherTab(key, { focusId: item?.focusId });
+}
+
+function navStudentTo(key) {
+const item = STUDENT_PAGE_ORDER.find(x => x.key === key);
+return ogrenciTab(key, { focusId: item?.focusId });
+}
+
+function setStudentNavBadge(key, count) {
+const n = Number(count) || 0;
+navBadgeCounts[key] = n;
+document.querySelectorAll(`#studentNavGroups .nav-badge[data-badge-for="${key}"], #mobileTabBar .nav-badge[data-badge-for="${key}"]`).forEach(b => {
+  b.textContent = n > 99 ? "99+" : String(n);
+  b.hidden = n <= 0;
+  b.setAttribute("aria-label", `${n} bekleyen`);
+});
+}
+
+// Bildirim kutusundaki durum hapından ilgili ödev grubunu açarak Ödevlerim'e git.
+async function openStudentHomeworkBucket(bucketKey) {
+if (ogrenciTab("odev", { skipLoad: true }) === false) return;
+if (aktifOgrenciId) await loadStudentHomeworks(aktifOgrenciId);
+const btn = document.querySelector(`#ogrenciOdevler .hw-bucket-header-btn[data-bucket="${bucketKey}"]`);
+if (!btn) return;
+const body = btn.nextElementSibling;
+if (body && body.style.display === "none") btn.click();
+try { btn.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (_) {}
+btn.focus({ preventScroll: true });
+}
+
+function closeNavPanel(navId) {
+const nav = document.getElementById(navId);
+if (!nav) return;
+nav.querySelectorAll(".hnav-menu").forEach(m => { m.hidden = true; });
+nav.querySelectorAll(".hnav-btn[aria-expanded]").forEach(b => b.setAttribute("aria-expanded", "false"));
+}
+
+function markActiveNav(navId, key) {
+document.querySelectorAll(`#${navId} [data-tab]`).forEach(btn => {
+  if (btn.dataset.tab === key) {
+    btn.setAttribute("aria-current", "page");
+    // Yatay kayan öğrenci menüsünde aktif sekmeyi görünür alana getir.
+    const row = btn.closest(".student-nav .nav-groups") || btn.parentElement;
+    if (row && row.scrollWidth > row.clientWidth) {
+      row.scrollLeft = btn.offsetLeft - row.offsetLeft - (row.clientWidth - btn.offsetWidth) / 2;
+    }
+  } else {
+    btn.removeAttribute("aria-current");
+  }
+});
+syncMobileTabBar(key);
+}
+
+/* ==================== MOBİL ALT SEKME ÇUBUĞU & ALT SAYFA ==================== */
+// Dar ekranlarda header menüsü / öğrenci kenar menüsü yerine alttaki sekme çubuğu kullanılır.
+// Masaüstü menüleri DOM'da kalır (CSS ile gizlenir); aynı TEACHER_* / STUDENT_* listelerinden üretilir.
+const STUDENT_MOBILE_PRIMARY = ["cetele", "gelisim", "odev", "hedefler"];
+const MOBILE_GROUP_TEXT = { home: "Ana Sayfa", sinif: "Sınıf", odev: "Ödev", takip: "Takip", ayar: "Ayarlar" };
+let mobileCurrentKey = null;
+let mobileSheetTrigger = null;
+const navBadgeCounts = {};
+
+function splitNavLabel(label) {
+const sp = String(label || "").indexOf(" ");
+return sp > 0 ? { ico: label.slice(0, sp), text: label.slice(sp + 1) } : { ico: "", text: String(label || "") };
+}
+
+function mobileTeacherItems(groupKey) {
+return TEACHER_PAGE_ORDER.filter(p => p.group === groupKey && !(p.mainOnly && aktifOgretmenUserId !== ANA_OGRETMEN_ID));
+}
+
+function mobileStudentSecondaryItems() {
+return STUDENT_PAGE_ORDER.filter(p => !STUDENT_MOBILE_PRIMARY.includes(p.key));
+}
+
+function mobileTabHTML(ico, text, attrs, badgeKey) {
+const badge = badgeKey ? `<span class="nav-badge m-badge" data-badge-for="${badgeKey}" hidden></span>` : "";
+return `<button type="button" class="m-tab" ${attrs}><span class="m-tab-ico" aria-hidden="true">${escapeHTML(ico)}${badge}</span><span class="m-tab-text">${escapeHTML(text)}</span></button>`;
+}
+
+function renderMobileTabBar(loggedIn = true) {
+const bar = document.getElementById("mobileTabBar");
+if (!bar) return;
+closeMobileSheet(false);
+let html = "";
+if (loggedIn && aktifOgretmenUserId) {
+  html = TEACHER_NAV_GROUPS.map(g => {
+    const items = mobileTeacherItems(g.key);
+    if (!items.length) return "";
+    const { ico } = splitNavLabel(g.label);
+    const text = MOBILE_GROUP_TEXT[g.key] || splitNavLabel(g.short || g.label).text;
+    const badgeKey = g.key === "odev" ? "odevler" : "";
+    if (items.length === 1) {
+      return mobileTabHTML(ico, text, `data-tab="${items[0].key}" data-group="${g.key}" onclick="navTeacherTo('${items[0].key}')"`, badgeKey);
+    }
+    return mobileTabHTML(ico, text, `data-group="${g.key}" aria-haspopup="dialog" aria-expanded="false" onclick="openMobileSheet('${g.key}', this)"`, badgeKey);
+  }).join("");
+} else if (loggedIn && aktifOgrenciId) {
+  html = STUDENT_PAGE_ORDER.filter(p => STUDENT_MOBILE_PRIMARY.includes(p.key))
+    .sort((a, b) => STUDENT_MOBILE_PRIMARY.indexOf(a.key) - STUDENT_MOBILE_PRIMARY.indexOf(b.key))
+    .map(p => {
+      const { ico, text } = splitNavLabel(p.label);
+      return mobileTabHTML(ico, text.replace(/^Çetele Gir$/, "Çetele"), `data-tab="${p.key}" onclick="navStudentTo('${p.key}')"`, p.key === "odev" ? "odev" : "");
+    }).join("") +
+    mobileTabHTML("☰", "Daha", `data-group="more" aria-haspopup="dialog" aria-expanded="false" onclick="openMobileSheet('more', this)"`, "");
+}
+bar.innerHTML = html;
+bar.hidden = !html;
+document.body.classList.toggle("has-m-tabbar", !!html);
+if (!loggedIn) mobileCurrentKey = null;
+Object.keys(navBadgeCounts).forEach(k => setStudentNavBadge(k, navBadgeCounts[k]));
+if (html && mobileCurrentKey) syncMobileTabBar(mobileCurrentKey);
+}
+
+function syncMobileTabBar(key) {
+mobileCurrentKey = key;
+const bar = document.getElementById("mobileTabBar");
+if (!bar || bar.hidden) return;
+let activeGroup = null;
+if (aktifOgretmenUserId) {
+  activeGroup = TEACHER_PAGE_ORDER.find(p => p.key === key)?.group || null;
+} else if (aktifOgrenciId && !STUDENT_MOBILE_PRIMARY.includes(key)) {
+  activeGroup = "more";
+}
+bar.querySelectorAll(".m-tab").forEach(btn => {
+  const isActive = btn.dataset.tab ? btn.dataset.tab === key : btn.dataset.group === activeGroup;
+  if (isActive) btn.setAttribute("aria-current", "page");
+  else btn.removeAttribute("aria-current");
+});
+}
+
+function openMobileSheet(groupKey, trigger) {
+const sheet = document.getElementById("mobileSheet");
+const list = document.getElementById("mobileSheetList");
+const title = document.getElementById("mobileSheetTitle");
+if (!sheet || !list || !title) return;
+let items = [];
+let heading = "Menü";
+if (aktifOgretmenUserId) {
+  const g = TEACHER_NAV_GROUPS.find(x => x.key === groupKey);
+  items = mobileTeacherItems(groupKey);
+  heading = g ? g.label : heading;
+} else if (aktifOgrenciId) {
+  items = mobileStudentSecondaryItems();
+  heading = "☰ Diğer Sayfalar";
+}
+title.textContent = heading;
+const navFn = aktifOgretmenUserId ? "navTeacherTo" : "navStudentTo";
+list.innerHTML = items.map(p => {
+  const { ico, text } = splitNavLabel(p.label);
+  const cur = p.key === mobileCurrentKey ? ' aria-current="page"' : "";
+  const danger = p.danger ? " is-danger" : "";
+  return `<button type="button" class="m-sheet-item${danger}" data-tab="${p.key}"${cur} onclick="closeMobileSheet(false); ${navFn}('${p.key}')"><span class="m-sheet-ico" aria-hidden="true">${escapeHTML(ico)}</span><span class="m-sheet-text">${escapeHTML(text)}</span><span class="m-sheet-chev" aria-hidden="true">›</span></button>`;
+}).join("");
+mobileSheetTrigger = trigger || null;
+trigger?.setAttribute("aria-expanded", "true");
+sheet.hidden = false;
+document.body.classList.add("m-sheet-open");
+const first = list.querySelector("[aria-current='page']") || list.querySelector("button");
+try { first?.focus({ preventScroll: true }); } catch (_) {}
+}
+
+function closeMobileSheet(restoreFocus = true) {
+const sheet = document.getElementById("mobileSheet");
+if (!sheet || sheet.hidden) return;
+sheet.hidden = true;
+document.body.classList.remove("m-sheet-open");
+const trigger = mobileSheetTrigger;
+mobileSheetTrigger = null;
+trigger?.setAttribute("aria-expanded", "false");
+if (restoreFocus) { try { trigger?.focus({ preventScroll: true }); } catch (_) {} }
+}
+
+document.addEventListener("keydown", e => {
+if (e.key === "Escape" && !document.getElementById("mobileSheet")?.hidden) closeMobileSheet();
+});
+
+// Orta genişlikte (tablet) öğrenci menüsü: yatay kaydırma yerine "aktif sayfa ▼" açılır menü.
+function toggleStudentNavDropdown(force) {
+const nav = document.getElementById("studentNav");
+const btn = document.getElementById("studentNavToggle");
+if (!nav || !btn) return;
+const open = typeof force === "boolean" ? force : !nav.classList.contains("is-open");
+nav.classList.toggle("is-open", open);
+btn.setAttribute("aria-expanded", String(open));
+if (open) {
+  const first = nav.querySelector("#studentNavGroups [aria-current='page']") || nav.querySelector("#studentNavGroups button");
+  try { first?.focus({ preventScroll: true }); } catch (_) {}
+}
+}
+document.addEventListener("click", e => {
+if (!e.target.closest || !e.target.closest("#studentNav")) toggleStudentNavDropdown(false);
+});
+document.addEventListener("keydown", e => {
+if (e.key !== "Escape" || !document.getElementById("studentNav")?.classList.contains("is-open")) return;
+toggleStudentNavDropdown(false);
+document.getElementById("studentNavToggle")?.focus();
+});
+
+function renderCrumbs(containerId, homeLabel, homeJs, groupLabel, pageLabel, isHome) {
+const el = document.getElementById(containerId);
+if (!el) return;
+if (isHome) {
+  el.innerHTML = `<span class="crumb-current">🏠 ${escapeHTML(homeLabel)}</span>`;
+  return;
+}
+const parts = [`<button type="button" class="crumb-home" onclick="${homeJs}">🏠 ${escapeHTML(homeLabel)}</button>`];
+if (groupLabel) parts.push(`<span class="crumb-sep">›</span><span>${escapeHTML(groupLabel)}</span>`);
+parts.push(`<span class="crumb-sep">›</span><span class="crumb-current">${escapeHTML(pageLabel)}</span>`);
+el.innerHTML = parts.join("");
+}
+
+function syncNavHash(role, key) {
+if (navFromHistory) return;
+const target = `#${role}/${key}`;
+if (location.hash === target) return;
+try { history.pushState({ role, key }, "", target); } catch (_) {}
+}
+
+function scrollNavIntoViewIfNeeded(navBarId) {
+const bar = document.getElementById(navBarId);
+if (bar && bar.getBoundingClientRect().top < 0) {
+  bar.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+}
+
 function updateTeacherNavLabel(index) {
-const labelEl = document.getElementById("teacherCurrentPageLabel");
-if (!labelEl) return;
 const item = TEACHER_PAGE_ORDER[index] || TEACHER_PAGE_ORDER[0];
-labelEl.textContent = item.label;
+const labelEl = document.getElementById("teacherCurrentPageLabel");
+if (labelEl) labelEl.textContent = item.label;
+const isHome = item.key === "ozet";
+const group = TEACHER_NAV_GROUPS.find(g => g.key === item.group);
+renderCrumbs("teacherCrumbs", "Ana Sayfa", "showTeacherSummaryView()", isHome ? "" : group?.label.replace(/^\S+\s/, ""), item.label, isHome);
+const homeBtn = document.getElementById("teacherHomeBtn");
+if (homeBtn) homeBtn.style.display = isHome ? "none" : "";
+markActiveNav("teacherNav", item.key);
+// Aktif sayfanın grubunu header'da vurgula.
+document.querySelectorAll("#teacherNav .hnav-group").forEach(g => {
+  g.querySelector(".hnav-btn[aria-haspopup]")?.classList.toggle("active", g.dataset.group === item.group);
+});
+syncNavHash("o", item.key);
 }
- 
+
 function updateStudentNavLabel(index) {
-const labelEl = document.getElementById("studentCurrentPageLabel");
-if (!labelEl) return;
 const item = STUDENT_PAGE_ORDER[index] || STUDENT_PAGE_ORDER[0];
-labelEl.textContent = item.label;
+const labelEl = document.getElementById("studentCurrentPageLabel");
+if (labelEl) labelEl.textContent = item.label;
+const toggleLabel = document.getElementById("studentNavToggleLabel");
+if (toggleLabel) toggleLabel.textContent = item.label;
+toggleStudentNavDropdown(false);
+const isHome = item.key === "cetele";
+renderCrumbs("studentCrumbs", "Ana Sayfa · Çetele", "ogrenciTab('cetele', { focusId: 'aktiviteTarihi' })", "", item.label, isHome);
+const homeBtn = document.getElementById("studentHomeBtn");
+if (homeBtn) homeBtn.style.display = isHome ? "none" : "";
+markActiveNav("studentNav", item.key);
+syncNavHash("s", item.key);
 }
- 
-function stepTeacherSection(delta) {
-const nextIdx = (currentTeacherPageIndex + delta + TEACHER_PAGE_ORDER.length) % TEACHER_PAGE_ORDER.length;
-const target = TEACHER_PAGE_ORDER[nextIdx];
-if (target.key === "ozet") {
-  showTeacherSummaryView();
+
+function parseNavHash() {
+const m = /^#([os])\/([a-z]+)$/.exec(location.hash || "");
+return m ? { role: m[1], key: m[2] } : null;
+}
+
+// Girişten / sayfa yenilemeden sonra: URL'deki sayfa geçerliyse oraya, değilse varsayılana git.
+async function openTeacherInitialPage() {
+const r = parseNavHash();
+const item = r && r.role === "o" ? TEACHER_PAGE_ORDER.find(x => x.key === r.key) : null;
+if (item && item.key !== "ozet" && !(item.mainOnly && aktifOgretmenUserId !== ANA_OGRETMEN_ID)) {
+  await teacherTab(item.key);
 } else {
-  teacherTab(target.key);
+  showTeacherSummaryView();
 }
 }
- 
-function stepStudentSection(delta) {
-const nextIdx = (currentStudentPageIndex + delta + STUDENT_PAGE_ORDER.length) % STUDENT_PAGE_ORDER.length;
-const target = STUDENT_PAGE_ORDER[nextIdx];
-ogrenciTab(target.key);
+
+function openStudentInitialPage() {
+const r = parseNavHash();
+const item = r && r.role === "s" ? STUDENT_PAGE_ORDER.find(x => x.key === r.key) : null;
+if (item && item.key !== "cetele") ogrenciTab(item.key);
+else ogrenciTab("cetele", { focusId: "aktiviteTarihi" });
 }
- 
+
+function goHome() {
+if (aktifOgretmenUserId) showTeacherSummaryView();
+else if (aktifOgrenciId) ogrenciTab("cetele", { focusId: "aktiviteTarihi" });
+}
+
+function setLoggedInChrome(loggedIn) {
+const btn = document.getElementById("headerLogoutBtn");
+if (btn) btn.style.display = loggedIn ? "" : "none";
+const bell = document.getElementById("headerNotifBtn");
+if (bell) bell.style.display = loggedIn ? "" : "none";
+const tNav = document.getElementById("teacherNav");
+if (tNav) {
+  tNav.style.display = loggedIn && aktifOgretmenUserId ? "" : "none";
+  closeNavPanel("teacherNav");
+}
+renderMobileTabBar(loggedIn);
+updateHeaderAvatar(loggedIn);
+}
+
+function getNameInitials(name) {
+const parts = String(name || "").trim().split("@")[0].split(/[\s._-]+/).filter(Boolean);
+if (!parts.length) return "?";
+const first = parts[0].charAt(0);
+const last = parts.length > 1 ? parts[parts.length - 1].charAt(0) : "";
+return (first + last).toLocaleUpperCase("tr-TR");
+}
+
+let headerAvatarToken = 0;
+async function updateHeaderAvatar(loggedIn) {
+const el = document.getElementById("headerAvatar");
+if (!el) return;
+const token = ++headerAvatarToken;
+if (!loggedIn) {
+  el.style.display = "none";
+  el.textContent = "";
+  el.title = "";
+  return;
+}
+let name = aktifOgrenciProfili?.full_name || "";
+if (!name && aktifOgretmenUserId) {
+  try {
+    const { data } = await db.from("profiles").select("full_name").eq("id", aktifOgretmenUserId).maybeSingle();
+    name = data?.full_name || "";
+  } catch (_) {}
+}
+if (!name) {
+  try {
+    const { data } = await db.auth.getUser();
+    const u = data?.user;
+    name = u?.user_metadata?.full_name || u?.user_metadata?.name || u?.email || "";
+  } catch (_) {}
+}
+if (token !== headerAvatarToken) return;
+el.textContent = getNameInitials(name);
+el.title = name;
+el.setAttribute("aria-label", "Profil: " + (name || "Kullanıcı"));
+el.style.display = "";
+}
+
+window.addEventListener("popstate", async () => {
+const r = parseNavHash();
+navFromHistory = true;
+try {
+  if (aktifOgretmenUserId) {
+    const item = r && r.role === "o" ? TEACHER_PAGE_ORDER.find(x => x.key === r.key) : null;
+    if (!item || item.key === "ozet") showTeacherSummaryView();
+    else await teacherTab(item.key);
+  } else if (aktifOgrenciId) {
+    const item = r && r.role === "s" ? STUDENT_PAGE_ORDER.find(x => x.key === r.key) : null;
+    const moved = ogrenciTab(item ? item.key : "cetele");
+    // Kullanıcı "kaydedilmemiş değişiklik" uyarısında vazgeçtiyse URL'yi çeteleye geri al.
+    if (moved === false) {
+      try { history.pushState({ role: "s", key: "cetele" }, "", "#s/cetele"); } catch (_) {}
+    }
+  }
+} finally {
+  navFromHistory = false;
+}
+});
+
 function hideAllTeacherCards() {
 const ids = [
   "teacherSummaryBox",
@@ -5885,6 +7299,7 @@ updateTeacherNavLabel(currentTeacherPageIndex);
  
 hideAllTeacherCards();
 document.getElementById("teacherSummaryBox").style.display = "block";
+scrollNavIntoViewIfNeeded("teacherPageNav");
 loadTeacherDashboardSummary(true);
 }
  
@@ -5963,13 +7378,29 @@ if (tab === "siniflarim") {
 } else if (tab === "sifirlama") {
   document.getElementById("sifirlamaBolumu").style.display = "block";
 }
- 
+
 if (opts && opts.focusId) {
   focusElementSmooth(opts.focusId);
+} else {
+  scrollNavIntoViewIfNeeded("teacherPageNav");
 }
 }
  
 function ogrenciTab(tab, opts = {}) {
+const ceteleKart = document.getElementById("ogrCeteleKart");
+const leavingTracker = tab !== "cetele" && ceteleKart && ceteleKart.style.display !== "none";
+if (leavingTracker && !opts.force && isTrackerDirty()) {
+  const ok = typeof window.confirm === "function"
+    ? window.confirm("Çetelende kaydedilmemiş değişiklikler var. Kaydetmeden ayrılırsan kaybolacak. Devam edilsin mi?")
+    : true;
+  if (!ok) {
+    markActiveNav("studentNav", "cetele");
+    document.getElementById("trackerSaveBtn")?.focus();
+    return false;
+  }
+}
+// Zaten çetele açıkken ve kaydedilmemiş değişiklik varken yeniden yükleme (girilen değerler silinmesin).
+const keepDirtyTracker = tab === "cetele" && ceteleKart && ceteleKart.style.display !== "none" && isTrackerDirty();
 const idx = STUDENT_PAGE_ORDER.findIndex(x => x.key === tab);
 if (idx >= 0) currentStudentPageIndex = idx;
 updateStudentNavLabel(currentStudentPageIndex);
@@ -5994,11 +7425,24 @@ Object.values(map).flat().forEach(id => {
   const el = document.getElementById(id);
   if (el) el.style.display = "block";
 });
- 
-if (tab === "cetele" && aktifOgrenciId) {
-  applyWeekDateRestrictions();
-  loadDailyTracker(aktifOgrenciId);
-} else if (tab === "gelisim" && aktifOgrenciId) {
+
+// Motivasyon kartları ve bildirim özeti yalnızca ana sayfada (Çetele) ve Gelişimim'de:
+// diğer sekmelerde seçilen içerik doğrudan menünün altında başlar.
+const showOverview = tab === "cetele" || tab === "gelisim";
+const banner = document.getElementById("studentMotivationBanner");
+if (banner) banner.style.display = showOverview ? "" : "none";
+const notifBox = document.getElementById("ogrenciBildirimKutusu");
+if (notifBox) notifBox.style.display = showOverview ? "" : "none";
+if (!(opts && opts.focusId)) scrollNavIntoViewIfNeeded("studentPageNav");
+
+if (opts && opts.skipLoad) {
+  // Çağıran yüklemeyi kendisi yapacak (ör. openStudentHomeworkBucket).
+} else if (tab === "cetele" && aktifOgrenciId) {
+  if (!keepDirtyTracker) {
+    applyWeekDateRestrictions();
+    loadDailyTracker(aktifOgrenciId);
+  }
+} else if(tab === "gelisim" && aktifOgrenciId) {
   loadStudentTargetsAndProgress(aktifOgrenciId);
 } else if (tab === "hedefler" && aktifOgrenciId) {
   loadStudentTargetsAndProgress(aktifOgrenciId);
@@ -6017,8 +7461,42 @@ if (tab === "cetele" && aktifOgrenciId) {
 if (opts && opts.focusId) {
   focusElementSmooth(opts.focusId);
 }
+return true;
 }
- 
+
+
+/* ==================== MESAJ BALONU(öğrenci ↔ öğretmen) ==================== */
+// from: "teacher" | "student"; selfRole: görüntüleyenin rolü (kendi mesajları sağda).
+function formatMsgTime(v) {
+if (!v) return "";
+const str = String(v);
+const d = new Date(str);
+if (isNaN(d.getTime())) return str;
+const hasTime = /T|\d:\d/.test(str);
+return d.toLocaleString("tr-TR", hasTime
+  ? { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }
+  : { day: "2-digit", month: "short", year: "numeric" });
+}
+
+function renderMsgBubble(from, bodyHtml, opts = {}) {
+const isTeacher = from === "teacher";
+const isSelf = opts.selfRole === from;
+const sender = isTeacher ? "👨‍🏫 Öğretmen" : "🎓 Öğrenci";
+const name = opts.name ? `<span class="msg-name">${escapeHTML(opts.name)}</span>` : "";
+const tag = opts.tag ? `<span class="msg-tag ${opts.tagClass || ""}">${escapeHTML(opts.tag)}</span>` : "";
+const time = opts.time ? `<time class="msg-time">${escapeHTML(formatMsgTime(opts.time))}</time>` : "";
+return `<div class="msg-row ${isTeacher ? "from-teacher" : "from-student"}${isSelf ? " is-self" : ""}">` +
+  `<div class="msg-avatar" aria-hidden="true">${isTeacher ? "👨‍🏫" : "🎓"}</div>` +
+  `<div class="msg-bubble" role="group" aria-label="${isTeacher ? "Öğretmen" : "Öğrenci"} mesajı">` +
+    `<div class="msg-head"><span class="msg-sender">${sender}</span>${name}${tag}${time}</div>` +
+    `<div class="msg-body">${bodyHtml}</div>` +
+  `</div></div>`;
+}
+
+function msgText(text, fallback) {
+return `<p>${escapeHTML(text || fallback || "")}</p>`;
+}
+
 /* ==================== ÖĞRENCİ BİLDİRİMLERİ ==================== */
 async function loadStudentNotifications(studentId) {
 const box = document.getElementById("ogrenciBildirimKutusu");
@@ -6051,8 +7529,10 @@ odevler.forEach(o => {
   else yapilacakSayisi++;
 });
  
-const totalBadgeCount = yapilacakSayisi + duzeltilecekSayisi + onayBekleyenSayisi + tamamlananSayisi + notlar.length + ceteleDegisiklikSayisi;
+// Rozet yalnızca öğrencinin bir şey yapması gerekenleri sayar (yapılacak + düzeltilecek ödev + yeni notlar).
+const totalBadgeCount = yapilacakSayisi + duzeltilecekSayisi + notlar.length;
 setHeaderNotificationCount(totalBadgeCount);
+setStudentNavBadge("odev", yapilacakSayisi + duzeltilecekSayisi);
  
 const itemsHtml = [];
  
@@ -6079,16 +7559,18 @@ if (!itemsHtml.length) {
   itemsHtml.push(`<div class="notif-item">✨ Şu an yeni bildirimin yok. Hedeflerine devam edebilirsin!</div>`);
 }
  
+const pill = (key, cls, text) =>
+  `<button type="button" class="summary-pill ${cls}" onclick="event.stopPropagation(); openStudentHomeworkBucket('${key}')">${text}</button>`;
 box.innerHTML = `
   <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-    <strong>🔔 Tüm Değişiklikler &amp; Bildirimlerin (${totalBadgeCount})</strong>
-    <small>Toplam <b>${odevler.length}</b> ödev · Detay için tıkla →</small>
+    <strong>🔔 Bildirimlerin${totalBadgeCount ? ` (${totalBadgeCount} yeni)` : ""}</strong>
+    <span style="display:flex;align-items:center;gap:8px;"><small>Toplam <b>${odevler.length}</b> ödev</small><button type="button" class="link-btn" onclick="event.stopPropagation(); ogrenciTab('odev', { focusId: 'ogrenciOdevler' })">Ödevlerime git →</button></span>
   </div>
   <div class="summary-pills-row">
-    <span class="summary-pill todo">🟠 Yapılacaklar: ${yapilacakSayisi}</span>
-    <span class="summary-pill revise">↩️ Düzeltilecekler: ${duzeltilecekSayisi}</span>
-    <span class="summary-pill pending">🔵 Onay Bekleyen: ${onayBekleyenSayisi}</span>
-    <span class="summary-pill done">✅ Tamamlanan: ${tamamlananSayisi}</span>
+    ${pill("todo", "todo", `🟠 Yapılacaklar: ${yapilacakSayisi}`)}
+    ${pill("revise", "revise", `↩️ Düzeltilecekler: ${duzeltilecekSayisi}`)}
+    ${pill("pending", "pending", `🔵 Onay Bekleyen: ${onayBekleyenSayisi}`)}
+    ${pill("done", "done", `✅ Tamamlanan: ${tamamlananSayisi}`)}
   </div>
   ${itemsHtml.join("")}
 `;
@@ -6099,7 +7581,7 @@ const box = document.getElementById("teacherSummaryBox");
 const notifPanel = document.getElementById("teacherNotificationsPanel");
 if (!box || (box.style.display === "none" && !forceRefresh)) return;
  
-const students = gorunenOgrenciListesi.length ? gorunenOgrenciListesi : tumOgrenciListesi;
+const students = getScopeStudentPool();
 const studentIds = students.map(s => s.id);
 const { min, max } = getCurrentWeekBounds();
  
@@ -6133,12 +7615,14 @@ if (!notifPanel) return;
  
 if (!studentIds.length) {
   setHeaderNotificationCount(0);
+  const qaPendingEmpty = document.getElementById("qaPendingCount");
+  if (qaPendingEmpty) qaPendingEmpty.textContent = "0";
   notifPanel.innerHTML = "<strong>🔔 Bildirimler</strong><p style='margin:6px 0 0;'><small>Seçili kapsamda öğrenci bulunmuyor.</small></p>";
   return;
 }
  
 const [subsRes, logsRes, homeworksRes] = await Promise.all([
-  safeQuery(() => db.from("homework_submissions").select("id, homework_id, student_id, submitted_at, status, teacher_points").in("student_id", studentIds).order("submitted_at", { ascending: false }).limit(50), () => ({ value: { data: [] } })),
+  safeQuery(() => db.from("homework_submissions").select("id, homework_id, student_id, submitted_at, status, teacher_points, teacher_note").in("student_id", studentIds).order("submitted_at", { ascending: false }).limit(50), () => ({ value: { data: [] } })),
   safeQuery(() => db.from("daily_activity_logs").select("student_id, activity_key, activity_date, amount").in("student_id", studentIds).gte("activity_date", min).lte("activity_date", max), () => ({ value: { data: [] } })),
   safeQuery(() => db.from("homeworks").select("id, student_id, title").in("student_id", studentIds), () => ({ value: { data: [] } }))
 ]);
@@ -6156,6 +7640,10 @@ const ceteleDegisiklikleri = weekLogs.length;
 const activeStudentSet = new Set(weekLogs.map(l => l.student_id));
 const inactiveStudents = students.filter(s => !activeStudentSet.has(s.id));
  
+const qaPending = document.getElementById("qaPendingCount");
+if (qaPending) qaPending.textContent = String(pendingSubs.length);
+setStudentNavBadge("odevler", pendingSubs.length);
+
 const totalTeacherNotifs = pendingSubs.length + reviseSubs.length + doneSubs.length + ceteleDegisiklikleri;
 setHeaderNotificationCount(totalTeacherNotifs);
  
@@ -6219,6 +7707,7 @@ container.innerHTML = activities.map(act => {
   const maxHafta = Number(act.max_weekly_amount || act.max_amount || 0);
   const hasWeeklyCap = maxHafta > 0 ? 1 : 0;
   const clampedInitial = maxHafta > 0 ? Math.min(weekTotalAll, maxHafta) : weekTotalAll;
+  const key = escapeHTML(act.activity_key);
  
   const puanBilgi = maxPuan > 0
     ? `+${act.points_per_unit ?? 0} puan/${escapeHTML(act.unit)} · Haftalık Maks: ${maxPuan} puan`
@@ -6228,40 +7717,69 @@ container.innerHTML = activities.map(act => {
   if (maxHafta > 0) limitBilgiParts.push(`Haftalık en fazla ${maxHafta} ${escapeHTML(act.unit)}`);
   if (maxPuan > 0) limitBilgiParts.push(`Haftalık en fazla ${maxPuan} puan`);
   const limitBilgi = limitBilgiParts.join(" · ");
-  const hedefBilgi = hedefMiktar > 0 ? ` · Haftalık Hedef: <b>${clampedInitial}/${hedefMiktar}</b>` : "";
+  const hedefBilgi = hedefMiktar > 0 ? ` · Haftalık Hedef: <b class="tracker-target-text">${clampedInitial}/${hedefMiktar}</b>` : "";
+  const progressHtml = hedefMiktar > 0
+    ? `<div class="tracker-progress" aria-hidden="true"><div class="tracker-progress-fill"></div></div><small class="tracker-progress-label"></small>`
+    : "";
  
   return `
-    <div class="activity-item-card">
+    <div class="activity-item-card tracker-card" data-act-key="${key}" data-target="${hedefMiktar}">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-        <strong>${escapeHTML(act.activity_name)}</strong>
+        <label for="act_${key}" class="tracker-name">${escapeHTML(act.activity_name)}</label>
         <small>${puanBilgi}${hedefBilgi}</small>
       </div>
       ${limitBilgi ? `<div style="margin-top:4px;"><small style="color:var(--accent-warm);font-weight:700;">⚠️ ${limitBilgi}</small></div>` : ""}
-      <input
-        type="number"
-        step="0.5"
-        min="0"
-        ${maxHafta > 0 ? `max="${maxHafta}"` : ""}
-        data-has-weekly-cap="${hasWeeklyCap}"
-        data-max-weekly-remain="${maxHafta}"
-        oninput="enforceTrackerInputLimit(this, ${maxHafta}, '${escapeHTML(act.activity_name)}', '${escapeHTML(act.unit)}')"
-        id="act_${escapeHTML(act.activity_key)}"
-        value="${clampedInitial}"
-        placeholder="Haftalık toplam ${escapeHTML(act.unit)} miktarı">
+      ${progressHtml}
+      <div class="tracker-input-row">
+        <input
+          type="number"
+          inputmode="decimal"
+          step="0.5"
+          min="0"
+          ${maxHafta > 0 ? `max="${maxHafta}"` : ""}
+          class="tracker-input"
+          data-has-weekly-cap="${hasWeeklyCap}"
+          data-max-weekly-remain="${maxHafta}"
+          data-act-name="${escapeHTML(act.activity_name)}"
+          data-unit="${escapeHTML(act.unit)}"
+          data-initial="${clampedInitial}"
+          id="act_${key}"
+          value="${clampedInitial}"
+          placeholder="Haftalık toplam ${escapeHTML(act.unit)} miktarı">
+        <span class="tracker-unit">${escapeHTML(act.unit)}</span>
+      </div>
       <div class="quick-add-row">
-        <button type="button" class="info" onclick="addQuickAmount('act_${escapeHTML(act.activity_key)}', 1, ${maxHafta}, ${maxHafta})">+1</button>
-        <button type="button" class="info" onclick="addQuickAmount('act_${escapeHTML(act.activity_key)}', 5, ${maxHafta}, ${maxHafta})">+5</button>
-        <button type="button" class="secondary" onclick="document.getElementById('act_${escapeHTML(act.activity_key)}').value = 0">Sıfırla</button>
+        <button type="button" class="secondary" data-quick="-1" aria-label="${escapeHTML(act.activity_name)}: 1 azalt">−1</button>
+        <button type="button" class="info" data-quick="1" aria-label="${escapeHTML(act.activity_name)}: 1 ekle">+1</button>
+        <button type="button" class="info" data-quick="5" aria-label="${escapeHTML(act.activity_name)}: 5 ekle">+5</button>
+        <button type="button" class="link-btn" data-quick="reset">Sıfırla</button>
       </div>
     </div>
   `;
 }).join("");
+bindTrackerContainer(container);
+container.querySelectorAll(".tracker-card").forEach(updateTrackerCardProgress);
+updateTrackerDirtyState();
  
 await loadStudentWeeklyArchive(studentId);
 }
  
+let trackerSaving = false;
 async function gunlukKaydet() {
-if (!aktifOgrenciId) return;
+if (!aktifOgrenciId || trackerSaving) return;
+const saveBtn = document.getElementById("trackerSaveBtn");
+const saveBtnText = saveBtn ? saveBtn.textContent : "";
+trackerSaving = true;
+if (saveBtn) { saveBtn.disabled = true; saveBtn.textContent = "Kaydediliyor…"; saveBtn.setAttribute("aria-busy", "true"); }
+try {
+  await gunlukKaydetInner();
+} finally {
+  trackerSaving = false;
+  if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = saveBtnText || "Haftalık Çetelemi Kaydet ✅"; saveBtn.removeAttribute("aria-busy"); }
+}
+}
+
+async function gunlukKaydetInner() {
 applyWeekDateRestrictions();
 const tarihAlani = document.getElementById("aktiviteTarihi");
 const { min, max } = getCurrentWeekBounds(tarihAlani.value);
@@ -6305,8 +7823,7 @@ await loadDailyTracker(aktifOgrenciId);
 await loadStudentTargetsAndProgress(aktifOgrenciId);
 await loadStudentNotifications(aktifOgrenciId);
  
-showToast("✅ Haftalık hedefler güncellendi!");
-ogrenciTab("gelisim", { focusId: "haftalikIlerleme" });
+// Öğrenci Çetele sayfasında kalır; tek geri bildirim popup'tır (Gelişim'e geçmek isteğe bağlı).
 showTrackerPopup(`${formatDateTR(min)} – ${formatDateTR(max)} haftası`);
 }
  
@@ -6668,7 +8185,7 @@ try {
 }
  
 async function archiveCurrentMonthSnapshot() {
-const students = gorunenOgrenciListesi.length ? gorunenOgrenciListesi : tumOgrenciListesi;
+const students = getScopeStudentPool();
 const now = new Date();
 const year = now.getFullYear();
 const month = now.getMonth();
@@ -6700,7 +8217,7 @@ async function loadTeacherClassOverview(studentsArg = null) {
 const overviewDiv = document.getElementById("classOverview");
 if (!overviewDiv) return;
  
-const students = studentsArg || (gorunenOgrenciListesi.length ? gorunenOgrenciListesi : tumOgrenciListesi);
+const students = studentsArg || getScopeStudentPool();
 if (!students.length) {
   overviewDiv.innerHTML = "<p>Seçili kapsamda öğrenci bulunmuyor.</p>";
   return;
@@ -6724,7 +8241,7 @@ async function loadTeacherWeeklyReport(studentsArg = null) {
 const repDiv = document.getElementById("teacherWeeklyReport");
 if (!repDiv) return;
  
-const students = studentsArg || (gorunenOgrenciListesi.length ? gorunenOgrenciListesi : tumOgrenciListesi);
+const students = studentsArg || getScopeStudentPool();
 if (!students.length) {
   repDiv.innerHTML = "<p>Seçili kapsamda öğrenci bulunmuyor.</p>";
   return;
@@ -6766,7 +8283,7 @@ async function loadTeacherMonthlyReport(studentsArg = null) {
 const repDiv = document.getElementById("teacherMonthlyReport");
 if (!repDiv) return;
  
-const students = studentsArg || (gorunenOgrenciListesi.length ? gorunenOgrenciListesi : tumOgrenciListesi);
+const students = studentsArg || getScopeStudentPool();
 if (!students.length) {
   repDiv.innerHTML = "<p>Seçili kapsamda öğrenci bulunmuyor.</p>";
   return;
@@ -6951,7 +8468,7 @@ if (!histDiv) return;
  
 const activities = await fetchActiveActivities();
 const actMap = new Map(activities.map(a => [a.activity_key, a]));
-const pool = gorunenOgrenciListesi.length ? gorunenOgrenciListesi : tumOgrenciListesi;
+const pool = getScopeStudentPool();
 const nameMap = new Map(pool.map(s => [s.id, s.full_name]));
 const idSet = new Set(pool.map(s => String(s.id)));
  
@@ -7042,7 +8559,7 @@ async function loadTeacherNotesList() {
 const listDiv = document.getElementById("teacherNotesList");
 if (!listDiv) return;
  
-const pool = gorunenOgrenciListesi.length ? gorunenOgrenciListesi : tumOgrenciListesi;
+const pool = getScopeStudentPool();
 const nameMap = new Map(pool.map(s => [s.id, s.full_name]));
 const idSet = new Set(pool.map(s => String(s.id)));
  
@@ -7102,20 +8619,32 @@ if (!attachments || !attachments.length) return "";
 return `\n[[${tagName}:${JSON.stringify(attachments)}]]`;
 }
  
+// Etiket formatı: "\n[[TAG:<JSON dizi>]]". JSON dizisi "}]" ile bittiği için kayıtta "...}]]]" oluşur;
+// ilk "]]" JSON'un içinde kalabilir. Bu yüzden her "]]" adayında JSON.parse denenir, ilk geçerli dizi alınır.
 function unpackAttachmentsTag(tagName, rawText) {
 const text = String(rawText || "");
-const regex = new RegExp(`\\n?\\[\\[${tagName}:([\\s\\S]*?)\\]\\]`);
-const match = text.match(regex);
-if (!match) {
-  return { cleanText: text.trim(), attachments: [] };
+const marker = `[[${tagName}:`;
+const start = text.indexOf(marker);
+if (start === -1) {
+  return { cleanText: text.trim(), attachments: [], parseOk: true };
 }
-let attachments = [];
-try {
-  const parsed = JSON.parse(match[1]);
-  if (Array.isArray(parsed)) attachments = parsed;
-} catch (_) {}
-const cleanText = text.replace(regex, "").trim();
-return { cleanText, attachments };
+const jsonStart = start + marker.length;
+let searchFrom = jsonStart;
+while (true) {
+  const end = text.indexOf("]]", searchFrom);
+  if (end === -1) break;
+  try {
+    const parsed = JSON.parse(text.slice(jsonStart, end));
+    if (Array.isArray(parsed)) {
+      const tagStart = start > 0 && text[start - 1] === "\n" ? start - 1 : start;
+      const cleanText = (text.slice(0, tagStart) + text.slice(end + 2)).trim();
+      return { cleanText, attachments: parsed, parseOk: true };
+    }
+  } catch (_) {}
+  searchFrom = end + 1;
+}
+console.warn(`[ekler] ${tagName} etiketi ayrıştırılamadı`, text);
+return { cleanText: text.trim(), attachments: [], parseOk: false };
 }
  
 async function uploadSingleFileToStorage(fileOrBlob, folderPrefix, fallbackName = "kayit.webm") {
@@ -7189,9 +8718,18 @@ for (const att of list) {
   const lowerName = String(att.name || att.path || "").toLowerCase();
   const mime = String(att.type || "").toLowerCase();
  
-  const isAudio = mime.includes("audio") || mime.includes("webm") || mime.includes("ogg") || /\.(webm|mp3|wav|ogg|m4a|aac|opus)$/i.test(lowerName);
-  const isImage = mime.startsWith("image/") || /\.(png|jpg|jpeg|gif|webp)$/i.test(lowerName);
-  const isVideo = !isAudio && (mime.startsWith("video/") || /\.(mp4|mov|avi|mkv)$/i.test(lowerName));
+  // Önce MIME'a bak: video/webm video, audio/webm ses. MIME yoksa ada bak:
+  // uygulamanın kendi ses kayıtları adında "ses" taşır; diğer .webm/.ogg dosyaları video sayılır.
+  const isVideoMime = mime.startsWith("video/");
+  const isAudioMime = mime.startsWith("audio/");
+  const looksLikeRecording = /(ogrenci_ses_|ogretmen_ses_|ders_ses_notu|ogretmen_kontrol_|odev_kontrol_sesleri\/)/i.test(lowerName + " " + String(att.path || "").toLowerCase());
+  const isAudio = !isVideoMime && (
+    isAudioMime ||
+    /\.(mp3|wav|m4a|aac|opus|oga)$/i.test(lowerName) ||
+    ((!mime || mime === "application/octet-stream") && /\.(webm|ogg)$/i.test(lowerName) && looksLikeRecording)
+  );
+  const isImage = !isAudio && (mime.startsWith("image/") || /\.(png|jpg|jpeg|gif|webp)$/i.test(lowerName));
+  const isVideo = !isAudio && !isImage && (isVideoMime || /\.(mp4|mov|avi|mkv|webm|ogv|ogg|m4v)$/i.test(lowerName));
  
   if (isAudio) {
     audioIdx++;
@@ -7260,19 +8798,27 @@ if (targetType === "single") {
 }
  
 async function homeworkSesKaydet() {
+  if (isRecorderBusy("homework", homeworkRecorder)) {
+    showToast("🎙️ Kayıt zaten devam ediyor. Önce 'Kaydı Durdur'a basın.");
+    return;
+  }
+  recorderStarting.homework = true;
+  let stream = null;
   try {
-    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    const chunks = [];
+    const recorder = new MediaRecorder(stream);
     homeworkStream = stream;
-    homeworkChunks = [];
-    homeworkRecorder = new MediaRecorder(stream);
+    homeworkChunks = chunks;
+    homeworkRecorder = recorder;
 
-    homeworkRecorder.ondataavailable = e => {
-      if (e.data && e.data.size > 0) homeworkChunks.push(e.data);
+    recorder.ondataavailable = e => {
+      if (e.data && e.data.size > 0) chunks.push(e.data);
     };
 
-    homeworkRecorder.onstop = () => {
-      const { type, ext } = normalizeAudioMimeAndExt(homeworkRecorder.mimeType);
-      const blob = new Blob(homeworkChunks, { type });
+    recorder.onstop = () => {
+      const { type, ext } = normalizeAudioMimeAndExt(recorder.mimeType);
+      const blob = new Blob(chunks, { type });
       blob._ext = ext;
 
       if (blob.size > 0) {
@@ -7287,19 +8833,20 @@ async function homeworkSesKaydet() {
         player.src = trackBlobUrl(blob);
       }
 
-      if (homeworkStream) {
-        homeworkStream.getTracks().forEach(t => t.stop());
-        homeworkStream = null;
-      }
+      stream.getTracks().forEach(t => t.stop());
+      if (homeworkStream === stream) homeworkStream = null;
 
       renderAudioBlobList("teacherHomeworkAudioList", teacherHomeworkAudioBlobs, "Öğretmen Ses Kaydı");
       showToast(`🎙️ Ödev ses kaydı #${teacherHomeworkAudioBlobs.length} eklendi.`);
     };
 
-    homeworkRecorder.start();
+    recorder.start();
     showToast("🎙️ Ödev ses kaydı başladı.");
   } catch (err) {
+    if (stream) stream.getTracks().forEach(t => t.stop());
     alert("Mikrofon açılamadı: " + err.message);
+  } finally {
+    recorderStarting.homework = false;
   }
 }
 
@@ -7325,7 +8872,7 @@ async function addHomework() {
   }
 
   let targetStudents = [];
-  const pool = gorunenOgrenciListesi.length ? gorunenOgrenciListesi : tumOgrenciListesi;
+  const pool = getScopeStudentPool();
 
   if (targetType === "single") {
     const sid = document.getElementById("homeworkStudent").value;
@@ -7366,6 +8913,7 @@ async function addHomework() {
       );
     }
   } catch (err) {
+    await removeUploadedFiles(uploadedList);
     alert("Dosya yüklenemedi: " + err.message);
     return;
   }
@@ -7386,6 +8934,8 @@ async function addHomework() {
 
   const { error } = await db.from("homeworks").insert(insertRows);
   if (error) {
+    // Kayıt başarısız: az önce yüklenen dosyaları depodan geri sil (sahipsiz kalmasın).
+    await removeUploadedFiles(uploadedList);
     alert("Ödev kaydedilemedi: " + error.message);
     return;
   }
@@ -7434,7 +8984,7 @@ const secPending = document.getElementById("teacherMenuHomeworkPendingSection");
 const secDone = document.getElementById("teacherMenuHomeworkDoneSection");
 if (!secTodo || !secRevise || !secPending || !secDone) return;
  
-const pool = gorunenOgrenciListesi.length ? gorunenOgrenciListesi : tumOgrenciListesi;
+const pool = getScopeStudentPool();
 const nameMap = new Map(pool.map(s => [s.id, s.full_name]));
 const idSet = new Set(pool.map(s => String(s.id)));
  
@@ -7483,10 +9033,12 @@ for (const h of homeworks) {
       `<button type="button" class="danger" onclick="deleteHomework('${escapeHTML(h.id)}')">🗑️ Ödevi Sil</button>` +
     `</div>`;
 
- 
-  buckets[bucketKey].push(createAccordionNode(headerHtml, bodyHtml, false).wrap);
+
+  buckets[bucketKey].push(tagHomeworkNode(createAccordionNode(headerHtml, bodyHtml, false).wrap, h, g, [
+    `#${nextNo}`, nameMap.get(h.student_id), h.title, cleanText, h.file_name, h.assigned_at, h.due_date, submissionSearchText(g, bucketKey)
+  ]));
 }
- 
+
 const renderSection = (targetEl, title, cls, items) => {
   targetEl.innerHTML = "";
   const btn = document.createElement("button");
@@ -7506,7 +9058,7 @@ const renderSection = (targetEl, title, cls, items) => {
   if (!items.length) {
     body.innerHTML = `<p style="margin:0;"><small>Bu başlıkta ödev bulunmuyor.</small></p>`;
   } else {
-    items.forEach(node => body.appendChild(node));
+    sortNodesByActivityDesc(items.slice()).forEach(node => body.appendChild(node));
   }
  
   btn.addEventListener("click", () => {
@@ -7524,6 +9076,7 @@ renderSection(secTodo, "🟠 Yapılacaklar", "bucket-todo", buckets.todo);
 renderSection(secRevise, "↩️ Düzeltilecekler", "bucket-revise", buckets.revise);
 renderSection(secPending, "🔵 Onay Bekleyen", "bucket-pending", buckets.pending);
 renderSection(secDone, "✅ Tamamlanan", "bucket-done", buckets.done);
+reapplyHomeworkSearch("odevlerBolumu", "teacherHwSearch");
 }
  
 async function loadSubmissions() {
@@ -7533,7 +9086,7 @@ const secPending = document.getElementById("teacherMenuHomeworkPendingSection");
 const secDone = document.getElementById("teacherMenuHomeworkDoneSection");
 if (!secTodo || !secRevise || !secPending || !secDone) return;
  
-const pool = gorunenOgrenciListesi.length ? gorunenOgrenciListesi : tumOgrenciListesi;
+const pool = getScopeStudentPool();
 const nameMap = new Map(pool.map(s => [s.id, s.full_name]));
 const idSet = new Set(pool.map(s => String(s.id)));
  
@@ -7573,7 +9126,7 @@ for (const g of subs) {
     ogrenciEkler
   );
   const mevcutSesHtml = mevcutOgretmenSesleri.length
-    ? `<div style="margin-top:6px;"><small><b>Önceki Öğretmen Ses Kayıtları:</b></small>${await renderAttachmentsHTML(null, mevcutOgretmenSesleri)}</div>`
+    ? renderMsgBubble("teacher", `<small><b>🎙️ Önceki ses kayıtları</b></small>${await renderAttachmentsHTML(null, mevcutOgretmenSesleri)}`, { selfRole: "teacher", name: "Sen" })
     : "";
  
   const puanId = `sub_puan_${g.id}`;
@@ -7586,14 +9139,16 @@ for (const g of subs) {
     `<span class="status-badge ${bucketKey === "revise" ? "status-revise" : (bucketKey === "done" ? "status-done" : "status-pending")}">${bucketKey === "revise" ? "↩️ Düzeltilecekler" : (bucketKey === "done" ? "✓ Tamamlanan" : "🔵 Onay Bekleyen")}</span>`;
  
   const bodyHtml =
-    `<p style="margin:4px 0;"><b>Öğrenci Yanıtı:</b> ${escapeHTML(ogrenciYanit || "Dosyalı gönderi")}</p>` +
-    filesHtml +
-    mevcutSesHtml +
+    `<div class="msg-thread">` +
+      renderMsgBubble("student", msgText(ogrenciYanit, "📎 Dosyalı gönderi") + filesHtml,
+        { selfRole: "teacher", name: nameMap.get(g.student_id) || "Öğrenci", tag: "Gönderim", time: g.submitted_at }) +
+      mevcutSesHtml +
+    `</div>` +
     `<div class="eval-fields-box">` +
       `<label for="${escapeHTML(puanId)}">⭐ Ödev Puanı (0 - 100)</label>` +
       `<input type="number" id="${escapeHTML(puanId)}" min="0" max="100" value="${g.teacher_points ?? ""}" placeholder="0 - 100">` +
       `<label for="${escapeHTML(notId)}">📝 Öğretmen Notu / Düzeltme Açıklaması</label>` +
-      `<textarea id="${escapeHTML(notId)}" placeholder="Not veya düzeltme açıklaması yazın...">${escapeHTML(g.teacher_note || (bucketKey === "revise" ? getRevisionNote(g) : ""))}</textarea>` +
+      `<textarea id="${escapeHTML(notId)}" placeholder="Not veya düzeltme açıklaması yazın...">${escapeHTML(stripRevisionMarker(g.teacher_note) || (bucketKey === "revise" ? getRevisionNote(g) : ""))}</textarea>` +
       buildReviewRecorderBlockHTML(scopeKey) +
       `<div class="audio-row">` +
         `<button type="button" onclick="approveSubmissionWithEvaluation('${escapeHTML(g.id)}', '${escapeHTML(puanId)}', '${escapeHTML(notId)}', '${escapeHTML(g.homework_id || "")}', '${escapeHTML(g.student_id || "")}')">✅ Kabul Et / Onayla</button>` +
@@ -7601,7 +9156,10 @@ for (const g of subs) {
       `</div>` +
     `</div>`;
  
-  extraNodes[bucketKey].push(createAccordionNode(headerHtml, bodyHtml, false).wrap);
+  extraNodes[bucketKey].push(tagHomeworkNode(createAccordionNode(headerHtml, bodyHtml, false).wrap, hw, g, [
+    hwNo ? `#${hwNo}` : "", nameMap.get(g.student_id), hw?.title, ogrenciYanit, stripRevisionMarker(g.teacher_note),
+    bucketKey === "revise" ? getRevisionNote(g) : "", g.file_name, g.submitted_at
+  ]));
 }
  
 const appendToBucketBody = (sectionEl, nodes) => {
@@ -7616,13 +9174,15 @@ const appendToBucketBody = (sectionEl, nodes) => {
     body.innerHTML = "";
   }
   nodes.forEach(n => body.appendChild(n));
+  sortBucketBodyByActivity(body);
 };
- 
+
 appendToBucketBody(secRevise, extraNodes.revise);
 appendToBucketBody(secPending, extraNodes.pending);
 appendToBucketBody(secDone, extraNodes.done);
- 
+
 mountedScopes.forEach(sk => renderReviewRecorderUI(sk));
+reapplyHomeworkSearch("odevlerBolumu", "teacherHwSearch");
 }
  
 async function uploadTeacherReviewAudiosIfAny(submissionId) {
@@ -7642,29 +9202,53 @@ for (let i = 0; i < blobs.length; i++) {
 return uploaded;
 }
  
+// true: sesler bağlandı (veya bağlanacak ses yoktu); false: bağlanamadı.
 async function mergeTeacherAudiosIntoSubmission(submissionId, newAudioAttachments) {
-if (!newAudioAttachments || !newAudioAttachments.length) return;
- 
-const { data: currentRow } = await db
+if (!newAudioAttachments || !newAudioAttachments.length) return true;
+
+const { data: currentRow, error: readError } = await db
   .from("homework_submissions")
   .select("answer_text")
   .eq("id", submissionId)
   .maybeSingle();
+if (readError) {
+  alert("Öğretmen ses kaydı ödeve bağlanamadı: " + readError.message);
+  return false;
+}
  
 const rawText = currentRow?.answer_text || "";
-const { cleanText: mainAndStudentPart, attachments: prevTeacherAudios } = unpackAttachmentsTag("OGRETMEN_SES_DOSYALARI", rawText);
-const { cleanText: studentAnswer, attachments: studentFiles } = unpackAttachmentsTag("OGRENCI_DOSYALAR", mainAndStudentPart);
- 
-const mergedAudios = [...prevTeacherAudios, ...newAudioAttachments];
+const teacherPart = unpackAttachmentsTag("OGRETMEN_SES_DOSYALARI", rawText);
+const studentPart = unpackAttachmentsTag("OGRENCI_DOSYALAR", teacherPart.cleanText);
+if (!teacherPart.parseOk || !studentPart.parseOk) {
+  // Mevcut ekler okunamadıysa üzerine yazma: önceki ses/dosya referansları silinmesin.
+  alert("Mevcut ekler okunamadığı için öğretmen ses kaydı ödeve bağlanamadı. Lütfen tekrar deneyin.");
+  return false;
+}
+
+const mergedAudios = [...teacherPart.attachments, ...newAudioAttachments];
 const rebuiltAnswer =
-  studentAnswer +
-  packAttachmentsTag("OGRENCI_DOSYALAR", studentFiles) +
+  studentPart.cleanText +
+  packAttachmentsTag("OGRENCI_DOSYALAR", studentPart.attachments) +
   packAttachmentsTag("OGRETMEN_SES_DOSYALARI", mergedAudios);
- 
-await db
+
+const { error } = await db
   .from("homework_submissions")
   .update({ answer_text: rebuiltAnswer })
   .eq("id", submissionId);
+if (error) {
+  alert("Öğretmen ses kaydı ödeve bağlanamadı: " + error.message);
+  return false;
+}
+return true;
+}
+
+// Depoya yüklenmiş ama kayda bağlanamamış dosyaları geri sil (sahipsiz kalmasın).
+async function removeUploadedFiles(uploadedList) {
+const paths = (uploadedList || []).map(u => u && u.path).filter(Boolean);
+if (!paths.length) return;
+try {
+  await db.storage.from(STORAGE_BUCKET).remove(paths);
+} catch (_) {}
 }
  
 async function approveSubmissionWithEvaluation(submissionId, pointsInputId, noteInputId, homeworkId = null, studentId = null) {
@@ -7695,15 +9279,21 @@ const { error } = await db
   .eq("id", submissionId);
  
 if (error) {
+  await removeUploadedFiles(uploadedAudios);
   alert("Onaylanamadı: " + error.message);
   return;
 }
  
-await mergeTeacherAudiosIntoSubmission(submissionId, uploadedAudios);
+const audiosLinked = await mergeTeacherAudiosIntoSubmission(submissionId, uploadedAudios);
 clearSubmissionRevision(submissionId, homeworkId, studentId);
-clearReviewAudioScope(getReviewScopeKey(submissionId));
- 
-showToast("✅ Ödev onaylandı ve puan/not kaydedildi!");
+if (audiosLinked) {
+  clearReviewAudioScope(getReviewScopeKey(submissionId));
+  showToast("✅ Ödev onaylandı ve puan/not kaydedildi!");
+} else {
+  // Kayıtlar bellekte kalsın ki öğretmen tekrar deneyebilsin; yüklenen kopyaları sil.
+  await removeUploadedFiles(uploadedAudios);
+  showToast("⚠️ Ödev onaylandı ama ses kayıtları bağlanamadı. Kayıtlar duruyor, tekrar deneyin.");
+}
 await loadHomeworks();
 await loadSubmissions();
 await loadTeacherDashboardSummary(true);
@@ -7739,27 +9329,34 @@ let { error } = await db
   .eq("id", submissionId);
  
 if (error) {
+  // DB 'revision_requested' durumunu kabul etmiyorsa: düzeltme isteğini teacher_note
+  // içindeki işaretle DB'de tut, böylece öğrencinin tüm cihazlarında görünür.
   const fallbackRes = await db
     .from("homework_submissions")
     .update({
       status: "submitted",
       teacher_points: points,
-      teacher_note: finalNote
+      teacher_note: REVISION_NOTE_MARKER + finalNote
     })
     .eq("id", submissionId);
   error = fallbackRes.error;
 }
  
 if (error) {
+  await removeUploadedFiles(uploadedAudios);
   alert("Geri gönderilemedi: " + error.message);
   return;
 }
  
-await mergeTeacherAudiosIntoSubmission(submissionId, uploadedAudios);
+const audiosLinked = await mergeTeacherAudiosIntoSubmission(submissionId, uploadedAudios);
 markSubmissionForRevision(submissionId, finalNote, homeworkId, studentId);
-clearReviewAudioScope(getReviewScopeKey(submissionId));
- 
-showToast("↩️ Ödev düzeltme için öğrenciye geri gönderildi!");
+if (audiosLinked) {
+  clearReviewAudioScope(getReviewScopeKey(submissionId));
+  showToast("↩️ Ödev düzeltme için öğrenciye geri gönderildi!");
+} else {
+  await removeUploadedFiles(uploadedAudios);
+  showToast("⚠️ Ödev geri gönderildi ama ses kayıtları bağlanamadı. Kayıtlar duruyor, tekrar deneyin.");
+}
 await loadHomeworks();
 await loadSubmissions();
 await loadTeacherDashboardSummary(true);
@@ -7767,18 +9364,26 @@ await loadTeacherDashboardSummary(true);
  
 /* ==================== ÖĞRENCİ ÖDEVLERİ ==================== */
 async function sesKaydet() {
+  if (isRecorderBusy("student", sesKaydedici)) {
+    showToast("🎙️ Kayıt zaten devam ediyor. Önce 'Durdur'a basın.");
+    return;
+  }
+  recorderStarting.student = true;
+  let stream = null;
   try {
-    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-    sesParcalari = [];
-    sesKaydedici = new MediaRecorder(stream);
+    stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    const chunks = [];
+    const recorder = new MediaRecorder(stream);
+    sesParcalari = chunks;
+    sesKaydedici = recorder;
 
-    sesKaydedici.ondataavailable = e => {
-      if (e.data && e.data.size > 0) sesParcalari.push(e.data);
+    recorder.ondataavailable = e => {
+      if (e.data && e.data.size > 0) chunks.push(e.data);
     };
 
-    sesKaydedici.onstop = () => {
-      const { type, ext } = normalizeAudioMimeAndExt(sesKaydedici.mimeType);
-      const blob = new Blob(sesParcalari, { type });
+    recorder.onstop = () => {
+      const { type, ext } = normalizeAudioMimeAndExt(recorder.mimeType);
+      const blob = new Blob(chunks, { type });
       blob._ext = ext;
       if (blob.size > 0) {
         studentAudioBlobs.push(blob);
@@ -7787,70 +9392,42 @@ async function sesKaydet() {
       }
       stream.getTracks().forEach(t => t.stop());
       renderAudioBlobList("studentAudioList", studentAudioBlobs, "Ses Kaydım");
+      setStudentRecordingUI(false);
       showToast(`🎙️ Ses kaydı #${studentAudioBlobs.length} eklendi.`);
     };
 
-    sesKaydedici.start();
+    recorder.start();
+    setStudentRecordingUI(true);
     showToast("🎙️ Ses kaydı başladı.");
   } catch (err) {
+    if (stream) stream.getTracks().forEach(t => t.stop());
     alert("Mikrofon açılamadı: " + err.message);
+  } finally {
+    recorderStarting.student = false;
   }
 }
 
 
-function renderStudentAudioList() {
-  const box = document.getElementById("studentAudioList");
-  if (!box) return;
-
-  box.querySelectorAll("audio").forEach(a => {
-    if (a.src && a.src.startsWith("blob:")) revokeTrackedUrl(a.src);
-  });
-  box.innerHTML = "";
-
-  kaydedilenSesListesi.forEach((blob, idx) => {
-    const url = trackBlobUrl(blob);
-    const card = document.createElement("div");
-    card.className = "media-player-card";
-
-    const top = document.createElement("div");
-    top.style.display = "flex";
-    top.style.justifyContent = "space-between";
-    top.style.alignItems = "center";
-    top.style.gap = "8px";
-
-    const title = document.createElement("span");
-    title.style.fontWeight = "700";
-    title.textContent = `🎙️ Ses Kaydım #${idx + 1}`;
-
-    const delBtn = document.createElement("button");
-    delBtn.type = "button";
-    delBtn.className = "danger";
-    delBtn.style.width = "auto";
-    delBtn.style.margin = "0";
-    delBtn.style.padding = "5px 10px";
-    delBtn.style.fontSize = "12px";
-    delBtn.textContent = "🗑️ Sil";
-    delBtn.onclick = () => {
-      revokeTrackedUrl(url);
-      kaydedilenSesListesi.splice(idx, 1);
-      renderStudentAudioList();
-    };
-
-    const audio = document.createElement("audio");
-    audio.controls = true;
-    audio.preload = "metadata";
-    audio.playsInline = true;
-    audio.src = url;
-
-    top.appendChild(title);
-    top.appendChild(delBtn);
-    card.appendChild(top);
-    card.appendChild(audio);
-    box.appendChild(card);
-  });
+let studentRecTimer = null;
+function setStudentRecordingUI(isRecording) {
+  const startBtn = document.getElementById("studentRecStartBtn");
+  const stopBtn = document.getElementById("studentRecStopBtn");
+  const ind = document.getElementById("studentRecIndicator");
+  if (startBtn) startBtn.disabled = !!isRecording;
+  if (stopBtn) stopBtn.disabled = !isRecording;
+  if (studentRecTimer) { clearInterval(studentRecTimer); studentRecTimer = null; }
+  if (!ind) return;
+  if (!isRecording) { ind.hidden = true; ind.textContent = ""; return; }
+  const started = Date.now();
+  const tick = () => {
+    const sec = Math.floor((Date.now() - started) / 1000);
+    ind.textContent = `🔴 Kaydediliyor ${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`;
+  };
+  ind.hidden = false;
+  tick();
+  studentRecTimer = setInterval(tick, 1000);
 }
 
- 
 function sesDurdur() {
 if (sesKaydedici && sesKaydedici.state === "recording") {
   sesKaydedici.stop();
@@ -7858,8 +9435,27 @@ if (sesKaydedici && sesKaydedici.state === "recording") {
 }
  
 
+let odevGonderiliyor = false;
 async function odevGonder() {
-  if (!aktifOgrenciId) return;
+  if (!aktifOgrenciId || odevGonderiliyor) return;
+  odevGonderiliyor = true;
+  const btn = document.getElementById("odevGonderBtn");
+  const mesajEl = document.getElementById("gonderiMesaj");
+  const btnText = btn ? btn.textContent : "";
+  if (btn) { btn.disabled = true; btn.textContent = "Gönderiliyor…"; btn.setAttribute("aria-busy", "true"); }
+  if (mesajEl) mesajEl.className = "form-msg";
+  try {
+    await odevGonderInner();
+  } finally {
+    odevGonderiliyor = false;
+    if (btn) { btn.disabled = false; btn.textContent = btnText || "Ödevimi Gönder 🚀"; btn.removeAttribute("aria-busy"); }
+    if (mesajEl && mesajEl.textContent) {
+      mesajEl.className = "form-msg " + (mesajEl.textContent.startsWith("✅") ? "is-success" : "is-error");
+    }
+  }
+}
+
+async function odevGonderInner() {
   const homeworkId = document.getElementById("gonderilecekOdev").value;
   const yazi = document.getElementById("odevYazi").value.trim();
   const dosyaInput = document.getElementById("odevDosya");
@@ -7876,6 +9472,32 @@ async function odevGonder() {
     return;
   }
 
+  // Önce mevcut kaydı oku: öğretmen sesleri okunamıyorsa hiç dosya yüklemeden dur.
+  const { data: existingSub, error: existingError } = await db
+    .from("homework_submissions")
+    .select("id, answer_text, teacher_note")
+    .eq("homework_id", homeworkId)
+    .eq("student_id", aktifOgrenciId)
+    .order("submitted_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
+  if (existingError) {
+    mesajEl.textContent = "Önceki gönderim okunamadı (bağlantı sorunu). Lütfen tekrar deneyin.";
+    return;
+  }
+
+  let previousTeacherAudios = [];
+  if (existingSub?.answer_text) {
+    const prev = unpackAttachmentsTag("OGRETMEN_SES_DOSYALARI", existingSub.answer_text);
+    if (!prev.parseOk) {
+      // Öğretmenin önceki ses kayıtları okunamadıysa üzerine yazıp silme.
+      mesajEl.textContent = "Önceki öğretmen ses kayıtları okunamadı, gönderim durduruldu. Lütfen öğretmeninize bildirin.";
+      return;
+    }
+    previousTeacherAudios = prev.attachments;
+  }
+
   // Tüm seçili dosyaları (fotoğraf, PDF, video, ses) ve TÜM ses kayıtlarını sırayla yükle
   const uploadedList = [];
   try {
@@ -7890,21 +9512,9 @@ async function odevGonder() {
       );
     }
   } catch (err) {
+    await removeUploadedFiles(uploadedList);
     mesajEl.textContent = "Dosya yüklenemedi: " + err.message;
     return;
-  }
-
-  // Mevcut kayıtta öğretmen sesleri varsa koru
-  const { data: existingSub } = await db
-    .from("homework_submissions")
-    .select("id, answer_text")
-    .eq("homework_id", homeworkId)
-    .eq("student_id", aktifOgrenciId)
-    .maybeSingle();
-
-  let previousTeacherAudios = [];
-  if (existingSub?.answer_text) {
-    previousTeacherAudios = unpackAttachmentsTag("OGRETMEN_SES_DOSYALARI", existingSub.answer_text).attachments || [];
   }
 
   // İlk dosyayı ana kolonlara, tüm dosyaları (ana dahil) veya kalanları tag'e güvenli şekilde yaz
@@ -7926,6 +9536,10 @@ async function odevGonder() {
     submitted_at: new Date().toISOString(),
     status: "submitted"
   };
+  // Yeniden gönderimde DB'deki düzeltme işaretini kaldır (öğretmen notu korunur).
+  if (existingSub && hasRevisionMarker(existingSub.teacher_note)) {
+    payload.teacher_note = stripRevisionMarker(existingSub.teacher_note);
+  }
 
   let opError = null;
   let savedSubId = existingSub?.id || null;
@@ -7940,6 +9554,7 @@ async function odevGonder() {
   }
 
   if (opError) {
+    await removeUploadedFiles(uploadedList);
     mesajEl.textContent = "Gönderilemedi: " + opError.message;
     return;
   }
@@ -7948,6 +9563,7 @@ async function odevGonder() {
 
   document.getElementById("odevYazi").value = "";
   dosyaInput.value = "";
+  renderSelectedHomeworkFiles();
   studentAudioBlobs = [];
   kaydedilenSes = null;
   kaydedilenSesListesi = [];
@@ -7960,18 +9576,22 @@ async function odevGonder() {
 
 
  
+let studentHomeworksLoadToken = 0;
 async function loadStudentHomeworks(studentId) {
+const loadToken = ++studentHomeworksLoadToken;
+const isStale = () => loadToken !== studentHomeworksLoadToken;
 const listDiv = document.getElementById("ogrenciOdevler");
 const selectEl = document.getElementById("gonderilecekOdev");
- 
+
 const [hwRes, subRes] = await Promise.all([
   safeQuery(() => db.from("homeworks").select("id, student_id, title, description, file_path, file_name, assigned_at, due_date").eq("student_id", studentId).order("assigned_at", { ascending: true }).order("id", { ascending: true }), () => ({ value: { data: [] } })),
   safeQuery(() => db.from("homework_submissions").select("id, homework_id, student_id, answer_text, file_path, file_name, file_type, submitted_at, status, teacher_note, teacher_points").eq("student_id", studentId).order("submitted_at", { ascending: false }), () => ({ value: { data: [] } }))
 ]);
  
+if (isStale()) return;
 const homeworks = hwRes.value?.data || [];
 const submissions = subRes.value?.data || [];
- 
+
 selectEl.innerHTML = `<option value="">Ödevi seçiniz</option>`;
 homeworks.forEach((h, idx) => {
   const g = submissions.find(x => String(x.homework_id) === String(h.id));
@@ -7985,12 +9605,13 @@ homeworks.forEach((h, idx) => {
  
 if (!homeworks.length) {
   listDiv.innerHTML = "<p>Henüz sana verilmiş ödev bulunmuyor.</p>";
+  studentHomeworkMeta = {};
+  updateHomeworkSubmitContext();
   return;
 }
  
-listDiv.innerHTML = "";
 const buckets = { todo: [], revise: [], pending: [], done: [] };
- 
+
 for (let i = 0; i < homeworks.length; i++) {
   const h = homeworks[i];
   const hwNo = i + 1;
@@ -8004,8 +9625,9 @@ for (let i = 0; i < homeworks.length; i++) {
   );
  
   const isLate = h.due_date && h.due_date < todayISO() && bucketKey !== "done";
+  const dueChip = bucketKey === "done" || bucketKey === "pending" ? "" : dueDateChipHTML(h.due_date);
   const tarihSatiri =
-    `<p style="margin:4px 0;"><small>Veriliş: <b>${escapeHTML(h.assigned_at || "-")}</b> · Son Teslim: <b class="${isLate ? "deadline-late" : ""}">${escapeHTML(h.due_date || "Belirtilmemiş")}</b></small></p>`;
+    `<p style="margin:4px 0;"><small>Veriliş: <b>${escapeHTML(h.assigned_at ? formatDateTR(h.assigned_at) : "-")}</b> · Son Teslim: <b class="${isLate ? "deadline-late" : ""}">${escapeHTML(h.due_date ? formatDateTR(h.due_date) : "Belirtilmemiş")}</b></small></p>`;
  
   let durumRozet = `<span class="status-badge status-todo">🟠 Yapılacaklar</span>`;
   let teslimDetayHtml = "";
@@ -8021,63 +9643,111 @@ for (let i = 0; i < homeworks.length; i++) {
       ogrenciEkler
     );
     const teacherAudiosHtml = ogretmenSesleri.length
-      ? `<div style="margin-top:8px;"><small><b>🎙️ Öğretmen Sesli Geri Bildirimi:</b></small>${await renderAttachmentsHTML(null, ogretmenSesleri)}</div>`
+      ? `<div style="margin-top:6px;"><small><b>🎙️ Sesli geri bildirim:</b></small>${await renderAttachmentsHTML(null, ogretmenSesleri)}</div>`
       : "";
- 
+    const studentMsg = renderMsgBubble("student", msgText(ogrenciYanit, "📎 Dosyalı gönderi") + subFilesHtml,
+      { selfRole: "student", name: "Sen", tag: "Gönderim", time: g.submitted_at });
+    const puanHtml = g.teacher_points != null ? `<p><b>⭐ Puan:</b> ${escapeHTML(g.teacher_points)} / 100</p>` : "";
+
     if (needsRev) {
       durumRozet = `<span class="status-badge status-revise">↩️ Düzeltilecekler</span>`;
-      const revNote = getRevisionNote(g);
-      teslimDetayHtml =
-        `<div class="inline-edit-box" style="border-color:#fca5a5;background:#fef2f2;">` +
-          `<strong style="color:#991b1b;">↩️ Öğretmen Düzeltme İçin Geri Gönderdi</strong>` +
-          `<p style="margin:6px 0;"><b>Düzeltme Notu:</b> ${escapeHTML(revNote)}</p>` +
-          (g.teacher_points != null ? `<p style="margin:4px 0;"><b>Verilen Puan:</b> ${escapeHTML(g.teacher_points)} / 100</p>` : "") +
-          `<p style="margin:6px 0;"><b>Senin Son Gönderimin:</b> ${escapeHTML(ogrenciYanit || "Dosyalı gönderi")}</p>` +
-          subFilesHtml +
-          teacherAudiosHtml +
-        `</div>`;
+      teslimDetayHtml = studentMsg + renderMsgBubble("teacher",
+        msgText(getRevisionNote(g)) + puanHtml + teacherAudiosHtml,
+        { selfRole: "student", tag: "↩️ Düzeltme istendi", tagClass: "tag-revise" }) +
+        `<div class="msg-status">✏️ Düzeltip “Ödev Yap” ile tekrar gönderebilirsin</div>`;
     } else if (isApproved) {
       durumRozet = `<span class="status-badge status-done">✓ Tamamlanan</span>`;
-      teslimDetayHtml =
-        `<div class="inline-edit-box">` +
-          `<strong>✅ Ödevin Onaylandı</strong>` +
-          (g.teacher_points != null ? `<p style="margin:6px 0;"><b>Puanın:</b> ${escapeHTML(g.teacher_points)} / 100</p>` : "") +
-          (g.teacher_note ? `<p style="margin:6px 0;"><b>Öğretmen Notu:</b> ${escapeHTML(g.teacher_note)}</p>` : "") +
-          `<p style="margin:6px 0;"><b>Gönderimin:</b> ${escapeHTML(ogrenciYanit || "Dosyalı gönderi")}</p>` +
-          subFilesHtml +
-          teacherAudiosHtml +
-        `</div>`;
+      const note = stripRevisionMarker(g.teacher_note);
+      teslimDetayHtml = studentMsg + renderMsgBubble("teacher",
+        msgText(note, "Ödevin onaylandı. Tebrikler! 🎉") + puanHtml + teacherAudiosHtml,
+        { selfRole: "student", tag: "✅ Onaylandı", tagClass: "tag-done" });
     } else {
       durumRozet = `<span class="status-badge status-pending">🔵 Onay Bekleyen</span>`;
-      teslimDetayHtml =
-        `<div class="inline-edit-box" style="border-color:#7dd3fc;background:#f0f9ff;">` +
-          `<strong>🔵 Gönderildi · Öğretmen Onayı Bekleniyor</strong>` +
-          `<p style="margin:6px 0;"><b>Gönderimin:</b> ${escapeHTML(ogrenciYanit || "Dosyalı gönderi")}</p>` +
-          subFilesHtml +
-          teacherAudiosHtml +
-        `</div>`;
+      teslimDetayHtml = studentMsg +
+        (teacherAudiosHtml ? renderMsgBubble("teacher", teacherAudiosHtml, { selfRole: "student" }) : "") +
+        `<div class="msg-status">🔵 Öğretmen onayı bekleniyor</div>`;
     }
   }
- 
-  const headerHtml = `<span><span class="hw-num-badge">#${hwNo}</span> <b>${escapeHTML(h.title)}</b></span> ${durumRozet}`;
+
+  const headerHtml = `<span><span class="hw-num-badge">#${hwNo}</span> <b>${escapeHTML(h.title)}</b></span> <span style="display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap;">${dueChip}${durumRozet}</span>`;
   const bodyHtml =
     tarihSatiri +
-    `<p style="margin:6px 0;">${escapeHTML(hwDesc || "Açıklama yok.")}</p>` +
-    hwFilesHtml +
-    teslimDetayHtml +
-    `<button type="button" class="info" style="margin-top:8px;" onclick="startDoingHomework('${escapeHTML(h.id)}')">✏️ Ödev Yap</button>`;
+    `<div class="msg-thread">` +
+      renderMsgBubble("teacher", msgText(hwDesc, "Açıklama yok.") + hwFilesHtml, { selfRole: "student", tag: "📚 Ödev", time: h.assigned_at }) +
+      teslimDetayHtml +
+    `</div>` +
+    (bucketKey === "done" ? "" :
+      `<button type="button" class="info" style="margin-top:8px;" onclick="startDoingHomework('${escapeHTML(h.id)}')">${bucketKey === "revise" ? "✏️ Düzeltip Tekrar Gönder" : bucketKey === "pending" ? "✏️ Gönderimi Güncelle" : "✏️ Ödev Yap"}</button>`);
  
 
  
-  buckets[bucketKey].push(createAccordionNode(headerHtml, bodyHtml, false).wrap);
+  buckets[bucketKey].push(tagHomeworkNode(createAccordionNode(headerHtml, bodyHtml, false).wrap, h, g, [
+    `#${hwNo}`, h.title, hwDesc, h.file_name, h.assigned_at, h.due_date, submissionSearchText(g, bucketKey)
+  ]));
 }
- 
-listDiv.appendChild(createFourBucketsAccordionContainer(buckets, false));
+
+// Bu arada başka bir yükleme başladıysa (ör. iki kez tıklama) listeyi ikinci kez ekleme.
+if (isStale()) return;
+listDiv.innerHTML = "";
+listDiv.appendChild(createFourBucketsAccordionContainer(buckets, false, ["todo", "revise"]));
+reapplyHomeworkSearch("ogrenciOdevler", "studentHwSearch");
+studentHomeworkMeta = Object.fromEntries(homeworks.map((h, i) => {
+  const g = submissions.find(x => String(x.homework_id) === String(h.id));
+  return [String(h.id), { no: i + 1, title: h.title, due: h.due_date, bucket: classifyHomeworkStatus(h, g) }];
+}));
+updateHomeworkSubmitContext();
+}
+
+function dueDateChipHTML(dueIso) {
+  if (!dueIso) return "";
+  const today = todayISO();
+  const diff = Math.round((new Date(dueIso + "T12:00:00") - new Date(today + "T12:00:00")) / 86400000);
+  if (!Number.isFinite(diff)) return "";
+  if (diff < 0) return `<span class="due-chip due-late">⏰ ${-diff} gün gecikti</span>`;
+  if (diff === 0) return `<span class="due-chip due-soon">⏰ Bugün son gün</span>`;
+  if (diff <= 2) return `<span class="due-chip due-soon">⏳ ${diff} gün kaldı</span>`;
+  return `<span class="due-chip">📅 ${diff} gün kaldı</span>`;
+}
+
+let studentHomeworkMeta = {};
+function updateHomeworkSubmitContext() {
+  const sel = document.getElementById("gonderilecekOdev");
+  const box = document.getElementById("hwSubmitContext");
+  const card = document.getElementById("ogrOdevGonderKart");
+  if (!sel || !box) return;
+  const meta = studentHomeworkMeta[String(sel.value)];
+  if (card) card.classList.toggle("no-hw-selected", !sel.value);
+  if (!sel.value || !meta) {
+    box.innerHTML = `<small>👉 Önce bir ödev seç ya da listeden <b>✏️ Ödev Yap</b> düğmesine bas.</small>`;
+    return;
+  }
+  const label = { todo: "🟠 Yapılacak", revise: "↩️ Düzeltme istendi", pending: "🔵 Onay bekliyor (yeniden gönderebilirsin)", done: "✅ Tamamlandı" }[meta.bucket] || "";
+  box.innerHTML = `<div>📤 <b>#${meta.no} ${escapeHTML(meta.title)}</b> için gönderiyorsun</div>` +
+    `<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:4px;"><small>${label}</small>${meta.bucket === "todo" || meta.bucket === "revise" ? dueDateChipHTML(meta.due) : ""}</div>`;
+}
+
+function renderSelectedHomeworkFiles() {
+  const inp = document.getElementById("odevDosya");
+  const box = document.getElementById("odevDosyaListesi");
+  if (!inp || !box) return;
+  const files = Array.from(inp.files || []);
+  if (!files.length) { box.innerHTML = ""; return; }
+  const fmt = n => n >= 1048576 ? (n / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(n / 1024)) + " KB";
+  box.innerHTML = `<small><b>${files.length} dosya seçildi:</b></small><ul class="file-pick-list">` +
+    files.map(f => `<li>📎 ${escapeHTML(f.name)} <small>(${fmt(f.size || 0)})</small></li>`).join("") +
+    `</ul><button type="button" class="link-btn" onclick="clearSelectedHomeworkFiles()">Seçimi temizle</button>`;
+}
+
+function clearSelectedHomeworkFiles() {
+  const inp = document.getElementById("odevDosya");
+  if (inp) inp.value = "";
+  renderSelectedHomeworkFiles();
 }
 
 function startDoingHomework(homeworkId) {
   const sel = document.getElementById("gonderilecekOdev");
   if (sel) sel.value = String(homeworkId);
+  updateHomeworkSubmitContext();
   const gonderKart = document.getElementById("ogrOdevGonderKart");
   if (gonderKart) gonderKart.style.display = "block";
   focusElementSmooth("odevYazi");
@@ -8085,25 +9755,36 @@ function startDoingHomework(homeworkId) {
  
 /* ==================== DERS NOTLARI ==================== */
 async function dersSesiKaydet() {
+if (isRecorderBusy("lesson", dersNotuKaydedici)) {
+  showToast("🎙️ Kayıt zaten devam ediyor. Önce 'Durdur'a basın.");
+  return;
+}
+recorderStarting.lesson = true;
+let stream = null;
 try {
-  const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-  dersNotuSesParcalari = [];
-  dersNotuKaydedici = new MediaRecorder(stream);
-  dersNotuKaydedici.ondataavailable = e => {
-    if (e.data && e.data.size > 0) dersNotuSesParcalari.push(e.data);
+  stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+  const chunks = [];
+  const recorder = new MediaRecorder(stream);
+  dersNotuSesParcalari = chunks;
+  dersNotuKaydedici = recorder;
+  recorder.ondataavailable = e => {
+    if (e.data && e.data.size > 0) chunks.push(e.data);
   };
-  dersNotuKaydedici.onstop = () => {
-    dersNotuSesBlob = new Blob(dersNotuSesParcalari, { type: dersNotuKaydedici.mimeType || "audio/webm" });
+  recorder.onstop = () => {
+    dersNotuSesBlob = new Blob(chunks, { type: recorder.mimeType || "audio/webm" });
     const player = document.getElementById("dersSesiOynat");
     if (player.src && player.src.startsWith("blob:")) revokeTrackedUrl(player.src);
     player.src = trackBlobUrl(dersNotuSesBlob);
     stream.getTracks().forEach(t => t.stop());
     showToast("🎙️ Ders notu ses kaydı hazır.");
   };
-  dersNotuKaydedici.start();
+  recorder.start();
   showToast("🎙️ Ders notu ses kaydı başladı.");
 } catch (err) {
+  if (stream) stream.getTracks().forEach(t => t.stop());
   alert("Mikrofon açılamadı: " + err.message);
+} finally {
+  recorderStarting.lesson = false;
 }
 }
  
@@ -8134,6 +9815,7 @@ try {
     uploadedList.push(await uploadSingleFileToStorage(dersNotuSesBlob, "ders_notlari", "ders_ses_notu.webm"));
   }
 } catch (err) {
+  await removeUploadedFiles(uploadedList);
   alert("Materyal yüklenemedi: " + err.message);
   return;
 }
@@ -8151,6 +9833,7 @@ const { error } = await db.from("lesson_materials").insert([{
 }]);
  
 if (error) {
+  await removeUploadedFiles(uploadedList);
   alert("Ders notu kaydedilemedi: " + error.message);
   return;
 }
@@ -8342,6 +10025,8 @@ if (mode === "daily") {
 }
  
 window.addEventListener("DOMContentLoaded", async () => {
+renderTeacherNav();
+renderStudentNav();
 applySavedAppIcon();
 renderWeeklyTemplateInfo();
 if ("serviceWorker" in navigator) {
@@ -8354,13 +10039,18 @@ const { data } = await db.auth.getSession();
 if (data?.session?.user) {
   const uid = data.session.user.id;
   const role = await getUserRoleFromDB(uid);
-  if (role === "teacher" || role === "admin" || uid === ANA_OGRETMEN_ID) {
+  if (role === ROLE_LOOKUP_FAILED && !isTeacherAccount(role, uid)) {
+    // Geçici ağ/RLS hatası: oturumu KAPATMA, kullanıcıya yeniden deneme imkânı ver.
+    document.getElementById("login").style.display = "block";
+    document.getElementById("message").innerHTML =
+      "Bağlantı sorunu nedeniyle hesap bilgileri alınamadı. " +
+      '<a href="#" onclick="location.reload();return false;">Tekrar dene</a>';
+  } else if (isTeacherAccount(role, uid)) {
     aktifOgretmenUserId = uid;
     document.getElementById("login").style.display = "none";
     document.getElementById("app").style.display = "block";
-    if (uid === ANA_OGRETMEN_ID) {
-      document.getElementById("ogretmenEkleButonu").style.display = "inline-block";
-    }
+    document.getElementById("ogretmenEkleButonu").style.display =
+      uid === ANA_OGRETMEN_ID ? "inline-block" : "none";
     document.getElementById("lessonSessionDate").value = todayISO();
     document.getElementById("newMemArabicDate").value = todayISO();
     document.getElementById("newMemTurkishDate").value = todayISO();
@@ -8368,10 +10058,16 @@ if (data?.session?.user) {
     await loadStudents();
     await fetchTeacherClassesAndMembers();
     await refreshTeacherViewsForActiveClass();
-    showTeacherSummaryView();
+    setLoggedInChrome(true);
+    await openTeacherInitialPage();
   } else {
-    const { data: ogr } = await db.from("students").select("*").eq("user_id", uid).maybeSingle();
-    if (ogr) {
+    const { data: ogr, error: ogrError } = await db.from("students").select("*").eq("user_id", uid).maybeSingle();
+    if (ogrError) {
+      document.getElementById("login").style.display = "block";
+      document.getElementById("message").innerHTML =
+        "Bağlantı sorunu nedeniyle öğrenci bilgileri alınamadı. " +
+        '<a href="#" onclick="location.reload();return false;">Tekrar dene</a>';
+    } else if (ogr) {
       aktifOgrenciId = ogr.id;
       aktifOgrenciProfili = ogr;
       document.getElementById("login").style.display = "none";
@@ -8393,7 +10089,13 @@ if (data?.session?.user) {
       await loadStudentLessonSessions(ogr.id);
       await loadStudentMemorization(ogr.id);
       await loadStudentNotifications(ogr.id);
-      ogrenciTab("cetele", { focusId: "aktiviteTarihi" });
+      setLoggedInChrome(true);
+      openStudentInitialPage();
+    } else {
+      // Ne öğretmen ne öğrenci: oturumu kapat ve giriş ekranını göster (boş ekranda kalmasın).
+      await db.auth.signOut();
+      document.getElementById("login").style.display = "block";
+      document.getElementById("message").textContent = "Bu hesaba bir rol tanımlanmamış. Lütfen öğretmeninizle iletişime geçin.";
     }
   }
 }
