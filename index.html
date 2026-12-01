@@ -14,8 +14,11 @@
 <link id="dynamicAppleIcon" rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%2316a34a'/><circle cx='50' cy='50' r='26' fill='%23ffffff'/><path d='M38 51l8 8 16-18' fill='none' stroke='%2316a34a' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/></svg>">
  
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<link rel="stylesheet" href="styles.css">
 <style>
+/* styles.css'ten taşınan, ekranda etkisi olan iki kural (dosyanın geri kalanı aşağıdaki stillerle eziliyordu). */
+header { border-radius: 0 0 22px 22px; }
+#ogrenciPaneli .card { border-left: 5px solid #32966c; }
+
 :root {
   --bg: #eef5f0;
   --surface: #ffffff;
@@ -39,7 +42,8 @@
 }
  
 body {
-  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  /* Sistem yazı tipi: dışarıdan yazı tipi indirilmez (Datenschutz), her cihazda yerel yazı tipi kullanılır. */
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
   background:
     radial-gradient(circle at top right, rgba(34, 197, 94, 0.12), transparent 36%),
     radial-gradient(circle at top left, rgba(2, 132, 199, 0.10), transparent 34%),
@@ -629,6 +633,17 @@ button.danger {
   color: #991b1b;
 }
  
+/* Ezber seviyesi 0: henüz başlanmadı (uyarı değil). */
+.status-none {
+  background: #eef2f0;
+  color: var(--muted);
+}
+ 
+.level-stars {
+  letter-spacing: 1px;
+  margin-left: 4px;
+}
+ 
 .hw-num-badge {
   display: inline-flex;
   align-items: center;
@@ -759,125 +774,228 @@ table.lesson-table tr:last-child td {
   width: 100%;
   overflow-x: auto;
   margin-top: 12px;
-  border: 1px solid #94a3b8;
+  border: 1px solid var(--border);
   border-radius: 12px;
-  background: #ffffff;
-  box-shadow: var(--shadow-sm);
+  background: var(--surface);
 }
  
 table.ezber-matrix-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 12px;
+  font-size: 13px;
   min-width: 520px;
 }
  
 table.ezber-matrix-table th,
 table.ezber-matrix-table td {
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--border);
   padding: 6px 7px;
   text-align: center;
   vertical-align: middle;
 }
  
+table.ezber-matrix-table thead th,
+table.ezber-matrix-table thead td {
+  background: var(--surface-2);
+  color: var(--primary-dark);
+}
+ 
 .matrix-reached-row td {
-  background: #f8fafc;
-  font-weight: 800;
-  color: #0f172a;
-}
- 
-.matrix-reached-label {
-  background: #ffffff !important;
-  text-align: left !important;
-  font-weight: 800;
-  color: #0f172a;
-  position: sticky;
-  left: 0;
-  z-index: 3;
-  min-width: 112px;
-  max-width: 128px;
-}
- 
-.matrix-banner-row td {
-  background: #e11d48;
-  color: #ffffff;
-  font-weight: 900;
-  letter-spacing: 0.6px;
-  font-size: 12.5px;
-  padding: 7px 10px;
-}
- 
-.matrix-legend-cell {
-  background: #facc15 !important;
-  color: #111827 !important;
   font-weight: 700;
-  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+ 
+.matrix-legend-cell,
+.matrix-reached-label,
+.matrix-item-cell {
   text-align: left !important;
   position: sticky;
   left: 0;
-  z-index: 3;
   min-width: 112px;
-  max-width: 128px;
+  max-width: 160px;
+}
+ 
+.matrix-legend-cell,
+.matrix-reached-label {
+  z-index: 3;
+  font-weight: 700;
+  color: var(--muted) !important;
+  font-size: 12px;
 }
  
 .matrix-student-hdr {
-  background: #f97316 !important;
-  color: #ffffff !important;
-  font-weight: 800;
-  font-size: 12.5px;
+  font-weight: 700;
+  font-size: 13px;
 }
  
 .matrix-sub-hdr {
-  background: #e2e8f0 !important;
-  color: #1e293b !important;
-  font-weight: 700;
-  font-size: 11.5px;
+  font-weight: 600;
+  font-size: 12px;
+  color: var(--muted) !important;
   min-width: 56px;
 }
  
 .matrix-item-cell {
-  background: #e879f9 !important;
-  color: #111827 !important;
-  font-weight: 700;
-  font-size: 11.5px;
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 600;
   line-height: 1.25;
-  text-align: left !important;
-  position: sticky;
-  left: 0;
   z-index: 2;
-  min-width: 112px;
-  max-width: 128px;
   word-break: break-word;
 }
  
 .matrix-val-cell {
-  background: #ffffff;
-  color: #0f172a;
-  font-weight: 700;
+  background: var(--surface);
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
   min-width: 56px;
 }
  
+/* Seviye arttıkça hücre koyulaşmaz; sadece başlandı / tamamlandı ayrımı gösterilir. */
 .matrix-val-cell.has-val {
   background: #ecfdf5;
   color: #065f46;
 }
  
+.matrix-val-cell.is-full {
+  background: #bbf7d0;
+  color: #14532d;
+  font-weight: 700;
+}
+ 
 .matrix-editable-input {
-  width: 50px !important;
+  width: 52px !important;
   margin: 0 !important;
   padding: 4px 5px !important;
-  font-size: 12px !important;
+  font-size: 13px !important;
   text-align: center;
   border-radius: 6px !important;
-  border: 1px solid #94a3b8 !important;
+  border: 1px solid var(--border) !important;
+  background: transparent !important;
+}
+ 
+.ezber-matrix-card {
+  background: var(--surface-2);
+  margin-top: 14px;
+}
+ 
+.ezber-matrix-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+ 
+.ezber-matrix-actions p {
+  flex: 1 1 220px;
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+ 
+.ezber-matrix-actions button {
+  width: auto;
+  margin: 0;
+}
+ 
+.ezber-add-box {
+  margin-top: 12px;
+}
+ 
+.ezber-add-box > summary,
+.ezber-edit-card > summary {
+  cursor: pointer;
+  list-style: none;
+}
+ 
+.ezber-add-box > summary::-webkit-details-marker,
+.ezber-edit-card > summary::-webkit-details-marker {
+  display: none;
+}
+ 
+/* Açılır satır işareti: kapalıyken sağa, açıkken aşağı bakar. */
+.ezber-add-box > summary::before,
+.ezber-card-title::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin: 0 10px 2px 2px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform 0.15s ease;
+}
+ 
+.ezber-add-box[open] > summary::before,
+.ezber-edit-card[open] .ezber-card-title::before {
+  transform: rotate(45deg);
+}
+ 
+.ezber-add-box > summary:focus-visible,
+.ezber-edit-card > summary:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+ 
+@media (prefers-reduced-motion: reduce) {
+  .ezber-add-box > summary::before,
+  .ezber-card-title::before { transition: none; }
+}
+ 
+.ezber-add-box > summary h3 {
+  display: inline;
+  margin: 0;
+}
+ 
+.ezber-cards-title {
+  margin: 18px 0 0;
+}
+ 
+.ezber-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin: 6px 0 10px;
+  color: var(--muted);
+  font-size: 14px;
 }
  
 .ezber-edit-card {
-  background: var(--surface-2);
+  background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 14px;
-  padding: 14px;
-  margin: 10px 0;
+  border-radius: 12px;
+  padding: 0 14px;
+  margin: 6px 0;
+}
+ 
+.ezber-edit-card > summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+  padding: 10px 0;
+  min-height: 44px;
+}
+ 
+.ezber-edit-card[open] {
+  background: var(--surface-2);
+  padding-bottom: 12px;
+}
+ 
+.ezber-card-title {
+  font-weight: 700;
+}
+ 
+.ezber-card-levels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  font-size: 13px;
+  color: var(--muted);
 }
  
 .ezber-edit-card input,
@@ -893,11 +1011,36 @@ table.ezber-matrix-table td {
 }
  
 .ezber-subbox {
-  background: #ffffff;
+  background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 12px;
   padding: 10px 12px;
   margin: 8px 0;
+}
+ 
+.ezber-card-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 4px;
+  color: var(--muted);
+}
+ 
+/* Silme işlemi seyrek yapılır: büyük kırmızı buton yerine sade bir bağlantı. */
+.ezber-edit-card button.ezber-remove-btn {
+  width: auto;
+  min-height: 40px;
+  margin: 0;
+  padding: 6px 4px;
+  background: none;
+  border: none;
+  box-shadow: none;
+  color: var(--danger);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
  
 .attendance-row {
@@ -2275,12 +2418,12 @@ button, [role="button"], a, label, select, input { touch-action: manipulation; }
   </div>
  
   <div class="card" id="ezberBolumu" style="display:none;">
-    <h2>🧠 Ezber Takip Çizelgesi</h2>
-    <label for="memorizationStudentSelect">Öğrenci Seçin (Bireysel Kart Düzenleme İçin)</label>
+    <h2>Ezber takip çizelgesi</h2>
+    <label for="memorizationStudentSelect">Öğrenci</label>
     <select id="memorizationStudentSelect" onchange="loadTeacherMemorization()"></select>
  
-    <div class="activity-item-card" style="background:#f0fdf4;border-color:#86efac;margin-top:12px;">
-      <h3>➕ Yeni Sure veya Dua Ekle</h3>
+    <details class="activity-item-card ezber-add-box">
+      <summary><h3>Sure veya dua ekle</h3></summary>
       <div class="two-col-grid">
         <div>
           <label for="newMemCategory">Kategori</label>
@@ -2291,16 +2434,16 @@ button, [role="button"], a, label, select, input { touch-action: manipulation; }
           </select>
         </div>
         <div>
-          <label for="newMemTitle">Sure / Dua Adı</label>
-          <input id="newMemTitle" placeholder="Buraya sure veya dua ismi yazılacak">
+          <label for="newMemTitle">Sure / dua adı</label>
+          <input id="newMemTitle" placeholder="Örn. Mülk Suresi">
         </div>
       </div>
  
       <div class="ezber-subbox">
-        <strong>📖 Arapçası</strong>
+        <strong>Arapça</strong>
         <div class="two-col-grid">
           <div>
-            <label for="newMemArabicLevel">Arapçası Seviyesi (0 - 5)</label>
+            <label for="newMemArabicLevel">Seviye (0–5)</label>
             <select id="newMemArabicLevel">
               <option value="0">0 - Yok</option>
               <option value="1">1 - Çok Zayıf</option>
@@ -2311,17 +2454,17 @@ button, [role="button"], a, label, select, input { touch-action: manipulation; }
             </select>
           </div>
           <div>
-            <label for="newMemArabicDate">Arapçası En Son Okunduğu Tarih</label>
+            <label for="newMemArabicDate">Son okunduğu tarih</label>
             <input id="newMemArabicDate" type="date">
           </div>
         </div>
       </div>
  
       <div class="ezber-subbox">
-        <strong>🇹🇷 Türkçesi / Anadil</strong>
+        <strong>Türkçe</strong>
         <div class="two-col-grid">
           <div>
-            <label for="newMemTurkishLevel">Türkçesi Seviyesi (0 - 5)</label>
+            <label for="newMemTurkishLevel">Seviye (0–5)</label>
             <select id="newMemTurkishLevel">
               <option value="0">0 - Yok</option>
               <option value="1">1 - Çok Zayıf</option>
@@ -2332,20 +2475,20 @@ button, [role="button"], a, label, select, input { touch-action: manipulation; }
             </select>
           </div>
           <div>
-            <label for="newMemTurkishDate">Türkçesi En Son Okunduğu Tarih</label>
+            <label for="newMemTurkishDate">Son okunduğu tarih</label>
             <input id="newMemTurkishDate" type="date">
           </div>
         </div>
       </div>
  
-      <label for="newMemNotes">Düzeltilmesi Gerekenler (Öğretmen Notu)</label>
-      <input id="newMemNotes" placeholder="Düzeltilmesi gereken yerler veya uyarılar...">
-      <button type="button" onclick="addMemorizationItem()">✨ Ezber Maddesini Ekle</button>
-    </div>
+      <label for="newMemNotes">Düzeltilmesi gerekenler</label>
+      <input id="newMemNotes" placeholder="Örn. 3. ayette uzatmaya dikkat">
+      <button type="button" onclick="addMemorizationItem()">Sure veya dua ekle</button>
+    </details>
  
     <div class="two-col-grid">
       <div>
-        <label for="teacherMemFilterCat">Kategori Filtresi</label>
+        <label for="teacherMemFilterCat">Kategori</label>
         <select id="teacherMemFilterCat" onchange="renderTeacherMemorizationViews()">
           <option value="ALL">Tüm Kategoriler</option>
           <option value="Namaz Sure/Dua">Namaz Sure ve Duaları</option>
@@ -2354,26 +2497,27 @@ button, [role="button"], a, label, select, input { touch-action: manipulation; }
         </select>
       </div>
       <div>
-        <label for="teacherMemSearch">Sure / Dua veya Düzeltme Ara</label>
-        <input id="teacherMemSearch" type="search" enterkeyhint="search" placeholder="🔍 Ara..." oninput="renderTeacherMemorizationViews()">
+        <label for="teacherMemSearch">Sure, dua veya not ara</label>
+        <input id="teacherMemSearch" type="search" enterkeyhint="search" placeholder="Ara" oninput="renderTeacherMemorizationViews()">
       </div>
     </div>
  
-    <div class="audio-row">
-      <button type="button" onclick="saveAllTeacherMemorization()">💾 Kaydet (Ezber Değişikliklerini Kaydet)</button>
-      <button type="button" class="secondary" onclick="loadTeacherMemorization()">🔄 Çizelgeyi Yenile</button>
-    </div>
-    <p id="memorizationMsg"></p>
+    <p id="memorizationMsg" role="status"></p>
  
-    <div class="card" style="background:var(--surface-2);margin-top:14px;">
-      <h3>📊 Ezber Takip Matrisi (Sınıf Geneli)</h3>
-      <p><small>Her öğrenci sütunu altında <b>Arapça</b> ve <b>Anadil</b> alanları yer alır. Hücrelerdeki değerleri doğrudan değiştirip yukarıdaki <b>Kaydet</b> butonuyla tüm öğrencilere işleyebilirsin.</small></p>
+    <div class="card ezber-matrix-card">
+      <h3>Sınıfın ezber durumu</h3>
+      <p><small>Her öğrenci için Arapça ve Türkçe seviyesi (0–5). Bir hücreyi değiştirdiğinde değer hemen kaydedilir.</small></p>
       <div id="teacherMemorizationMatrixWrap">Matris yükleniyor...</div>
+      <div class="ezber-matrix-actions">
+        <p id="memorizationAutosaveMsg" role="status" aria-live="polite"></p>
+        <button type="button" class="secondary" onclick="loadTeacherMemorization()">Yenile</button>
+        <button type="button" class="secondary" onclick="saveAllTeacherMemorization()">Tümünü kaydet</button>
+      </div>
     </div>
  
-    <h3 style="margin-top:18px;">📝 Seçili Öğrenci Detay Kartları</h3>
+    <h3 class="ezber-cards-title">Seçili öğrencinin sure ve duaları</h3>
+    <p><small>Tarih ve not eklemek için bir satırı aç.</small></p>
     <div id="teacherMemorizationList">Yükleniyor...</div>
-    <button type="button" onclick="saveAllTeacherMemorization()" style="margin-top:12px;">💾 Kaydet</button>
   </div>
  
   <div class="card" id="sifirlamaBolumu" style="display:none;">
@@ -2532,10 +2676,10 @@ button, [role="button"], a, label, select, input { touch-action: manipulation; }
   </div>
  
   <div class="card" id="ogrEzberKart" style="display:none;">
-    <h2>🧠 Ezber Çizelgem</h2>
+    <h2>Ezber çizelgem</h2>
     <div class="two-col-grid">
       <div>
-        <label for="studentMemFilterCat">Kategori Filtresi</label>
+        <label for="studentMemFilterCat">Kategori</label>
         <select id="studentMemFilterCat" onchange="renderStudentMemorizationTable()">
           <option value="ALL">Tüm Kategoriler</option>
           <option value="Namaz Sure/Dua">Namaz Sure ve Duaları</option>
@@ -2544,14 +2688,14 @@ button, [role="button"], a, label, select, input { touch-action: manipulation; }
         </select>
       </div>
       <div>
-        <label for="studentMemSearch">Sure / Dua veya Düzeltme Ara</label>
-        <input id="studentMemSearch" type="search" enterkeyhint="search" placeholder="🔍 Ara..." oninput="renderStudentMemorizationTable()">
+        <label for="studentMemSearch">Sure, dua veya not ara</label>
+        <input id="studentMemSearch" type="search" enterkeyhint="search" placeholder="Ara" oninput="renderStudentMemorizationTable()">
       </div>
     </div>
  
     <div id="studentMemorizationMatrixWrap">Matris yükleniyor...</div>
  
-    <h3 style="margin-top:18px;">📋 Detaylı Ezber Durum Listem</h3>
+    <h3 style="margin-top:18px;">Sure ve dualarım</h3>
     <div id="studentMemorizationTable">Ezber çizelgesi yükleniyor...</div>
   </div>
   </div><!-- /.student-main -->
@@ -2627,7 +2771,7 @@ const TEACHER_PAGE_ORDER = [
 { key: "odevler", label: "📚 Ödevler", group: "odev", focusId: "odevlerBolumu" },
 { key: "derskatilim", label: "📅 Ders & Katılım", group: "takip", focusId: "lessonSessionTitle" },
 { key: "hedefler", label: "🎯 Hedefler", group: "takip", focusId: "targetAmount" },
-{ key: "ezber", label: "🧠 Ezber Çizelgesi", group: "takip", focusId: "newMemTitle" },
+{ key: "ezber", label: "🧠 Ezber Çizelgesi", group: "takip", focusId: "memorizationStudentSelect" },
 { key: "notlar", label: "📝 Gelişim Notları", group: "takip", focusId: "noteTitle" },
 { key: "dersnotlari", label: "📖 Ders Notları", group: "takip", focusId: "dersNotuBaslik" },
 { key: "raporlar", label: "📊 Raporlar", group: "takip", focusId: "classOverview" },
@@ -4465,19 +4609,32 @@ const clean = (text || "")
 return clean || ("hedef_" + Date.now().toString(36));
 }
  
+// Ezber seviyesi normalde 0–5 arasıdır (0,5'lik adımlarla). 5'ten büyük değerler (ör. tekrar sayısı)
+// kesilmez, olduğu gibi saklanır ve "Değer: N" olarak gösterilir; sadece negatifler 0'a çekilir.
+const MEM_LEVEL_MAX = 5;
+function clampMemLevel(value) {
+const num = Number(value);
+if (!Number.isFinite(num)) return 0;
+return Math.max(0, Math.round(num * 2) / 2);
+}
+
+function formatMemLevel(value) {
+return String(clampMemLevel(value)).replace(".", ",");
+}
+
 function normalizeMemItem(item, studentId) {
-const legacySol = Math.max(0, Math.min(5, Number(item.solidity ?? 0)));
+const legacySol = Math.min(MEM_LEVEL_MAX, clampMemLevel(item.solidity ?? 0)); // eski sütun hep 0–5 idi
 const legacyDate = item.last_read_date || "";
- 
+
 const arabicLevel = item.arabic_level !== undefined && item.arabic_level !== null
-  ? Math.max(0, Number(item.arabic_level))
+  ? clampMemLevel(item.arabic_level)
   : legacySol;
 const arabicLastDate = item.arabic_last_date !== undefined
   ? (item.arabic_last_date || "")
   : legacyDate;
- 
+
 const turkishLevel = item.turkish_level !== undefined && item.turkish_level !== null
-  ? Math.max(0, Number(item.turkish_level))
+  ? clampMemLevel(item.turkish_level)
   : 0;
 const turkishLastDate = item.turkish_last_date !== undefined
   ? (item.turkish_last_date || "")
@@ -4503,15 +4660,95 @@ return DEFAULT_MEMORIZATION_CURRICULUM.map(item => normalizeMemItem({
 }, studentId));
 }
  
-function levelBadgeHTML(score) {
-const num = Math.max(0, Number(score || 0));
-if (num > 5) {
-  return `<span class="status-badge status-done">Değer: <b>${num}</b></span>`;
+function levelBadgeHTML(score, label = "Seviye") {
+const level = clampMemLevel(score);
+if (level > MEM_LEVEL_MAX) {
+  return `<span class="status-badge status-done">${label}: <b>Değer: ${formatMemLevel(level)}</b></span>`;
 }
-const val = Math.round(num);
-const stars = "★".repeat(val) + "☆".repeat(5 - val);
-const cls = val >= 4 ? "status-done" : (val >= 2 ? "status-pending" : (val === 1 ? "status-todo" : "status-absent"));
-return `<span class="status-badge ${cls}">Seviye: <b>${val}/5</b> · <span style="letter-spacing:1px;">${stars}</span></span>`;
+const filled = Math.round(level);
+const stars = "★".repeat(filled) + "☆".repeat(MEM_LEVEL_MAX - filled);
+// 0 = henüz başlanmadı: hata değil, nötr gösterilir.
+const cls = level >= 4 ? "status-done" : (level >= 2 ? "status-pending" : (level > 0 ? "status-todo" : "status-none"));
+return `<span class="status-badge ${cls}">${label}: <b>${formatMemLevel(level)}/5</b> <span class="level-stars" aria-hidden="true">${stars}</span></span>`;
+}
+
+// Tek bir ezber maddesinin veritabanı satırı (tekil ve toplu kayıt aynı biçimi kullanır).
+function memItemPayload(item, studentId) {
+const arabicLevel = clampMemLevel(item.arabic_level);
+return {
+  id: item.id,
+  student_id: studentId,
+  category: item.category,
+  title: item.title,
+  arabic_level: arabicLevel,
+  arabic_last_date: item.arabic_last_date || null,
+  turkish_level: clampMemLevel(item.turkish_level),
+  turkish_last_date: item.turkish_last_date || null,
+  solidity: Math.min(MEM_LEVEL_MAX, Math.round(arabicLevel)),
+  last_read_date: item.arabic_last_date || null,
+  notes: item.notes || "",
+  updated_at: new Date().toISOString()
+};
+}
+
+// Sunucu hatası hiçbir zaman sessizce geçilmez: eksik tablo/sütun hataları da gösterilir.
+// (Önceden "column / schema cache / does not exist" hataları yok sayılıyordu; canlı tabloda
+// seviye sütunları eksikken her kayıt başarısız olduğu hâlde ekranda "kaydedildi" yazıyordu.)
+function isMemDbSaved(errorMsg) {
+return !errorMsg;
+}
+
+// Değişen maddeyi hemen veritabanına yazar ve durumu matrisin yanında gösterir.
+// Aynı madde için kayıtlar sıraya girer: bir kayıt sürerken gelen yeni değişiklikler beklenir ve
+// sonra sadece en son durum gönderilir. Böylece geç gelen eski bir istek yeni değeri ezemez
+// (ör. Arapça hücresini değiştirip Tab ile hemen Türkçe hücresine geçince).
+const memSaveQueues = new Map();
+let memSaveSeq = 0;
+
+function persistMemItem(studentId, item) {
+if (!item || !studentId) return Promise.resolve();
+const key = `${studentId}::${item.id}`;
+let q = memSaveQueues.get(key);
+if (!q) {
+  q = { latest: null, running: null };
+  memSaveQueues.set(key, q);
+}
+q.latest = { ...item };
+if (!q.running) {
+  q.running = (async () => {
+    try {
+      while (q.latest) {
+        const snapshot = q.latest;
+        q.latest = null;
+        await saveMemItemNow(studentId, snapshot, () => !q.latest);
+      }
+    } finally {
+      q.running = null;
+      memSaveQueues.delete(key);
+    }
+  })();
+}
+return q.running;
+}
+
+async function saveMemItemNow(studentId, item, isLatestForItem) {
+const status = document.getElementById("memorizationAutosaveMsg");
+const seq = ++memSaveSeq;
+if (status) status.textContent = `"${item.title}" kaydediliyor…`;
+const { errorMsg } = await safeQuery(
+  () => db.from("memorization_items").upsert(memItemPayload(item, studentId), { onConflict: "id" }),
+  m => ({ errorMsg: m })
+);
+if (!status) return;
+if (!isMemDbSaved(errorMsg)) {
+  // Hatalar her zaman gösterilir.
+  status.textContent = `"${item.title}" bu cihaza kaydedildi ama sunucuya kaydedilemedi: ${errorMsg}. "Tümünü kaydet" ile tekrar dene.`;
+  return;
+}
+// Başarı mesajı sadece en son başlayan kayıttan gelir; eski bir yanıt yeni durumu ezmez.
+if (seq === memSaveSeq && isLatestForItem()) {
+  status.textContent = `"${item.title}" kaydedildi.`;
+}
 }
  
 function formatDateTR(iso) {
@@ -4627,9 +4864,9 @@ const totalsByStudent = studentsList.map(ogr => {
   return { arTotal, trTotal };
 });
  
-const reachedCellsHTML = totalsByStudent.map(t => `
-  <td>${t.arTotal}</td>
-  <td>${t.trTotal}</td>
+const reachedCellsHTML = totalsByStudent.map((t, i) => `
+  <td data-total-sid="${escapeHTML(studentsList[i].id)}" data-total-field="arabic">${String(t.arTotal).replace(".", ",")}</td>
+  <td data-total-sid="${escapeHTML(studentsList[i].id)}" data-total-field="turkish">${String(t.trTotal).replace(".", ",")}</td>
 `).join("");
  
 const studentHeaderCellsHTML = studentsList.map(ogr => `
@@ -4638,28 +4875,27 @@ const studentHeaderCellsHTML = studentsList.map(ogr => `
  
 const subHeaderCellsHTML = studentsList.map(() => `
   <th class="matrix-sub-hdr">Arapça</th>
-  <th class="matrix-sub-hdr">Anadil</th>
+  <th class="matrix-sub-hdr">Türkçe</th>
 `).join("");
- 
-const colSpanTotal = 1 + studentsList.length * 2;
- 
+
+const levelCellClass = val => val >= MEM_LEVEL_MAX ? "has-val is-full" : (val > 0 ? "has-val" : "");
+const levelInputAttrs = `type="number" inputmode="decimal" step="0.5" min="0"`;
+
 const bodyRowsHTML = rows.map(r => {
   const cellsHTML = studentsList.map(ogr => {
     const list = listsByStudentId[ogr.id] || [];
     const found = list.find(m => m.title === r.title && (m.category || "Namaz Sure/Dua") === r.category)
       || list.find(m => m.title === r.title);
  
-    const arVal = found ? Number(found.arabic_level || 0) : 0;
-    const trVal = found ? Number(found.turkish_level || 0) : 0;
+    const arVal = found ? clampMemLevel(found.arabic_level) : 0;
+    const trVal = found ? clampMemLevel(found.turkish_level) : 0;
     const itemId = found ? found.id : `${ogr.id}__${slugifyActivityKey(r.title)}`;
- 
+
     if (editable) {
       return `
-        <td class="matrix-val-cell ${arVal > 0 ? "has-val" : ""}">
+        <td class="matrix-val-cell ${levelCellClass(arVal)}">
           <input
-            type="number"
-            step="0.5"
-            min="0"
+            ${levelInputAttrs}
             class="matrix-editable-input"
             aria-label="${escapeHTML(ogr.full_name)} ${escapeHTML(r.title)} Arapça"
             data-sid="${escapeHTML(ogr.id)}"
@@ -4670,13 +4906,11 @@ const bodyRowsHTML = rows.map(r => {
             value="${arVal}"
             onchange="onMatrixInputDatasetEdit(this)">
         </td>
-        <td class="matrix-val-cell ${trVal > 0 ? "has-val" : ""}">
+        <td class="matrix-val-cell ${levelCellClass(trVal)}">
           <input
-            type="number"
-            step="0.5"
-            min="0"
+            ${levelInputAttrs}
             class="matrix-editable-input"
-            aria-label="${escapeHTML(ogr.full_name)} ${escapeHTML(r.title)} Anadil"
+            aria-label="${escapeHTML(ogr.full_name)} ${escapeHTML(r.title)} Türkçe"
             data-sid="${escapeHTML(ogr.id)}"
             data-iid="${escapeHTML(itemId)}"
             data-cat="${escapeHTML(r.category)}"
@@ -4689,8 +4923,8 @@ const bodyRowsHTML = rows.map(r => {
     }
  
     return `
-      <td class="matrix-val-cell ${arVal > 0 ? "has-val" : ""}">${arVal}</td>
-      <td class="matrix-val-cell ${trVal > 0 ? "has-val" : ""}">${trVal}</td>
+      <td class="matrix-val-cell ${levelCellClass(arVal)}">${formatMemLevel(arVal)}</td>
+      <td class="matrix-val-cell ${levelCellClass(trVal)}">${formatMemLevel(trVal)}</td>
     `;
   }).join("");
  
@@ -4706,20 +4940,17 @@ return `
   <div class="matrix-scroll-wrap">
     <table class="ezber-matrix-table">
       <thead>
-        <tr class="matrix-reached-row">
-          <td class="matrix-reached-label">Ulaşılan</td>
-          ${reachedCellsHTML}
-        </tr>
-        <tr class="matrix-banner-row">
-          <td colspan="${colSpanTotal}">EZBER TAKİP ALANI</td>
-        </tr>
         <tr>
-          <th class="matrix-legend-cell">Sure / Anlam</th>
+          <th class="matrix-legend-cell">Öğrenci</th>
           ${studentHeaderCellsHTML}
         </tr>
         <tr>
-          <th class="matrix-legend-cell" style="background:#fef9c3 !important;">Sure / Dua</th>
+          <th class="matrix-legend-cell">Sure / dua</th>
           ${subHeaderCellsHTML}
+        </tr>
+        <tr class="matrix-reached-row">
+          <td class="matrix-reached-label">Toplam</td>
+          ${reachedCellsHTML}
         </tr>
       </thead>
       <tbody>
@@ -4738,20 +4969,24 @@ onMatrixCellEdit(
   inputEl.dataset.cat,
   inputEl.dataset.title,
   inputEl.dataset.field,
-  inputEl.value
+  inputEl.value,
+  inputEl
 );
 }
  
-function onMatrixCellEdit(studentId, itemId, category, title, fieldType, rawVal) {
-const numVal = Math.max(0, Number(rawVal || 0));
-if (!Number.isFinite(numVal)) return;
- 
+function onMatrixCellEdit(studentId, itemId, category, title, fieldType, rawVal, inputEl) {
+const numVal = clampMemLevel(rawVal);
+
 let list = sinifEzberHaritasi[studentId];
 if (!Array.isArray(list) || !list.length) {
   list = buildInitialMemorizationForStudent(studentId);
 }
- 
-let idx = list.findIndex(m => String(m.id) === String(itemId) || m.title === title);
+
+// Önce id ile, sonra kategori + başlık ile eşleştir: aynı başlık iki kategoride olabilir.
+let idx = list.findIndex(m => String(m.id) === String(itemId));
+if (idx === -1) {
+  idx = list.findIndex(m => m.title === title && (m.category || "Namaz Sure/Dua") === category);
+}
 if (idx === -1) {
   const created = normalizeMemItem({
     id: itemId,
@@ -4780,8 +5015,42 @@ const selectedStudentId = document.getElementById("memorizationStudentSelect")?.
 if (selectedStudentId === studentId) {
   aktifEzberListesi = list;
 }
- 
-renderTeacherMemorizationViews();
+
+// Tüm matrisi yeniden çizmek, Tab ile geçilen sonraki hücrenin odağını kaybettirir: sadece değişen hücreyi güncelle.
+if (!refreshMatrixCell(studentId, category, title, fieldType, numVal, inputEl)) {
+  renderTeacherMemorizationViews();
+} else {
+  renderTeacherMemorizationEditor();
+}
+return persistMemItem(studentId, list[idx]);
+}
+
+function refreshMatrixCell(studentId, category, title, fieldType, level, inputEl) {
+const wrap = document.getElementById("teacherMemorizationMatrixWrap");
+if (!wrap) return false;
+// Düzenlenen input'un kendisi biliniyorsa onu kullan; yoksa kategori + başlık ile bul
+// (aynı başlık iki kategoride olabilir).
+const input = (inputEl && wrap.contains(inputEl))
+  ? inputEl
+  : [...wrap.querySelectorAll("input.matrix-editable-input")]
+      .find(el => el.dataset.sid === studentId && el.dataset.field === fieldType
+        && el.dataset.title === title && el.dataset.cat === category);
+if (!input) return false;
+
+input.value = String(level); // ör. 3,3 yazıldıysa 3,5 olarak görünür
+const cell = input.closest("td");
+if (cell) {
+  cell.classList.toggle("has-val", level > 0);
+  cell.classList.toggle("is-full", level >= MEM_LEVEL_MAX);
+}
+
+const list = sinifEzberHaritasi[studentId] || [];
+const field = fieldType === "arabic" ? "arabic_level" : "turkish_level";
+const total = Number(list.reduce((s, x) => s + clampMemLevel(x[field]), 0).toFixed(1));
+const totalCell = [...wrap.querySelectorAll("[data-total-sid]")]
+  .find(el => el.dataset.totalSid === studentId && el.dataset.totalField === fieldType);
+if (totalCell) totalCell.textContent = String(total).replace(".", ",");
+return true;
 }
  
 async function loadTeacherMemorization() {
@@ -4839,9 +5108,9 @@ aktifEzberListesi = aktifEzberListesi.map(item => {
     ...item,
     title: titleEl.value.trim() || item.title,
     category: catEl ? catEl.value : item.category,
-    arabic_level: arLvlEl ? Math.max(0, Number(arLvlEl.value || 0)) : item.arabic_level,
+    arabic_level: arLvlEl ? clampMemLevel(arLvlEl.value || 0) : item.arabic_level,
     arabic_last_date: arDateEl ? arDateEl.value : item.arabic_last_date,
-    turkish_level: trLvlEl ? Math.max(0, Number(trLvlEl.value || 0)) : item.turkish_level,
+    turkish_level: trLvlEl ? clampMemLevel(trLvlEl.value || 0) : item.turkish_level,
     turkish_last_date: trDateEl ? trDateEl.value : item.turkish_last_date,
     notes: notesEl ? notesEl.value : item.notes
   };
@@ -4854,21 +5123,7 @@ if (studentId) {
 }
  
 function renderTeacherMemorizationViews() {
-const catFilter = document.getElementById("teacherMemFilterCat")?.value || "ALL";
-const q = (document.getElementById("teacherMemSearch")?.value || "").toLowerCase().trim();
-const matrixWrap = document.getElementById("teacherMemorizationMatrixWrap");
-const kapsamOgrencileri = getScopeStudentPool();
- 
-if (matrixWrap) {
-  matrixWrap.innerHTML = renderMemorizationMatrixHTML(
-    kapsamOgrencileri,
-    sinifEzberHaritasi,
-    catFilter,
-    q,
-    true
-  );
-}
- 
+renderTeacherMemorizationMatrix();
 renderTeacherMemorizationEditor();
 }
  
@@ -4882,36 +5137,29 @@ if (!item || !studentId) return;
  
 sinifEzberHaritasi[studentId] = aktifEzberListesi;
 writeLocalMemorization(studentId, aktifEzberListesi);
- 
-const payload = {
-  id: item.id,
-  student_id: studentId,
-  category: item.category,
-  title: item.title,
-  arabic_level: Math.max(0, Number(item.arabic_level || 0)),
-  arabic_last_date: item.arabic_last_date || null,
-  turkish_level: Math.max(0, Number(item.turkish_level || 0)),
-  turkish_last_date: item.turkish_last_date || null,
-  solidity: Math.max(0, Math.min(5, Math.round(Number(item.arabic_level || 0)))),
-  last_read_date: item.arabic_last_date || null,
-  notes: item.notes || "",
-  updated_at: new Date().toISOString()
-};
- 
+
 const { errorMsg } = await safeQuery(
-  () => db.from("memorization_items").upsert(payload, { onConflict: "id" }),
+  () => db.from("memorization_items").upsert(memItemPayload(item, studentId), { onConflict: "id" }),
   m => ({ errorMsg: m })
 );
- 
-if (errorMsg && !/does not exist|schema cache|column/i.test(errorMsg)) {
-  if (msg) msg.textContent = `⚠️ "${item.title}" yerel kaydedildi (${errorMsg}).`;
-  showToast(`💾 "${item.title}" yerel kaydedildi.`);
+
+if (!isMemDbSaved(errorMsg)) {
+  if (msg) msg.textContent = `"${item.title}" bu cihaza kaydedildi ama sunucuya kaydedilemedi: ${errorMsg}`;
+  showToast(`"${item.title}" bu cihaza kaydedildi.`);
 } else {
-  if (msg) msg.textContent = `✅ "${item.title}" ezberi kaydedildi!`;
-  showToast(`✅ "${item.title}" kaydedildi!`);
+  if (msg) msg.textContent = `"${item.title}" kaydedildi.`;
+  showToast(`"${item.title}" kaydedildi.`);
 }
- 
+
 renderTeacherMemorizationViews();
+}
+
+// Açık kalan kartlar yeniden çizimde açık kalsın.
+const openMemCardIds = new Set();
+function onMemCardToggle(detailsEl) {
+if (!detailsEl?.dataset.itemId) return;
+if (detailsEl.open) openMemCardIds.add(detailsEl.dataset.itemId);
+else openMemCardIds.delete(detailsEl.dataset.itemId);
 }
  
 function renderTeacherMemorizationEditor() {
@@ -4942,20 +5190,24 @@ const avgTr = aktifEzberListesi.length
   : "0.0";
  
 listEl.innerHTML = `
-  <div class="activity-item-card" style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;">
-    <span>📊 Toplam Madde: <b>${aktifEzberListesi.length}</b></span>
-    <span>📖 Arapça Ort: <b>${avgAr}</b> · 🇹🇷 Türkçe/Anadil Ort: <b>${avgTr}</b></span>
-  </div>
+  <p class="ezber-summary">
+    <span>${aktifEzberListesi.length} sure ve dua</span>
+    <span>Arapça ortalaması: <b>${avgAr.replace(".", ",")}</b></span>
+    <span>Türkçe ortalaması: <b>${avgTr.replace(".", ",")}</b></span>
+  </p>
   ${filtered.map(item => `
-    <div class="ezber-edit-card">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
-        <strong>${escapeHTML(item.title)}</strong>
-        <span class="status-badge status-pending">${escapeHTML(item.category)}</span>
-      </div>
- 
+    <details class="ezber-edit-card" data-item-id="${escapeHTML(item.id)}" ${openMemCardIds.has(item.id) ? "open" : ""} ontoggle="onMemCardToggle(this)">
+      <summary>
+        <span class="ezber-card-title">${escapeHTML(item.title)}</span>
+        <span class="ezber-card-levels">
+          ${levelBadgeHTML(item.arabic_level, "Arapça")}
+          ${levelBadgeHTML(item.turkish_level, "Türkçe")}
+        </span>
+      </summary>
+
       <div class="two-col-grid">
         <div>
-          <label for="mem_title_${escapeHTML(item.id)}">Sure / Dua Adı</label>
+          <label for="mem_title_${escapeHTML(item.id)}">Sure / dua adı</label>
           <input id="mem_title_${escapeHTML(item.id)}" value="${escapeHTML(item.title)}" onchange="handleMemFieldChange('${escapeHTML(item.id)}')">
         </div>
         <div>
@@ -4969,48 +5221,71 @@ listEl.innerHTML = `
       </div>
  
       <div class="ezber-subbox">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-          <strong>📖 Arapçası</strong>
-          ${levelBadgeHTML(item.arabic_level)}
-        </div>
+        <strong>Arapça</strong>
         <div class="two-col-grid">
           <div>
-            <label for="mem_ar_lvl_${escapeHTML(item.id)}">Arapçası Değeri / Seviyesi</label>
-            <input id="mem_ar_lvl_${escapeHTML(item.id)}" type="number" step="0.5" min="0" value="${Number(item.arabic_level || 0)}" onchange="handleMemFieldChange('${escapeHTML(item.id)}')">
+            <label for="mem_ar_lvl_${escapeHTML(item.id)}">Seviye (0–5)</label>
+            <input id="mem_ar_lvl_${escapeHTML(item.id)}" type="number" inputmode="decimal" step="0.5" min="0" value="${clampMemLevel(item.arabic_level)}" onchange="handleMemFieldChange('${escapeHTML(item.id)}')">
           </div>
           <div>
-            <label for="mem_ar_date_${escapeHTML(item.id)}">Arapçası En Son Okunduğu Tarih</label>
+            <label for="mem_ar_date_${escapeHTML(item.id)}">Son okunduğu tarih</label>
             <input id="mem_ar_date_${escapeHTML(item.id)}" type="date" value="${escapeHTML(item.arabic_last_date || "")}" onchange="handleMemFieldChange('${escapeHTML(item.id)}')">
           </div>
         </div>
       </div>
  
       <div class="ezber-subbox">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-          <strong>🇹🇷 Türkçesi / Anadil</strong>
-          ${levelBadgeHTML(item.turkish_level)}
-        </div>
+        <strong>Türkçe</strong>
         <div class="two-col-grid">
           <div>
-            <label for="mem_tr_lvl_${escapeHTML(item.id)}">Türkçesi / Anadil Değeri</label>
-            <input id="mem_tr_lvl_${escapeHTML(item.id)}" type="number" step="0.5" min="0" value="${Number(item.turkish_level || 0)}" onchange="handleMemFieldChange('${escapeHTML(item.id)}')">
+            <label for="mem_tr_lvl_${escapeHTML(item.id)}">Seviye (0–5)</label>
+            <input id="mem_tr_lvl_${escapeHTML(item.id)}" type="number" inputmode="decimal" step="0.5" min="0" value="${clampMemLevel(item.turkish_level)}" onchange="handleMemFieldChange('${escapeHTML(item.id)}')">
           </div>
           <div>
-            <label for="mem_tr_date_${escapeHTML(item.id)}">Türkçesi En Son Okunduğu Tarih</label>
+            <label for="mem_tr_date_${escapeHTML(item.id)}">Son okunduğu tarih</label>
             <input id="mem_tr_date_${escapeHTML(item.id)}" type="date" value="${escapeHTML(item.turkish_last_date || "")}" onchange="handleMemFieldChange('${escapeHTML(item.id)}')">
           </div>
         </div>
       </div>
  
-      <label for="mem_notes_${escapeHTML(item.id)}">Düzeltilmesi Gerekenler</label>
-      <input id="mem_notes_${escapeHTML(item.id)}" value="${escapeHTML(item.notes || "")}" placeholder="Düzeltilmesi gereken noktalar..." onchange="handleMemFieldChange('${escapeHTML(item.id)}')">
-      <div class="audio-row">
-        <button type="button" onclick="saveSingleMemorizationItem('${escapeHTML(item.id)}')">💾 Kaydet</button>
-        <button type="button" class="danger" onclick="deleteMemorizationItem('${escapeHTML(item.id)}')">🗑️ Maddeden Kaldır</button>
+      <label for="mem_notes_${escapeHTML(item.id)}">Düzeltilmesi gerekenler</label>
+      <input id="mem_notes_${escapeHTML(item.id)}" value="${escapeHTML(item.notes || "")}" placeholder="Örn. 3. ayette uzatmaya dikkat" onchange="handleMemFieldChange('${escapeHTML(item.id)}')">
+      <div class="ezber-card-footer">
+        <small>Değişiklikler kendiliğinden kaydedilir.</small>
+        <button type="button" class="ezber-remove-btn" onclick="deleteMemorizationItem('${escapeHTML(item.id)}')">Listeden kaldır</button>
       </div>
-    </div>
+    </details>
   `).join("")}
 `;
+}
+ 
+function renderTeacherMemorizationMatrix() {
+const matrixWrap = document.getElementById("teacherMemorizationMatrixWrap");
+if (!matrixWrap) return;
+matrixWrap.innerHTML = renderMemorizationMatrixHTML(
+  getScopeStudentPool(),
+  sinifEzberHaritasi,
+  document.getElementById("teacherMemFilterCat")?.value || "ALL",
+  (document.getElementById("teacherMemSearch")?.value || "").toLowerCase().trim(),
+  true
+);
+}
+ 
+// Kartı yeniden çizmek, Tab ile geçilen sonraki alanın odağını kaybettirir: sadece özeti ve matrisi güncelle.
+function refreshMemCard(item) {
+const card = [...document.querySelectorAll("#teacherMemorizationList details.ezber-edit-card")]
+  .find(el => el.dataset.itemId === item.id);
+if (!card) return;
+const titleEl = card.querySelector(".ezber-card-title");
+if (titleEl) titleEl.textContent = item.title;
+const levelsEl = card.querySelector(".ezber-card-levels");
+if (levelsEl) {
+  levelsEl.innerHTML = levelBadgeHTML(item.arabic_level, "Arapça") + levelBadgeHTML(item.turkish_level, "Türkçe");
+}
+const arEl = document.getElementById(`mem_ar_lvl_${item.id}`);
+if (arEl) arEl.value = String(clampMemLevel(item.arabic_level));
+const trEl = document.getElementById(`mem_tr_lvl_${item.id}`);
+if (trEl) trEl.value = String(clampMemLevel(item.turkish_level));
 }
  
 function handleMemFieldChange(itemId) {
@@ -5019,7 +5294,10 @@ const studentId = document.getElementById("memorizationStudentSelect")?.value;
 if (studentId) {
   writeLocalMemorization(studentId, aktifEzberListesi);
 }
-renderTeacherMemorizationViews();
+const item = aktifEzberListesi.find(x => String(x.id) === String(itemId));
+renderTeacherMemorizationMatrix();
+if (item) refreshMemCard(item);
+return persistMemItem(studentId, item);
 }
  
 async function addMemorizationItem() {
@@ -5031,9 +5309,9 @@ syncFormInputsIntoActiveMemorization();
  
 const category = document.getElementById("newMemCategory").value;
 const title = document.getElementById("newMemTitle").value.trim();
-const arabicLevel = Math.max(0, Number(document.getElementById("newMemArabicLevel").value || 0));
+const arabicLevel = clampMemLevel(document.getElementById("newMemArabicLevel").value || 0);
 const arabicLastDate = document.getElementById("newMemArabicDate").value || "";
-const turkishLevel = Math.max(0, Number(document.getElementById("newMemTurkishLevel").value || 0));
+const turkishLevel = clampMemLevel(document.getElementById("newMemTurkishLevel").value || 0);
 const turkishLastDate = document.getElementById("newMemTurkishDate").value || "";
 const notes = document.getElementById("newMemNotes").value.trim();
  
@@ -5058,15 +5336,10 @@ aktifEzberListesi = [newItem, ...aktifEzberListesi];
 sinifEzberHaritasi[studentId] = aktifEzberListesi;
 writeLocalMemorization(studentId, aktifEzberListesi);
  
-const payload = {
-  ...newItem,
-  solidity: Math.min(5, Math.round(arabicLevel)),
-  last_read_date: arabicLastDate || null,
-  arabic_last_date: newItem.arabic_last_date || null,
-  turkish_last_date: newItem.turkish_last_date || null,
-  updated_at: new Date().toISOString()
-};
-await safeQuery(() => db.from("memorization_items").upsert(payload, { onConflict: "id" }), () => null);
+const { errorMsg } = await safeQuery(
+  () => db.from("memorization_items").upsert(memItemPayload(newItem, studentId), { onConflict: "id" }),
+  m => ({ errorMsg: m })
+);
  
 document.getElementById("newMemTitle").value = "";
 document.getElementById("newMemArabicLevel").value = "0";
@@ -5075,22 +5348,32 @@ document.getElementById("newMemTurkishLevel").value = "0";
 document.getElementById("newMemTurkishDate").value = todayISO();
 document.getElementById("newMemNotes").value = "";
  
-msg.textContent = `✅ "${title}" ezber çizelgesine eklendi. Kalıcı kayıt için Kaydet'e basabilirsin.`;
+msg.textContent = isMemDbSaved(errorMsg)
+  ? `"${title}" listeye eklendi.`
+  : `"${title}" bu cihazda listeye eklendi ama sunucuya kaydedilemedi: ${errorMsg}. "Tümünü kaydet" ile tekrar dene.`;
 renderTeacherMemorizationViews();
 }
  
 async function deleteMemorizationItem(itemId) {
 const studentId = document.getElementById("memorizationStudentSelect")?.value;
 if (!studentId) return;
-if (!confirm("Bu sure/dua kaydını çizelgeden kaldırmak istiyor musun?")) return;
+const removed = aktifEzberListesi.find(x => x.id === itemId);
+const removedTitle = removed?.title || "Bu sure veya dua";
+if (!confirm(`"${removedTitle}" bu öğrencinin listesinden kaldırılsın mı? Seviyeleri ve notları da silinir.`)) return;
  
 syncFormInputsIntoActiveMemorization();
 aktifEzberListesi = aktifEzberListesi.filter(x => x.id !== itemId);
 sinifEzberHaritasi[studentId] = aktifEzberListesi;
 writeLocalMemorization(studentId, aktifEzberListesi);
-await safeQuery(() => db.from("memorization_items").delete().eq("id", itemId), () => null);
+const { errorMsg } = await safeQuery(
+  () => db.from("memorization_items").delete().eq("id", itemId),
+  m => ({ errorMsg: m })
+);
  
-document.getElementById("memorizationMsg").textContent = "🗑️ Kayıt çizelgeden kaldırıldı.";
+// Sunucudan silinemeyen madde bir sonraki yüklemede geri gelir: öğretmen bunu bilmeli.
+document.getElementById("memorizationMsg").textContent = isMemDbSaved(errorMsg)
+  ? `"${removedTitle}" listeden kaldırıldı.`
+  : `"${removedTitle}" bu cihazda kaldırıldı ama sunucudan kaldırılamadı: ${errorMsg}. Sayfa yenilenince geri gelir; tekrar dene.`;
 renderTeacherMemorizationViews();
 }
  
@@ -5105,20 +5388,7 @@ const allRows = [];
 studentEntries.forEach(([sid, list]) => {
   writeLocalMemorization(sid, list);
   (list || []).forEach(item => {
-    allRows.push({
-      id: item.id,
-      student_id: sid,
-      category: item.category,
-      title: item.title,
-      arabic_level: Math.max(0, Number(item.arabic_level || 0)),
-      arabic_last_date: item.arabic_last_date || null,
-      turkish_level: Math.max(0, Number(item.turkish_level || 0)),
-      turkish_last_date: item.turkish_last_date || null,
-      solidity: Math.max(0, Math.min(5, Math.round(Number(item.arabic_level || 0)))),
-      last_read_date: item.arabic_last_date || null,
-      notes: item.notes || "",
-      updated_at: new Date().toISOString()
-    });
+    allRows.push(memItemPayload(item, sid));
   });
 });
  
@@ -5127,14 +5397,14 @@ const { errorMsg } = await safeQuery(
   m => ({ errorMsg: m })
 );
  
-if (errorMsg && !/does not exist|schema cache|column/i.test(errorMsg)) {
-  msg.textContent = "Veritabanına kaydedilirken uyarı: " + errorMsg + " (Yerel çizelge güncellendi)";
-  showToast("⚠️ Ezberler yerel olarak kaydedildi.");
+if (!isMemDbSaved(errorMsg)) {
+  msg.textContent = "Bu cihaza kaydedildi ama sunucuya kaydedilemedi: " + errorMsg + ". İnternet bağlantını kontrol edip tekrar dene.";
+  showToast("Ezberler bu cihaza kaydedildi.");
   return;
 }
  
-msg.textContent = "✅ Tüm ezber değişiklikleri başarıyla kaydedildi!";
-showToast("✅ Ezber değişiklikleri kaydedildi!");
+msg.textContent = "Tüm ezber değişiklikleri kaydedildi.";
+showToast("Tüm ezber değişiklikleri kaydedildi.");
 renderTeacherMemorizationViews();
 }
  
@@ -5210,17 +5480,18 @@ const rowsHTML = filtered.map(item => `
  
 box.innerHTML = `
   <div class="activity-item-card" style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;">
-    <span>🧠 Toplam Madde: <b>${aktifEzberListesi.length}</b></span>
-    <span>📖 Arapça Ort: <b>${avgAr}</b> · 🇹🇷 Türkçe/Anadil Ort: <b>${avgTr}</b></span>
+    <span>${aktifEzberListesi.length} sure ve dua</span>
+    <span>Arapça ortalaması: <b>${avgAr.replace(".", ",")}</b></span>
+    <span>Türkçe ortalaması: <b>${avgTr.replace(".", ",")}</b></span>
   </div>
   <div class="lesson-table-wrap">
     <table class="lesson-table">
       <thead>
         <tr>
           <th>Sure / Dua</th>
-          <th>Arapçası & Son Okuma</th>
-          <th>Türkçesi / Anadil & Son Okuma</th>
-          <th>Düzeltilmesi Gerekenler</th>
+          <th>Arapça</th>
+          <th>Türkçe</th>
+          <th>Düzeltilmesi gerekenler</th>
         </tr>
       </thead>
       <tbody>${rowsHTML}</tbody>
@@ -5385,6 +5656,7 @@ box.innerHTML = liste.map(ogr => {
  
 function resetLessonSessionForm() {
 document.getElementById("editingLessonSessionId").value = "";
+delete document.getElementById("editingLessonSessionId").dataset.unsavedNew;
 document.getElementById("lessonSessionDate").value = todayISO();
 document.getElementById("lessonSessionTitle").value = "";
 document.getElementById("lessonSessionTopic").value = "";
@@ -5393,7 +5665,10 @@ renderLessonAttendanceInputs({});
 }
  
 async function saveLessonSession() {
-const editingId = document.getElementById("editingLessonSessionId").value.trim();
+const editingEl = document.getElementById("editingLessonSessionId");
+const editingId = editingEl.value.trim();
+// Sunucuya yazılamamış yeni bir kayıt tekrar kaydedilirse aynı id ile yeniden eklenmeye çalışılır (kopya oluşmaz).
+const retryUnsavedNew = !!editingId && editingEl.dataset.unsavedNew === "1";
 const lessonDate = document.getElementById("lessonSessionDate").value || todayISO();
 const title = document.getElementById("lessonSessionTitle").value.trim();
 const topicCovered = document.getElementById("lessonSessionTopic").value.trim();
@@ -5404,7 +5679,7 @@ if (!title || !topicCovered) {
   return;
 }
  
-const mevcutKayit = editingId
+const mevcutKayit = editingId && !retryUnsavedNew
   ? (await fetchLessonSessions()).find(x => String(x.id) === editingId)
   : null;
  
@@ -5422,7 +5697,7 @@ const payload = {
   attendance
 };
  
-if (editingId) {
+if (editingId && !retryUnsavedNew) {
   const { errorMsg } = await safeQuery(
     () => db.from("lesson_sessions").update(payload).eq("id", editingId),
     m => ({ errorMsg: m })
@@ -5436,27 +5711,34 @@ if (editingId) {
   }
   writeLocalLessonSessions(updatedLocal);
  
-  if (errorMsg && !/does not exist|schema cache/i.test(errorMsg)) {
+  if (errorMsg) {
     msg.textContent = "⚠️ Veritabanı hatası (yerel güncellendi): " + errorMsg;
     await loadTeacherLessonSessions();
     return;
   }
   msg.textContent = "✅ Ders kaydı ve katılım tablosu güncellendi!";
 } else {
-  const newId = (typeof crypto !== "undefined" && crypto.randomUUID)
-    ? crypto.randomUUID()
-    : ("ders_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6));
- 
+  const newId = retryUnsavedNew
+    ? editingId
+    : ((typeof crypto !== "undefined" && crypto.randomUUID)
+      ? crypto.randomUUID()
+      : ("ders_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6)));
+
   const { errorMsg } = await safeQuery(
     () => db.from("lesson_sessions").insert([{ id: newId, ...payload }]),
     m => ({ errorMsg: m })
   );
- 
-  const localList = readLocalLessonSessions();
-  localList.unshift({ id: newId, ...payload, created_at: new Date().toISOString() });
+
+  const oncekiYerel = readLocalLessonSessions();
+  const eskiKopya = oncekiYerel.find(item => String(item.id) === newId);
+  const localList = oncekiYerel.filter(item => String(item.id) !== newId);
+  localList.unshift({ id: newId, ...payload, created_at: eskiKopya?.created_at || new Date().toISOString() });
   writeLocalLessonSessions(localList);
- 
-  if (errorMsg && !/does not exist|schema cache/i.test(errorMsg)) {
+
+  if (errorMsg) {
+    // Form dolu kalır ama bu kayda bağlanır: tekrar "Kaydet" aynı kaydı günceller, yeni kopya eklemez.
+    editingEl.value = newId;
+    editingEl.dataset.unsavedNew = "1";
     msg.textContent = "⚠️ Veritabanı hatası (yerel kaydedildi): " + errorMsg;
     await loadTeacherLessonSessions();
     return;
@@ -5474,6 +5756,7 @@ const item = sessions.find(x => String(x.id) === String(id));
 if (!item) return;
  
 document.getElementById("editingLessonSessionId").value = item.id;
+delete document.getElementById("editingLessonSessionId").dataset.unsavedNew;
 document.getElementById("lessonSessionDate").value = item.lesson_date || todayISO();
 document.getElementById("lessonSessionTitle").value = item.title || "";
 document.getElementById("lessonSessionTopic").value = item.topic_covered || "";

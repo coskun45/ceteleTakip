@@ -41,9 +41,12 @@ describe("normalizeMemItem", () => {
     expect(res.notes).toBe("");
   });
 
-  it("does not cap modern levels above 5 but floors negatives at 0", () => {
-    expect(app.call("normalizeMemItem", { title: "t", arabic_level: 8, turkish_level: -1 }, "s").arabic_level).toBe(8);
-    expect(app.call("normalizeMemItem", { title: "t", arabic_level: 8, turkish_level: -1 }, "s").turkish_level).toBe(0);
+  it("keeps levels above 5 (no silent truncation), floors negatives, half steps", () => {
+    const res = app.call("normalizeMemItem", { title: "t", arabic_level: 8, turkish_level: -1 }, "s");
+    expect(res.arabic_level).toBe(8);
+    expect(res.turkish_level).toBe(0);
+    expect(app.call("normalizeMemItem", { title: "t", arabic_level: 3.3, turkish_level: "2.75" }, "s")).toMatchObject({ arabic_level: 3.5, turkish_level: 3 });
+    expect(app.call("normalizeMemItem", { title: "t", arabic_level: "abc" }, "s").arabic_level).toBe(0);
   });
 });
 

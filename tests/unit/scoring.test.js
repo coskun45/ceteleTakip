@@ -40,7 +40,7 @@ describe("getBadgeFromScore", () => {
 
 describe("levelBadgeHTML", () => {
   it("renders stars and class by level", () => {
-    expect(app.call("levelBadgeHTML", 0)).toContain("status-absent");
+    expect(app.call("levelBadgeHTML", 0)).toContain("status-none"); // not started is neutral, not an alert
     expect(app.call("levelBadgeHTML", 0)).toContain("☆☆☆☆☆");
     expect(app.call("levelBadgeHTML", 1)).toContain("status-todo");
     expect(app.call("levelBadgeHTML", 3)).toContain("status-pending");
@@ -49,12 +49,12 @@ describe("levelBadgeHTML", () => {
     expect(five).toContain("5/5");
     expect(five).toContain("★★★★★");
   });
-  it("rounds fractional and clamps negatives", () => {
-    expect(app.call("levelBadgeHTML", 3.6)).toContain("4/5");
+  it("shows half steps, rounds stars, floors negatives, shows raw value above 5", () => {
+    expect(app.call("levelBadgeHTML", 3.6)).toContain("3,5/5");
+    expect(app.call("levelBadgeHTML", 3.6)).toContain("★★★★☆");
     expect(app.call("levelBadgeHTML", -2)).toContain("0/5");
-  });
-  it("shows raw value for scores above 5", () => {
-    expect(app.call("levelBadgeHTML", 12)).toBe('<span class="status-badge status-done">Değer: <b>12</b></span>');
+    expect(app.call("levelBadgeHTML", 12)).toBe('<span class="status-badge status-done">Seviye: <b>Değer: 12</b></span>');
+    expect(app.call("levelBadgeHTML", 7.5, "Arapça")).toContain("Arapça: <b>Değer: 7,5</b>");
   });
 });
 

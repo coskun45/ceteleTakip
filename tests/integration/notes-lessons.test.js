@@ -126,14 +126,36 @@ describe("lesson sessions & attendance (Ders & Katılım)", () => {
     expect(JSON.parse(app.window.localStorage.getItem(LESSON_KEY)).length).toBe(1);
   });
 
-  it("works local-only when the lesson_sessions table does not exist", async () => {
+  it("keeps the lesson locally but reports a missing lesson_sessions table", async () => {
     await open();
     app.set("lessonSessionTitle", "Ders");
     app.set("lessonSessionTopic", "Konu");
     app.fake.failNext("lesson_sessions", 'relation "lesson_sessions" does not exist', "insert");
     await app.call("saveLessonSession");
-    expect(app.text("lessonSessionMsg")).toBe(""); // treated as success → form reset
+    expect(app.text("lessonSessionMsg")).toBe('⚠️ Veritabanı hatası (yerel kaydedildi): relation "lesson_sessions" does not exist');
     expect(JSON.parse(app.window.localStorage.getItem(LESSON_KEY)).length).toBe(1);
+  });
+
+  it("saving again after a failed insert retries the same lesson instead of adding a copy", async () => {
+    await open();
+    app.set("lessonSessionTitle", "Ders");
+    app.set("lessonSessionTopic", "Konu");
+    app.fake.failNext("lesson_sessions", "permission denied", "insert");
+    await app.call("saveLessonSession");
+    const firstId = JSON.parse(app.window.localStorage.getItem(LESSON_KEY))[0].id;
+    expect(app.byId("editingLessonSessionId").value).toBe(firstId);
+
+    // fails again: still one local record
+    app.fake.failNext("lesson_sessions", "permission denied", "insert");
+    await app.call("saveLessonSession");
+    expect(JSON.parse(app.window.localStorage.getItem(LESSON_KEY)).map(x => x.id)).toEqual([firstId]);
+
+    // succeeds: inserted with the same id, form is reset, still no copy
+    await app.call("saveLessonSession");
+    expect(app.fake.rows("lesson_sessions").map(r => r.id)).toEqual([firstId]);
+    expect(JSON.parse(app.window.localStorage.getItem(LESSON_KEY)).map(x => x.id)).toEqual([firstId]);
+    expect(app.byId("editingLessonSessionId").value).toBe("");
+    expect(app.byId("editingLessonSessionId").dataset.unsavedNew).toBeUndefined();
   });
 
   it("edit loads the session into the form and saving updates it", async () => {
