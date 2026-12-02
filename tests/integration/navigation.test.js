@@ -28,7 +28,7 @@ const ALL_TEACHER_CARDS = ["teacherSummaryBox", "ogretmenEkleBolumu", ...Object.
 
 describe("teacher navigation", () => {
   it("every tab shows exactly its own section and updates the nav label", async () => {
-    app = await teacherApp();
+    app = await teacherApp({ user: MAIN_TEACHER }); // yönetici: yalnızca yöneticiye açık sayfalar dahil
     const order = app.g("TEACHER_PAGE_ORDER");
     for (const [tab, sectionId] of Object.entries(TEACHER_SECTIONS)) {
       await app.call("teacherTab", tab);
@@ -56,9 +56,20 @@ describe("teacher navigation", () => {
   it("'ogretmenekle' is refused for a normal teacher", async () => {
     app = await teacherApp();
     await app.call("teacherTab", "ogretmenekle");
-    expect(app.log.alerts).toContain("Sadece ana öğretmen yeni öğretmen ekleyebilir.");
+    expect(app.log.alerts).toContain("Öğretmen yönetimi yalnızca yöneticiye açıktır.");
     expect(app.visible("ogretmenEkleBolumu")).toBe(false);
     expect(app.visible("teacherSummaryBox")).toBe(true);
+  });
+
+  it("admin-only pages (Puan Ayarları, Sıfırla) are hidden and refused for a normal teacher", async () => {
+    app = await teacherApp();
+    for (const tab of ["puanlar", "sifirlama"]) {
+      expect(app.$(`#teacherNav [data-tab="${tab}"]`).style.display, tab).toBe("none");
+      await app.call("teacherTab", tab);
+      await app.flush();
+      expect(app.visible(TEACHER_SECTIONS[tab]), tab).toBe(false);
+      expect(app.visible("teacherSummaryBox")).toBe(true);
+    }
   });
 
   it("'ogretmenekle' is shown for the main teacher", async () => {

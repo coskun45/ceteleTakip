@@ -62,8 +62,40 @@
       return out;
     }
 
+    /*
+     * Sınıf bazlı yetkinin (Supabase RLS) basit bir taklidi. Yalnızca seed'de teacher_class_access
+     * tablosu varsa ve oturumdaki kullanıcı "teacher" rolündeyse uygulanır. Gerçek kurallar
+     * supabase/migrations/20261205_class_based_access.sql içindedir ve supabase/tests/ ile test edilir.
+     */
+    const STUDENT_SCOPED = ["homeworks", "homework_submissions", "daily_activity_logs", "daily_activity_entries",
+      "memorization_items", "memory_records", "student_activity_targets", "student_target_assignments",
+      "student_weekly_target_snapshots", "weekly_goals", "general_knowledge"];
+    const CLASS_SCOPED = ["lesson_materials", "lesson_notes", "lesson_sessions"];
+
+    function rlsScope(uid) {
+      if (!uid || !Array.isArray(state.tables.teacher_class_access)) return null;
+      const prof = (state.tables.profiles || []).find(p => String(p.id) === String(uid));
+      if (!prof || String(prof.role).toLowerCase() !== "teacher") return null;
+      const classIds = new Set(prof.is_active === false ? [] : state.tables.teacher_class_access
+        .filter(a => String(a.teacher_id) === String(uid)).map(a => String(a.class_id)));
+      const studentIds = new Set((state.tables.class_students || [])
+        .filter(m => classIds.has(String(m.class_id))).map(m => String(m.student_id)));
+      return { classIds, studentIds };
+    }
+
+    function rlsVisible(tableName, row, scope) {
+      if (!scope) return true;
+      if (tableName === "teacher_classes") return scope.classIds.has(String(row.id));
+      if (tableName === "class_students") return scope.classIds.has(String(row.class_id));
+      if (tableName === "students") return scope.studentIds.has(String(row.id));
+      if (STUDENT_SCOPED.includes(tableName)) return scope.studentIds.has(String(row.student_id));
+      if (CLASS_SCOPED.includes(tableName)) return row.class_id != null && scope.classIds.has(String(row.class_id));
+      return true;
+    }
+
     class QueryBuilder {
-      constructor(tableName) {
+      constructor(tableName, getUid) {
+        this.getUid = getUid || (() => null);
         this.tableName = tableName;
         this.op = "select";
         this.payload = null;
@@ -135,7 +167,10 @@
       catch(reject) { return this.then(undefined, reject); }
       finally(fn) { return this.then(v => { fn(); return v; }, e => { fn(); throw e; }); }
 
-      _matches(row) { return this.filters.every(f => f.fn(row)); }
+      _matches(row) {
+        if (this._scope === undefined) this._scope = rlsScope(this.getUid());
+        return rlsVisible(this.tableName, row, this._scope) && this.filters.every(f => f.fn(row));
+      }
 
       _execute() {
         state.calls.push({
@@ -187,6 +222,15 @@
           for (let i = rows.length - 1; i >= 0; i--) {
             if (this._matches(rows[i])) affected.unshift(rows.splice(i, 1)[0]);
           }
+          // ON DELETE CASCADE: sınıf silinince üyelikler ve öğretmen yetkileri de silinir.
+          if (this.tableName === "teacher_classes" && affected.length) {
+            const ids = new Set(affected.map(r => String(r.id)));
+            ["class_students", "teacher_class_access"].forEach(t => {
+              const list = state.tables[t];
+              if (!Array.isArray(list)) return;
+              for (let i = list.length - 1; i >= 0; i--) if (ids.has(String(list[i].class_id))) list.splice(i, 1);
+            });
+          }
         }
 
         if (this.orders.length) {
@@ -221,6 +265,95 @@
       }
     }
 
+    function profileOf(uid) {
+      return (table("profiles")).find(p => String(p.id) === String(uid));
+    }
+    function isAdminUid(uid) {
+      const p = profileOf(uid);
+      return !!p && String(p.role).toLowerCase() === "admin";
+    }
+    const DENIED = { data: null, error: { message: "permission denied", code: "42501" } };
+
+    // Yeni yetki RPC'lerinin sade karşılıkları (gerçekleri SQL migration'ında).
+    const DEFAULT_RPC = {
+      teacher_register_student(args, st, uid) {
+        const classIds = args.p_class_ids || [];
+        if (!isAdminUid(uid) && !classIds.length) return { data: null, error: { message: "Öğrenciyi yetkili olduğunuz en az bir sınıfa eklemelisiniz." } };
+        const profiles = table("profiles");
+        const existing = profiles.find(p => p.id === args.p_user_id);
+        if (existing) Object.assign(existing, { full_name: args.p_full_name, role: "student" });
+        else profiles.push({ id: args.p_user_id, full_name: args.p_full_name, role: "student" });
+        const sid = nextId("students");
+        table("students").push({ id: sid, user_id: args.p_user_id, full_name: args.p_full_name, grade: args.p_grade, quran_level: args.p_level });
+        classIds.forEach(cid => table("class_students").push({ id: nextId("class_students"), class_id: cid, student_id: sid }));
+        return { data: sid, error: null };
+      },
+      admin_upsert_teacher_profile(args, st, uid) {
+        if (!isAdminUid(uid)) return DENIED;
+        const profiles = table("profiles");
+        const existing = profiles.find(p => p.id === args.p_id);
+        if (existing) Object.assign(existing, { full_name: args.p_full_name, role: "teacher", is_active: true });
+        else profiles.push({ id: args.p_id, full_name: args.p_full_name, role: "teacher", is_active: true });
+        return { data: null, error: null };
+      },
+      admin_set_teacher_classes(args, st, uid) {
+        if (!isAdminUid(uid)) return DENIED;
+        const acc = table("teacher_class_access");
+        for (let i = acc.length - 1; i >= 0; i--) if (acc[i].teacher_id === args.p_teacher) acc.splice(i, 1);
+        (args.p_class_ids || []).forEach(cid => acc.push({ teacher_id: args.p_teacher, class_id: cid }));
+        return { data: null, error: null };
+      },
+      admin_set_teacher_active(args, st, uid) {
+        if (!isAdminUid(uid)) return DENIED;
+        const p = profileOf(args.p_teacher);
+        if (!p) return { data: null, error: { message: "Öğretmen bulunamadı." } };
+        p.is_active = !!args.p_active;
+        if (!args.p_active) {
+          const acc = table("teacher_class_access");
+          for (let i = acc.length - 1; i >= 0; i--) if (acc[i].teacher_id === args.p_teacher) acc.splice(i, 1);
+        }
+        return { data: null, error: null };
+      },
+      admin_list_teachers(args, st, uid) {
+        if (!isAdminUid(uid)) return { data: [], error: null };
+        const data = table("profiles")
+          .filter(p => ["teacher", "admin"].includes(String(p.role).toLowerCase()))
+          .map(p => ({
+            id: p.id, full_name: p.full_name, role: p.role, is_active: p.is_active !== false,
+            email: (state.users.find(u => u.id === p.id) || {}).email || null,
+            class_ids: table("teacher_class_access").filter(a => a.teacher_id === p.id).map(a => a.class_id)
+          }));
+        return { data: clone(data), error: null };
+      },
+      teacher_move_student_class(args, st, uid) {
+        const scope = rlsScope(uid);
+        const cid = String(args.p_class_id), sid = String(args.p_student_id);
+        if (scope && (!scope.classIds.has(cid) || !scope.studentIds.has(sid))) return DENIED;
+        const cs = table("class_students");
+        for (let i = cs.length - 1; i >= 0; i--) if (String(cs[i].student_id) === sid && String(cs[i].class_id) !== cid) cs.splice(i, 1);
+        if (!cs.some(m => String(m.student_id) === sid && String(m.class_id) === cid)) {
+          cs.push({ id: nextId("class_students"), class_id: cid, student_id: sid });
+        }
+        return { data: null, error: null };
+      },
+      teacher_delete_student(args, st, uid) {
+        if (!isAdminUid(uid)) return DENIED;
+        const sid = String(args.p_student_id);
+        const list = table("students");
+        const i = list.findIndex(r => String(r.id) === sid);
+        if (i >= 0) list.splice(i, 1);
+        const cs = table("class_students");
+        for (let j = cs.length - 1; j >= 0; j--) if (String(cs[j].student_id) === sid) cs.splice(j, 1);
+        return { data: null, error: null };
+      },
+      admin_set_class_id(args, st, uid) {
+        if (!isAdminUid(uid)) return DENIED;
+        const row = table(args.p_table).find(r => String(r.id) === String(args.p_id));
+        if (row) row.class_id = args.p_class_id;
+        return { data: null, error: null };
+      }
+    };
+
     function createClient(url, key, options) {
       const persist = !(options && options.auth && options.auth.persistSession === false);
       let session = persist ? clone(state.initialSession) : null;
@@ -242,8 +375,8 @@
           setSession(s);
           return { data: { user: s.user, session: s }, error: null };
         },
-        async signUp({ email, password }) {
-          state.calls.push({ type: "auth", op: "signUp", email });
+        async signUp({ email, password, options: signUpOptions }) {
+          state.calls.push({ type: "auth", op: "signUp", email, metadata: clone(signUpOptions && signUpOptions.data) });
           if (state.users.some(u => u.email === email)) {
             return { data: { user: null, session: null }, error: { message: "User already registered" } };
           }
@@ -295,15 +428,15 @@
       };
 
       return {
-        from: name => new QueryBuilder(name),
+        from: name => new QueryBuilder(name, () => session && session.user && session.user.id),
         auth,
         storage,
         async rpc(fn, args) {
           state.calls.push({ type: "rpc", fn, args: clone(args) });
           const failure = takeFailure("rpc:" + fn, "rpc");
           if (failure) return { data: null, error: clone(failure) };
-          const h = state.rpcHandlers[fn];
-          return h ? h(args, state) : { data: null, error: null };
+          const h = state.rpcHandlers[fn] || DEFAULT_RPC[fn];
+          return h ? h(args, state, session && session.user && session.user.id) : { data: null, error: null };
         }
       };
     }

@@ -2,7 +2,7 @@
 // it PASSES while the bug exists and FAILS once the bug is fixed —
 // then change `it.fails` to `it` so the fix stays protected.
 import { describe, it, expect, afterEach } from "vitest";
-import { teacherApp, studentApp, appErrors, baseSeed } from "../helpers/fixtures.js";
+import { teacherApp, studentApp, appErrors, baseSeed, MAIN_TEACHER } from "../helpers/fixtures.js";
 
 let app;
 afterEach(() => { app?.close(); app = null; });
@@ -26,7 +26,7 @@ describe("BUG: apostrophes in names break inline onclick/oninput handlers", () =
   it("'Öğrenciyi Sil' works for a student named with an apostrophe", async () => {
     const seed = baseSeed();
     seed.tables.students[0].full_name = "Ali D'Ağ";
-    app = await teacherApp({ seed });
+    app = await teacherApp({ seed, user: MAIN_TEACHER }); // silme yalnızca yönetici
     app.$$(".student-mini-card")[0].click();
     await app.flush();
     app.$$("button").find(b => b.textContent.includes("Öğrenciyi Sil")).click();

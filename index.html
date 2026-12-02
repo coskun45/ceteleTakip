@@ -2128,6 +2128,7 @@ button, [role="button"], a, label, select, input { touch-action: manipulation; }
       <option value="ALL">📚 Tüm Sınıflarım</option>
     </select>
   </div>
+  <p id="noClassNotice" class="card" role="status" style="display:none;"></p>
 
   <div id="teacherSummaryBox" class="card" style="display:none;">
     <h3>📋 Öğretmen Kontrol Özeti</h3>
@@ -2179,9 +2180,10 @@ button, [role="button"], a, label, select, input { touch-action: manipulation; }
  
   <!-- SINIF OLUŞTURMA & YÖNETİMİ -->
   <div class="card" id="sinifYonetimiBolumu" style="display:none;">
-    <h2>🏫 Sınıflarım ve Sınıf Oluştur</h2>
-    <p><small>Kendi sınıflarını oluşturabilir, aynı öğrenciyi birden fazla sınıfa atayabilir ve tüm rapor/ödev/katılım/ezber işlemlerini seçtiğin sınıf için yürütebilirsin.</small></p>
+    <h2>🏫 Sınıflarım</h2>
+    <p><small>Yalnızca yetkili olduğunuz sınıflar listelenir. Tüm rapor/ödev/katılım/ezber işlemlerini üstteki filtreden seçtiğiniz sınıf için yürütebilirsiniz. Sınıf oluşturma, silme ve öğretmen atama yöneticiye aittir.</small></p>
  
+    <div data-admin-only style="display:none;">
     <div class="two-col-grid">
       <div>
         <label for="newClassName">Sınıf Adı</label>
@@ -2195,6 +2197,7 @@ button, [role="button"], a, label, select, input { touch-action: manipulation; }
     <label for="newClassDesc">Sınıf Açıklaması (İsteğe bağlı)</label>
     <input id="newClassDesc" placeholder="Ders günleri veya sınıf notu...">
     <button type="button" onclick="createTeacherClass()">➕ Yeni Sınıf Oluştur</button>
+    </div>
     <p id="classManageMsg"></p>
  
     <h3>📋 Oluşturulan Sınıflar</h3>
@@ -2203,11 +2206,23 @@ button, [role="button"], a, label, select, input { touch-action: manipulation; }
  
   <div class="card" id="ogretmenEkleBolumu" style="display:none;">
     <h2>👩‍🏫 Öğretmen Ekle</h2>
+    <label for="teacherName">Ad soyad</label>
     <input id="teacherName" placeholder="Öğretmen adı soyadı">
+    <label for="teacherEmail">E-posta</label>
     <input id="teacherEmail" type="email" placeholder="Öğretmen e-posta adresi" autocomplete="off">
-    <input id="teacherPassword" type="password" placeholder="Öğretmen için geçici şifre" autocomplete="off">
+    <label for="teacherPassword">Geçici şifre</label>
+    <input id="teacherPassword" type="password" placeholder="Öğretmen için geçici şifre (en az 6 karakter)" autocomplete="off">
+    <label>Yetkili olacağı sınıflar (birden fazla seçilebilir)</label>
+    <div id="teacherClassAssign" class="class-multi-box"><small>Sınıflar yükleniyor...</small></div>
+    <p><small>Sınıf seçilmezse öğretmen giriş yapabilir ama hiçbir öğrenci verisini göremez.</small></p>
     <button type="button" onclick="addTeacher()">Öğretmeni Kaydet</button>
-    <p id="teacherAddMessage"></p>
+    <p id="teacherAddMessage" role="status" aria-live="polite"></p>
+
+    <h3>👥 Öğretmenler ve Sınıf Yetkileri</h3>
+    <div id="teacherManageList">Yükleniyor...</div>
+
+    <h3>🗂️ Sınıfa Atanmamış Kayıtlar</h3>
+    <div id="unassignedContentList">Yükleniyor...</div>
   </div>
  
   <div class="card" id="ogrenciEkleBolumu" style="display:none;">
@@ -2215,7 +2230,7 @@ button, [role="button"], a, label, select, input { touch-action: manipulation; }
     <input id="studentName" placeholder="Öğrenci adı soyadı">
     <input id="studentEmail" type="email" placeholder="Öğrenci e-posta adresi" autocomplete="off">
     <input id="studentPassword" type="password" placeholder="Öğrenci için geçici şifre" autocomplete="off">
-    <label>Atanacak Sınıflar (Birden fazla sınıf seçilebilir)</label>
+    <label>Öğrencinin Sınıfı</label>
     <div id="studentClassAssignMulti" class="class-multi-box"><small>Sınıflar yükleniyor...</small></div>
     <select id="grade">
       <option value="5">5. sınıf</option>
@@ -2429,6 +2444,8 @@ button, [role="button"], a, label, select, input { touch-action: manipulation; }
  
   <div class="card" id="dersNotlariBolumu" style="display:none;">
     <h2>📖 Ders Notları</h2>
+    <label for="dersNotuSinif">Sınıf</label>
+    <select id="dersNotuSinif"><option value="">Sınıf seçin...</option></select>
     <input id="dersNotuBaslik" placeholder="Ders notunun başlığı">
     <textarea id="dersNotuAciklama" placeholder="Kısa açıklama"></textarea>
     <label for="dersNotuTarih">Not tarihi</label>
@@ -2446,6 +2463,8 @@ button, [role="button"], a, label, select, input { touch-action: manipulation; }
   <div class="card" id="dersKatilimBolumu" style="display:none;">
     <h2>📅 Ders Tarihleri, Katılım & İşlenen Konular</h2>
     <input type="hidden" id="editingLessonSessionId">
+    <label for="lessonSessionClass">Sınıf</label>
+    <select id="lessonSessionClass" onchange="renderLessonAttendanceInputs(readLessonAttendanceSelections())"><option value="">Sınıf seçin...</option></select>
     <div class="two-col-grid">
       <div>
         <label for="lessonSessionDate">Ders Tarihi</label>
@@ -2833,10 +2852,10 @@ const TEACHER_PAGE_ORDER = [
 { key: "notlar", label: "📝 Gelişim Notları", group: "takip", focusId: "noteTitle" },
 { key: "dersnotlari", label: "📖 Ders Notları", group: "takip", focusId: "dersNotuBaslik" },
 { key: "raporlar", label: "📊 Raporlar", group: "takip", focusId: "classOverview" },
-{ key: "puanlar", label: "⭐ Puan Ayarları", group: "ayar", focusId: "dynamicActivitySettingsList" },
+{ key: "puanlar", label: "⭐ Puan Ayarları", group: "ayar", focusId: "dynamicActivitySettingsList", mainOnly: true },
 { key: "simge", label: "🎨 Simge & Bildirim", group: "ayar", focusId: "customIconEmoji" },
-{ key: "ogretmenekle", label: "👩‍🏫 Öğretmen Ekle", group: "ayar", focusId: "teacherName", mainOnly: true },
-{ key: "sifirlama", label: "🧹 Sıfırla", group: "ayar", focusId: "resetMessage", danger: true }
+{ key: "ogretmenekle", label: "👩‍🏫 Öğretmenler", group: "ayar", focusId: "teacherName", mainOnly: true },
+{ key: "sifirlama", label: "🧹 Sıfırla", group: "ayar", focusId: "resetMessage", danger: true, mainOnly: true }
 ];
 
 const STUDENT_NAV_GROUPS = [
@@ -3095,6 +3114,9 @@ let kaydedilenSesListesi = [];
 let aktifOgrenciId = null;
 let aktifOgrenciProfili = null;
 let aktifOgretmenUserId = null;
+// Giriş yapan öğretmenin rolü ("admin" | "teacher"). Yetki asıl olarak Supabase RLS'de uygulanır;
+// bu değer yalnızca hangi ekranların gösterileceğini belirler.
+let aktifRol = null;
 let aktifEtkinlikListesi = [];
 let sonHaftalikKayitTarihleri = new Set();
 let sonCsvSatirlari = [];
@@ -3777,7 +3799,7 @@ panel.innerHTML = `
     <button type="button" class="info" onclick="openStudentDevelopmentFile('${escapeHTML(student.id)}')">📁 Gelişim Dosyası</button>
     <button type="button" class="secondary" onclick="resetStudentPassword(${jsAttr(student.id)}, ${jsAttr(student.full_name)})">🔑 Şifre Yenile</button>
   </div>
-  <button type="button" class="danger" onclick="deleteStudent(${jsAttr(student.id)}, ${jsAttr(student.full_name)})">🗑️ Öğrenciyi Sil</button>
+  ${isAdminUser() ? `<button type="button" class="danger" onclick="deleteStudent(${jsAttr(student.id)}, ${jsAttr(student.full_name)})">🗑️ Öğrenciyi Sil</button>` : ""}
 `;
  
 if (initialSection === "odevler") {
@@ -4226,6 +4248,38 @@ return entry?.note || stripRevisionMarker(submission?.teacher_note) || "Lütfen 
 }
  
 /* ==================== ÖĞRETMEN SINIF YÖNETİMİ ==================== */
+function isAdminUser() {
+return aktifRol === "admin";
+}
+
+// Yalnızca yöneticiye ait menü / form öğelerini göster-gizle.
+function applyAdminVisibility() {
+const admin = isAdminUser();
+document.querySelectorAll("[data-admin-only]").forEach(el => {
+  el.style.display = admin ? (el.dataset.adminDisplay || "") : "none";
+});
+const btn = document.getElementById("ogretmenEkleButonu");
+if (btn) btn.style.display = admin ? "inline-block" : "none";
+}
+
+// Ödev / ders materyali dosyalarının yükleneceği klasör. Storage politikası yeni yüklemelere yalnızca
+// s/<öğrenci_id>/… (öğrenci dosyaları) veya c/<sınıf_id>/… (sınıf içeriği) altında izin verir.
+// Okuma yetkisi dosyayı kullanan kayıt (ödev, teslim, materyal) üzerinden ayrıca kontrol edilir.
+function getTeacherUploadPrefix(kind, classId) {
+const cid = classId
+  || (seciliSinifId && seciliSinifId !== "ALL" ? seciliSinifId : null)
+  || (ogretmenSiniflari[0] && ogretmenSiniflari[0].id);
+if (!cid) {
+  if (isAdminUser()) return `yonetici/${kind}`;
+  throw new Error("Size atanmış bir sınıf olmadığı için dosya yüklenemez.");
+}
+return `c/${cid}/${kind}`;
+}
+
+function getStudentUploadPrefix(studentId, kind) {
+return `s/${studentId}/${kind}`;
+}
+
 function getClassesStorageKey() {
 return `${TEACHER_CLASSES_STORAGE_KEY}_${aktifOgretmenUserId || "default"}`;
 }
@@ -4290,11 +4344,14 @@ function isStudentInClass(studentId, classId) {
 return getStudentClassIds(studentId).some(id => String(id) === String(classId));
 }
  
+// Sınıflar ve üyelikler YALNIZCA veritabanından gelir: RLS, öğretmenin yetkili olduğu sınıfları döndürür.
+// Cihazdaki (localStorage) eski sınıf listesi yetki kaynağı olarak kullanılmaz; veritabanına
+// ulaşılamazsa sınıf listesi boş kalır (başka sınıfların adı/öğrencisi asla önbellekten gösterilmez).
+let sinifYuklemeHatasi = null;
+
 async function fetchTeacherClassesAndMembers() {
-const localClasses = readLocalClasses();
-const localMembers = readLocalClassMembers();
- 
-let dbClasses = null;
+sinifYuklemeHatasi = null;
+let dbClasses = [];
 if (aktifOgretmenUserId) {
   const { value, errorMsg } = await safeQuery(
     () => db.from("teacher_classes").select("id, teacher_id, name, level_label, description, created_at").order("created_at", { ascending: true }),
@@ -4302,22 +4359,14 @@ if (aktifOgretmenUserId) {
   );
   if (!errorMsg && Array.isArray(value?.data)) {
     dbClasses = value.data;
+  } else {
+    sinifYuklemeHatasi = errorMsg || "Sınıflar alınamadı";
   }
 }
- 
-if (dbClasses !== null) {
-  const classMap = new Map();
-  dbClasses.forEach(c => classMap.set(String(c.id), c));
-  localClasses.forEach(c => {
-    if (!classMap.has(String(c.id))) classMap.set(String(c.id), c);
-  });
-  ogretmenSiniflari = Array.from(classMap.values());
-} else {
-  ogretmenSiniflari = localClasses;
-}
+ogretmenSiniflari = dbClasses;
 writeLocalClasses(ogretmenSiniflari);
- 
-const mergedMembers = { ...localMembers };
+
+const members = {};
 if (ogretmenSiniflari.length > 0) {
   const classIds = ogretmenSiniflari.map(c => c.id);
   const { value: memVal, errorMsg: memErr } = await safeQuery(
@@ -4329,18 +4378,47 @@ if (ogretmenSiniflari.length > 0) {
       if (m.student_id && m.class_id) {
         const sid = String(m.student_id);
         const cid = String(m.class_id);
-        if (!mergedMembers[sid]) mergedMembers[sid] = [];
-        if (!mergedMembers[sid].includes(cid)) mergedMembers[sid].push(cid);
+        if (!members[sid]) members[sid] = [];
+        if (!members[sid].includes(cid)) members[sid].push(cid);
       }
     });
+  } else if (memErr) {
+    sinifYuklemeHatasi = memErr;
   }
 }
- 
-sinifUyelikHaritasi = normalizeMemberMap(mergedMembers);
+
+sinifUyelikHaritasi = normalizeMemberMap(members);
 writeLocalClassMembers(sinifUyelikHaritasi);
- 
+
+// Öğrenci listesi RLS ile zaten süzülür; ek güvenlik olarak öğretmen için yalnızca yetkili
+// sınıflardaki öğrenciler tutulur (yönetici sınıfsız öğrencileri de görür).
+if (!isAdminUser() && !sinifYuklemeHatasi) {
+  tumOgrenciListesi = tumOgrenciListesi.filter(s => getStudentClassIds(s.id).length > 0);
+}
+gorunenOgrenciListesi = getFilteredStudents();
+
 populateClassSelectors();
 renderTeacherClassesManager();
+renderNoClassNotice();
+applyAdminVisibility();
+}
+
+// Sınıfı atanmamış öğretmen için bilgi kutusu.
+function renderNoClassNotice() {
+const box = document.getElementById("noClassNotice");
+if (!box) return;
+if (aktifOgretmenUserId && sinifYuklemeHatasi) {
+  box.textContent = "⚠️ Sınıf bilgileriniz alınamadı. Lütfen bağlantınızı kontrol edip sayfayı yenileyin.";
+  box.style.display = "block";
+} else if (aktifOgretmenUserId && !isAdminUser() && !ogretmenSiniflari.length) {
+  box.textContent = sinifYuklemeHatasi
+    ? "⚠️ Sınıf bilgileriniz alınamadı. Lütfen bağlantınızı kontrol edip sayfayı yenileyin."
+    : "ℹ️ Henüz size bir sınıf atanmadı. Öğrenci verilerini görebilmek için yöneticinizle iletişime geçin.";
+  box.style.display = "block";
+} else {
+  box.textContent = "";
+  box.style.display = "none";
+}
 }
  
 function populateClassSelectors() {
@@ -4362,22 +4440,67 @@ if (topSelect) {
 }
  
 if (addStudentMulti) {
+  // Öğrenci tek bir sınıfa kayıtlıdır (veritabanında öğrenci başına tek üyelik).
+  // Öğretmen yalnızca yetkili olduğu sınıflardan birini seçebilir; yönetici sınıfsız da ekleyebilir.
   if (!ogretmenSiniflari.length) {
-    addStudentMulti.innerHTML = `<small>Henüz sınıf oluşturulmadı (İsteğe bağlı).</small>`;
+    addStudentMulti.innerHTML = isAdminUser()
+      ? `<small>Henüz sınıf oluşturulmadı. Öğrenci sınıfsız eklenir.</small>`
+      : `<small>Size atanmış sınıf yok; öğrenci ekleyemezsiniz. Yöneticinizle iletişime geçin.</small>`;
   } else {
-    addStudentMulti.innerHTML = ogretmenSiniflari.map(cls => {
-      const checked = seciliSinifId !== "ALL" && String(seciliSinifId) === String(cls.id) ? "checked" : "";
+    const fallbackChecked = seciliSinifId === "ALL" && !isAdminUser() && ogretmenSiniflari.length === 1;
+    const noneOption = isAdminUser()
+      ? `<label class="class-chip" style="margin:0;cursor:pointer;">
+          <input type="radio" name="newStudentClass" class="new-student-class-cb" value="" ${seciliSinifId === "ALL" ? "checked" : ""}>
+          <span>— Sınıfsız</span>
+        </label>`
+      : "";
+    addStudentMulti.innerHTML = noneOption + ogretmenSiniflari.map(cls => {
+      const checked = (seciliSinifId !== "ALL" && String(seciliSinifId) === String(cls.id)) || fallbackChecked ? "checked" : "";
       return `
         <label class="class-chip" style="margin:0;cursor:pointer;">
-          <input type="checkbox" class="new-student-class-cb" value="${escapeHTML(cls.id)}" ${checked}>
+          <input type="radio" name="newStudentClass" class="new-student-class-cb" value="${escapeHTML(cls.id)}" ${checked}>
           <span>🏫 ${escapeHTML(cls.name)}</span>
         </label>
       `;
     }).join("");
   }
 }
- 
+
+populateContentClassSelects();
+renderTeacherClassAssignBox("teacherClassAssign",
+  Array.from(document.querySelectorAll("#teacherClassAssign .teacher-class-cb:checked")).map(cb => cb.value));
 updateActiveClassSummary();
+}
+
+// Ders notu ve ders oturumu formlarındaki "Sınıf" seçicileri (yalnızca yetkili sınıflar).
+function populateContentClassSelects() {
+["dersNotuSinif", "lessonSessionClass"].forEach(id => {
+  const sel = document.getElementById(id);
+  if (!sel) return;
+  const prev = sel.value;
+  sel.innerHTML = `<option value="">Sınıf seçin...</option>` + ogretmenSiniflari
+    .map(cls => `<option value="${escapeHTML(cls.id)}">🏫 ${escapeHTML(cls.name)}</option>`).join("");
+  const preferred = ogretmenSiniflari.some(c => String(c.id) === String(prev)) ? prev
+    : (seciliSinifId !== "ALL" ? seciliSinifId : (ogretmenSiniflari.length === 1 ? ogretmenSiniflari[0].id : ""));
+  sel.value = preferred || "";
+});
+}
+
+// Öğretmen ekleme / düzenleme formundaki çoklu sınıf seçimi (yalnızca yönetici).
+function renderTeacherClassAssignBox(boxId, selectedIds) {
+const box = document.getElementById(boxId);
+if (!box) return;
+const selected = new Set((selectedIds || []).map(String));
+if (!ogretmenSiniflari.length) {
+  box.innerHTML = "<small>Henüz sınıf yok. Önce “Sınıflarım” sayfasından sınıf oluşturun.</small>";
+  return;
+}
+box.innerHTML = ogretmenSiniflari.map(cls => `
+  <label class="class-chip" style="margin:0;cursor:pointer;">
+    <input type="checkbox" class="teacher-class-cb" value="${escapeHTML(cls.id)}" ${selected.has(String(cls.id)) ? "checked" : ""}>
+    <span>🏫 ${escapeHTML(cls.name)}</span>
+  </label>
+`).join("");
 }
  
 function getStudentsInClass(classId) {
@@ -4461,108 +4584,113 @@ const name = nameInput.value.trim();
 const levelLabel = levelInput.value.trim();
 const description = descInput.value.trim();
  
+if (!isAdminUser()) {
+  msg.textContent = "Sınıf oluşturma yalnızca yöneticiye açıktır.";
+  return;
+}
 if (!name) {
   msg.textContent = "Lütfen bir sınıf adı girin.";
   return;
 }
- 
+
 const newClass = {
   id: (typeof crypto !== "undefined" && crypto.randomUUID)
     ? crypto.randomUUID()
     : ("sinif_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6)),
-  teacher_id: aktifOgretmenUserId || ANA_OGRETMEN_ID,
+  teacher_id: aktifOgretmenUserId,
   name,
   level_label: levelLabel,
   description,
   created_at: new Date().toISOString()
 };
- 
-ogretmenSiniflari.push(newClass);
-writeLocalClasses(ogretmenSiniflari);
- 
+
+// Önce veritabanı: yalnızca kaydedilen sınıf listede görünür (cihazda "hayalet" sınıf oluşmaz).
 const { errorMsg } = await safeQuery(
   () => db.from("teacher_classes").insert([newClass]),
   m => ({ errorMsg: m })
 );
- 
+if (errorMsg) {
+  msg.textContent = `⚠️ "${name}" sınıfı oluşturulamadı: ${errorMsg}`;
+  return;
+}
+
 seciliSinifId = newClass.id;
 nameInput.value = "";
 levelInput.value = "";
 descInput.value = "";
-msg.textContent = errorMsg
-  ? `⚠️ "${name}" yerel olarak kaydedildi (Veritabanı uyarısı: ${errorMsg}).`
-  : `✅ "${name}" sınıfı oluşturuldu ve aktif sınıf olarak seçildi!`;
- 
-populateClassSelectors();
-renderTeacherClassesManager();
+msg.textContent = `✅ "${name}" sınıfı oluşturuldu ve aktif sınıf olarak seçildi! Öğretmen atamak için “Öğretmen Ekle” sayfasını kullanın.`;
+
+await fetchTeacherClassesAndMembers();
 await refreshTeacherViewsForActiveClass();
 }
- 
+
+// Öğrenci tek bir sınıfa kayıtlıdır: başka sınıfa eklemek = o sınıfa taşımak.
+// RLS: öğretmen yalnızca kendi sınıflarındaki öğrencileri kendi sınıfları arasında taşıyabilir.
 async function addStudentToClass(studentId, classId) {
-if (!studentId || !classId) return;
+if (!studentId || !classId) return { errorMsg: "Öğrenci veya sınıf seçilmedi." };
 const sid = String(studentId);
 const cid = String(classId);
-const current = new Set(getStudentClassIds(sid));
-current.add(cid);
-sinifUyelikHaritasi[sid] = Array.from(current);
-writeLocalClassMembers(sinifUyelikHaritasi);
- 
-await safeQuery(
-  () => db.from("class_students").upsert([{ class_id: cid, student_id: sid }], { onConflict: "class_id,student_id" }),
-  () => null
-);
- 
-populateClassSelectors();
-renderTeacherClassesManager();
-await refreshTeacherViewsForActiveClass();
+const msg = document.getElementById("classManageMsg");
+const oldClassIds = getStudentClassIds(sid).filter(x => String(x) !== cid);
+
+let errorMsg = null;
+// Taşıma sunucuda tek adımda yapılır (öğrenci tek sınıfta; önce silip sonra eklemek RLS'e takılır
+// ve öğrenciyi sınıfsız bırakabilirdi). Yetki kontrolü de RPC içindedir.
+if (oldClassIds.length || !getStudentClassIds(sid).some(x => String(x) === cid)) {
+  const res = await safeQuery(
+    () => db.rpc("teacher_move_student_class", { p_student_id: sid, p_class_id: cid }),
+    m => ({ errorMsg: m })
+  );
+  errorMsg = res?.errorMsg || null;
 }
- 
+if (errorMsg && msg) msg.textContent = "⚠️ Öğrenci sınıfa eklenemedi: " + errorMsg;
+
+await fetchTeacherClassesAndMembers();
+await refreshTeacherViewsForActiveClass();
+return { errorMsg };
+}
+
 async function removeStudentFromClass(studentId, classId) {
 if (!studentId || !classId) return;
 const sid = String(studentId);
 const cid = String(classId);
-const filtered = getStudentClassIds(sid).filter(x => String(x) !== cid);
-if (filtered.length) {
-  sinifUyelikHaritasi[sid] = filtered;
-} else {
-  delete sinifUyelikHaritasi[sid];
-}
-writeLocalClassMembers(sinifUyelikHaritasi);
- 
-await safeQuery(
-  () => db.from("class_students").delete().eq("student_id", sid).eq("class_id", cid),
-  () => null
-);
- 
-populateClassSelectors();
-renderTeacherClassesManager();
-await refreshTeacherViewsForActiveClass();
-}
- 
-async function deleteTeacherClass(classId, className) {
-if (!confirm(`"${className}" sınıfını silmek istiyor musun? (Öğrenci hesapları ve diğer sınıfları silinmez.)`)) {
+if (!isAdminUser() && getStudentClassIds(sid).length <= 1 &&
+    typeof window.confirm === "function" &&
+    !window.confirm("Öğrenci bu sınıftan çıkarılırsa başka sınıfı olmadığı için artık size görünmeyecek. Devam edilsin mi?")) {
   return;
 }
- 
-ogretmenSiniflari = ogretmenSiniflari.filter(c => String(c.id) !== String(classId));
-writeLocalClasses(ogretmenSiniflari);
- 
-Object.keys(sinifUyelikHaritasi).forEach(studentId => {
-  const rest = getStudentClassIds(studentId).filter(id => String(id) !== String(classId));
-  if (rest.length) sinifUyelikHaritasi[studentId] = rest;
-  else delete sinifUyelikHaritasi[studentId];
-});
-writeLocalClassMembers(sinifUyelikHaritasi);
- 
+
+const res = await safeQuery(
+  () => db.from("class_students").delete().eq("student_id", sid).eq("class_id", cid),
+  m => ({ errorMsg: m })
+);
+const msg = document.getElementById("classManageMsg");
+if (res?.errorMsg && msg) msg.textContent = "⚠️ Öğrenci sınıftan çıkarılamadı: " + res.errorMsg;
+
+await loadStudents();
+await fetchTeacherClassesAndMembers();
+await refreshTeacherViewsForActiveClass();
+}
+
+async function deleteTeacherClass(classId, className) {
+if (!isAdminUser()) {
+  alert("Sınıf silme yalnızca yöneticiye açıktır.");
+  return;
+}
+if (!confirm(`"${className}" sınıfını silmek istiyor musun? (Öğrenci hesapları silinmez; öğrenciler sınıfsız kalır ve bu sınıfa yetkili öğretmenlerin erişimi kalkar.)`)) {
+  return;
+}
+
+const res = await safeQuery(() => db.from("teacher_classes").delete().eq("id", classId), m => ({ errorMsg: m }));
+if (res?.errorMsg) {
+  document.getElementById("classManageMsg").textContent = "⚠️ Sınıf silinemedi: " + res.errorMsg;
+  return;
+}
 if (String(seciliSinifId) === String(classId)) {
   seciliSinifId = "ALL";
 }
- 
-await safeQuery(() => db.from("class_students").delete().eq("class_id", classId), () => null);
-await safeQuery(() => db.from("teacher_classes").delete().eq("id", classId), () => null);
- 
-populateClassSelectors();
-renderTeacherClassesManager();
+
+await fetchTeacherClassesAndMembers();
 await refreshTeacherViewsForActiveClass();
 document.getElementById("classManageMsg").textContent = `🗑️ "${className}" sınıfı silindi.`;
 }
@@ -4572,9 +4700,12 @@ const box = document.getElementById("teacherClassesList");
 if (!box) return;
  
 if (!ogretmenSiniflari.length) {
-  box.innerHTML = "<p>Henüz kendi sınıfınızı oluşturmadınız. Yukarıdaki formdan yeni sınıf ekleyebilirsiniz.</p>";
+  box.innerHTML = isAdminUser()
+    ? "<p>Henüz sınıf oluşturulmadı. Yukarıdaki formdan yeni sınıf ekleyebilirsiniz.</p>"
+    : "<p>Size henüz bir sınıf atanmadı. Yöneticinizle iletişime geçin.</p>";
   return;
 }
+const admin = isAdminUser();
  
 box.innerHTML = ogretmenSiniflari.map(cls => {
   const uyeler = getStudentsInClass(cls.id);
@@ -4590,13 +4721,13 @@ box.innerHTML = ogretmenSiniflari.map(cls => {
         </div>
         <div style="display:flex;gap:6px;">
           <button type="button" class="info" style="width:auto;margin:0;padding:6px 12px;font-size:12.5px;" onclick="selectClassFromManager('${escapeHTML(cls.id)}')">🎯 Sınıfa Geç</button>
-          <button type="button" class="danger" style="width:auto;margin:0;padding:6px 12px;font-size:12.5px;" data-cid="${escapeHTML(cls.id)}" data-cname="${escapeHTML(cls.name)}" onclick="deleteTeacherClass(this.dataset.cid, this.dataset.cname)">🗑️ Sil</button>
+          ${admin ? `<button type="button" class="danger" style="width:auto;margin:0;padding:6px 12px;font-size:12.5px;" data-cid="${escapeHTML(cls.id)}" data-cname="${escapeHTML(cls.name)}" onclick="deleteTeacherClass(this.dataset.cid, this.dataset.cname)">🗑️ Sil</button>` : ""}
         </div>
       </div>
       ${cls.description ? `<p style="margin:6px 0;"><small>${escapeHTML(cls.description)}</small></p>` : ""}
  
       <div style="margin-top:8px;">
-        <small><b>Sınıftaki Öğrenciler (Aynı öğrenci başka sınıflarda da bulunabilir):</b></small>
+        <small><b>Sınıftaki Öğrenciler:</b></small>
         ${uyeler.length
           ? uyeler.map(u => {
               const digerSiniflar = getStudentClassIds(u.id)
@@ -4618,11 +4749,14 @@ box.innerHTML = ogretmenSiniflari.map(cls => {
       </div>
  
       <div style="margin-top:8px;">
-        <label for="addToClass_${escapeHTML(cls.id)}" style="margin-top:4px;">Sınıfa Öğrenci Ekle</label>
+        <label for="addToClass_${escapeHTML(cls.id)}" style="margin-top:4px;">Sınıfa Öğrenci Ekle / Taşı ${admin ? "" : "<small>(yalnızca sizin sınıflarınızdaki öğrenciler)</small>"}</label>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <select id="addToClass_${escapeHTML(cls.id)}" style="flex:1;min-width:190px;margin:0;padding:9px 11px;">
             <option value="">Öğrenci seçin...</option>
-            ${eklenebilirOgrenciler.map(s => `<option value="${escapeHTML(s.id)}">${escapeHTML(s.full_name)} (${escapeHTML(s.grade)}. sınıf · ${escapeHTML(s.quran_level)})</option>`).join("")}
+            ${eklenebilirOgrenciler.map(s => {
+              const mevcut = getStudentClassIds(s.id).map(cid => ogretmenSiniflari.find(c => String(c.id) === String(cid))?.name).filter(Boolean);
+              return `<option value="${escapeHTML(s.id)}">${escapeHTML(s.full_name)} (${mevcut.length ? "şu an: " + escapeHTML(mevcut.join(", ")) : "sınıfsız"})</option>`;
+            }).join("")}
           </select>
           <button type="button" style="width:auto;margin:0;padding:9px 14px;" onclick="addSelectedStudentToClass('${escapeHTML(cls.id)}')">+ Ekle</button>
         </div>
@@ -5581,9 +5715,14 @@ root.querySelectorAll("table.lesson-table").forEach(table => {
 }
  
 /* ==================== DERS TARİHİ, KATILIM & DERSTE NE İŞLENDİ ==================== */
+// Kullanıcıya özel anahtar: ortak cihazda başka öğretmenin ders kayıtları görünmesin.
+function getLessonSessionsStorageKey() {
+return `${LESSON_SESSIONS_STORAGE_KEY}_${aktifOgretmenUserId || aktifOgrenciId || "default"}`;
+}
+
 function readLocalLessonSessions() {
 try {
-  const raw = localStorage.getItem(LESSON_SESSIONS_STORAGE_KEY);
+  const raw = localStorage.getItem(getLessonSessionsStorageKey());
   const parsed = raw ? JSON.parse(raw) : [];
   return Array.isArray(parsed) ? parsed : [];
 } catch (_) {
@@ -5593,7 +5732,7 @@ try {
  
 function writeLocalLessonSessions(list) {
 try {
-  localStorage.setItem(LESSON_SESSIONS_STORAGE_KEY, JSON.stringify(list || []));
+  localStorage.setItem(getLessonSessionsStorageKey(), JSON.stringify(list || []));
 } catch (_) {}
 }
  
@@ -5613,7 +5752,7 @@ return `<span class="status-badge status-absent">✕ Katılmadı</span>`;
 async function fetchLessonSessions() {
 const localList = readLocalLessonSessions();
 const { value, errorMsg } = await safeQuery(
-  () => db.from("lesson_sessions").select("id, lesson_date, title, topic_covered, attendance, created_at").order("lesson_date", { ascending: false }).order("created_at", { ascending: false }),
+  () => db.from("lesson_sessions").select("id, lesson_date, title, topic_covered, attendance, class_id, created_at").order("lesson_date", { ascending: false }).order("created_at", { ascending: false }),
   m => ({ value: { data: [] }, errorMsg: m })
 );
  
@@ -5624,9 +5763,13 @@ if (errorMsg) {
  
 const dbData = value?.data || [];
 const dbIds = new Set(dbData.map(x => String(x.id)));
+// Sunucunun döndürmediği önbellek satırları yalnızca henüz kaydedilememiş (_yerel) ve hâlâ
+// yetkili olunan sınıflara aitse tutulur; yetkisi kaldırılan sınıfların dersleri önbellekten geri gelmez.
+const yetkiliSiniflar = new Set(ogretmenSiniflari.map(c => String(c.id)));
 const merged = [
   ...dbData,
-  ...localList.filter(x => !dbIds.has(String(x.id)))
+  ...localList.filter(x => x && x._yerel && !dbIds.has(String(x.id)) &&
+    (isAdminUser() || (x.class_id && yetkiliSiniflar.has(String(x.class_id)))))
 ].sort((a, b) => String(b.lesson_date || "").localeCompare(String(a.lesson_date || "")));
  
 dersOturumlariCache = merged;
@@ -5695,11 +5838,21 @@ liste.forEach(ogr => {
 });
 }
  
+function readLessonAttendanceSelections() {
+const out = {};
+document.querySelectorAll('#lessonAttendanceInputs select[id^="att_"]').forEach(sel => {
+  out[sel.id.slice(4)] = sel.value;
+});
+return out;
+}
+
 function renderLessonAttendanceInputs(existingAttendance = {}) {
 const box = document.getElementById("lessonAttendanceInputs");
 if (!box) return;
  
-const liste = getScopeStudentPool();
+// Ders sınıfı seçiliyse yalnızca o sınıfın öğrencileri listelenir (kaydedilen de yalnızca onlardır).
+const dersSinifi = document.getElementById("lessonSessionClass")?.value || "";
+const liste = getScopeStudentPool().filter(ogr => !dersSinifi || isStudentInClass(ogr.id, dersSinifi));
 if (!liste.length) {
   box.innerHTML = "<small>Seçili kapsamda öğrenci bulunmuyor.</small>";
   return;
@@ -5740,10 +5893,15 @@ const retryUnsavedNew = !!editingId && editingEl.dataset.unsavedNew === "1";
 const lessonDate = document.getElementById("lessonSessionDate").value || todayISO();
 const title = document.getElementById("lessonSessionTitle").value.trim();
 const topicCovered = document.getElementById("lessonSessionTopic").value.trim();
+const classId = document.getElementById("lessonSessionClass")?.value || "";
 const msg = document.getElementById("lessonSessionMsg");
- 
+
 if (!title || !topicCovered) {
   msg.textContent = "Lütfen ders/ünite adını ve derste ne işlendiğini yazın.";
+  return;
+}
+if (!classId) {
+  msg.textContent = "Lütfen dersin ait olduğu sınıfı seçin.";
   return;
 }
  
@@ -5752,16 +5910,18 @@ const mevcutKayit = editingId && !retryUnsavedNew
   : null;
  
 const attendance = normalizeAttendanceMap(mevcutKayit?.attendance);
-const hedefListe = getScopeStudentPool();
+// Katılım yalnızca dersin sınıfındaki öğrenciler için kaydedilir.
+const hedefListe = getScopeStudentPool().filter(ogr => isStudentInClass(ogr.id, classId));
 hedefListe.forEach(ogr => {
   const sel = document.getElementById("att_" + ogr.id);
   if (sel) attendance[ogr.id] = sel.value;
 });
- 
+
 const payload = {
   lesson_date: lessonDate,
   title,
   topic_covered: topicCovered,
+  class_id: classId,
   attendance
 };
  
@@ -5772,10 +5932,10 @@ if (editingId && !retryUnsavedNew) {
   );
  
   const updatedLocal = readLocalLessonSessions().map(item =>
-    String(item.id) === editingId ? { ...item, ...payload, id: editingId } : item
+    String(item.id) === editingId ? { ...item, ...payload, id: editingId, _yerel: !!errorMsg } : item
   );
   if (!updatedLocal.some(item => String(item.id) === editingId)) {
-    updatedLocal.unshift({ ...payload, id: editingId });
+    updatedLocal.unshift({ ...payload, id: editingId, _yerel: !!errorMsg });
   }
   writeLocalLessonSessions(updatedLocal);
  
@@ -5800,7 +5960,7 @@ if (editingId && !retryUnsavedNew) {
   const oncekiYerel = readLocalLessonSessions();
   const eskiKopya = oncekiYerel.find(item => String(item.id) === newId);
   const localList = oncekiYerel.filter(item => String(item.id) !== newId);
-  localList.unshift({ id: newId, ...payload, created_at: eskiKopya?.created_at || new Date().toISOString() });
+  localList.unshift({ id: newId, ...payload, created_at: eskiKopya?.created_at || new Date().toISOString(), _yerel: !!errorMsg });
   writeLocalLessonSessions(localList);
 
   if (errorMsg) {
@@ -5828,6 +5988,8 @@ delete document.getElementById("editingLessonSessionId").dataset.unsavedNew;
 document.getElementById("lessonSessionDate").value = item.lesson_date || todayISO();
 document.getElementById("lessonSessionTitle").value = item.title || "";
 document.getElementById("lessonSessionTopic").value = item.topic_covered || "";
+const classSel = document.getElementById("lessonSessionClass");
+if (classSel && item.class_id) classSel.value = item.class_id;
 document.getElementById("lessonSessionMsg").textContent = "✏️ Kayıt düzenleme modunda.";
 renderLessonAttendanceInputs(item.attendance || {});
 focusElementSmooth("lessonSessionTitle");
@@ -5848,7 +6010,10 @@ async function loadTeacherLessonSessions() {
 const box = document.getElementById("teacherLessonSessionsTable");
 if (!box) return;
  
-const sessions = await fetchLessonSessions();
+const allSessions = await fetchLessonSessions();
+const sessions = seciliSinifId && seciliSinifId !== "ALL"
+  ? allSessions.filter(s => String(s.class_id || "") === String(seciliSinifId))
+  : allSessions;
 renderTeacherStudentAttendanceHistory(sessions);
  
 if (!sessions.length) {
@@ -6710,16 +6875,23 @@ if (tur === "ogretmen") {
  
 // Rol sorgusu ağ/RLS hatası verirse "rol yok" sayma: ROLE_LOOKUP_FAILED döndür.
 const ROLE_LOOKUP_FAILED = "__role_lookup_failed__";
+// Yönetici tarafından erişimi geçici olarak kapatılmış öğretmen.
+const ROLE_INACTIVE = "__inactive__";
+const INACTIVE_TEACHER_MESSAGE = "Hesabınızın erişimi yönetici tarafından geçici olarak kapatılmıştır. Lütfen yöneticinizle iletişime geçin.";
 
 async function getUserRoleFromDB(userId) {
 let profile = null;
 let profileFailed = false;
 try {
-  const res = await db
+  let res = await db
     .from("profiles")
-    .select("role")
+    .select("role, is_active")
     .eq("id", userId)
     .maybeSingle();
+  // is_active sütunu henüz yoksa (migration öncesi) yalnızca rolü oku.
+  if (res.error && /is_active/i.test(String(res.error.message || ""))) {
+    res = await db.from("profiles").select("role").eq("id", userId).maybeSingle();
+  }
   if (res.error) profileFailed = true;
   profile = res.data;
 } catch (_) {
@@ -6727,7 +6899,9 @@ try {
 }
  
 if (profile?.role) {
-  return String(profile.role).toLowerCase();
+  const r = String(profile.role).toLowerCase();
+  if ((r === "teacher" || r === "admin") && profile.is_active === false) return ROLE_INACTIVE;
+  return r;
 }
  
 let studentRow = null;
@@ -6751,7 +6925,13 @@ return null;
 
 // Öğretmen paneline yalnızca açıkça öğretmen/admin rolü olan hesaplar girebilir.
 function isTeacherAccount(role, userId) {
+if (role === ROLE_INACTIVE) return false;
 return role === "teacher" || role === "admin" || userId === ANA_OGRETMEN_ID;
+}
+
+function roleForTeacherSession(role, userId) {
+// Ana öğretmen hesabı her zaman yöneticidir (migration öncesi profilinde "teacher" yazsa da).
+return role === "admin" || userId === ANA_OGRETMEN_ID ? "admin" : "teacher";
 }
  
 async function login() {
@@ -6783,22 +6963,20 @@ if (!isTeacher) {
   await db.auth.signOut();
   messageEl.textContent = role === "student"
     ? "Bu hesap öğrenci hesabına ait. Lütfen 'Öğrenci Girişi' seçin."
-    : "Bu hesaba öğretmen yetkisi tanımlanmamış. Lütfen ana öğretmenle iletişime geçin.";
+    : role === ROLE_INACTIVE
+      ? INACTIVE_TEACHER_MESSAGE
+      : "Bu hesaba öğretmen yetkisi tanımlanmamış. Lütfen yöneticinizle iletişime geçin.";
   return;
 }
  
 aktifOgrenciId = null;
 aktifOgrenciProfili = null;
 aktifOgretmenUserId = data.user.id;
+aktifRol = roleForTeacherSession(role, data.user.id);
 document.getElementById("login").style.display = "none";
 document.getElementById("ogrenciPaneli").style.display = "none";
 document.getElementById("app").style.display = "block";
- 
-if (data.user.id === ANA_OGRETMEN_ID) {
-  document.getElementById("ogretmenEkleButonu").style.display = "inline-block";
-} else {
-  document.getElementById("ogretmenEkleButonu").style.display = "none";
-}
+applyAdminVisibility();
  
 document.getElementById("lessonSessionDate").value = todayISO();
 document.getElementById("newMemArabicDate").value = todayISO();
@@ -6887,6 +7065,7 @@ reviewAudioBlobsByScope.clear();
 aktifOgrenciId = null;
 aktifOgrenciProfili = null;
 aktifOgretmenUserId = null;
+aktifRol = null;
 tumOgrenciListesi = [];
 gorunenOgrenciListesi = [];
 ogretmenSiniflari = [];
@@ -6939,49 +7118,211 @@ const fullName = document.getElementById("teacherName").value.trim();
 const email = document.getElementById("teacherEmail").value.trim();
 const password = document.getElementById("teacherPassword").value;
 const msg = document.getElementById("teacherAddMessage");
- 
-if (aktifOgretmenUserId !== ANA_OGRETMEN_ID) {
-  msg.textContent = "Bu işlem yalnızca ana öğretmen hesabı ile yapılabilir.";
+const classIds = Array.from(document.querySelectorAll("#teacherClassAssign .teacher-class-cb:checked")).map(cb => cb.value);
+
+if (!isAdminUser()) {
+  msg.textContent = "Bu işlem yalnızca yönetici hesabı ile yapılabilir.";
   return;
 }
- 
+
 if (!fullName || !email || !password) {
   msg.textContent = "Lütfen ad soyad, e-posta ve şifre girin.";
   return;
 }
- 
+
 const tempClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
   auth: { persistSession: false, autoRefreshToken: false }
 });
- 
-const { data, error } = await tempClient.auth.signUp({ email, password });
+
+// role: "teacher" meta verisi, kayıt tetikleyicisinin bu hesap için öğrenci satırı açmasını engeller.
+const { data, error } = await tempClient.auth.signUp({
+  email, password, options: { data: { role: "teacher", full_name: fullName } }
+});
 if (error) {
   msg.textContent = "Öğretmen hesabı oluşturulamadı: " + error.message;
   return;
 }
- 
+
 const newUserId = data.user?.id;
 if (!newUserId) {
   msg.textContent = "Öğretmen hesabı oluşturulamadı: kullanıcı ID alınamadı.";
   return;
 }
 
-const profileRes = await safeQuery(
-  () => db.from("profiles").upsert([{ id: newUserId, full_name: fullName, role: "teacher" }], { onConflict: "id" }),
-  errMsg => ({ errorMsg: errMsg })
-);
-if (profileRes?.errorMsg) {
-  msg.textContent = "⚠️ Hesap açıldı ama öğretmen rolü kaydedilemedi: " + profileRes.errorMsg +
-    ". Bu hesap öğretmen olarak giriş yapamaz; Supabase'de profiles tablosuna role='teacher' ekleyin.";
+const { error: profileErr } = await db.rpc("admin_upsert_teacher_profile", { p_id: newUserId, p_full_name: fullName });
+if (profileErr) {
+  msg.textContent = "⚠️ Hesap açıldı ama öğretmen rolü kaydedilemedi: " + profileErr.message;
   return;
 }
+const { error: classErr } = await db.rpc("admin_set_teacher_classes", { p_teacher: newUserId, p_class_ids: classIds });
 
 document.getElementById("teacherName").value = "";
 document.getElementById("teacherEmail").value = "";
 document.getElementById("teacherPassword").value = "";
-msg.textContent = "✅ Yeni öğretmen hesabı oluşturuldu!";
+renderTeacherClassAssignBox("teacherClassAssign", []);
+msg.textContent = classErr
+  ? "⚠️ Öğretmen oluşturuldu ama sınıf yetkileri kaydedilemedi: " + classErr.message
+  : classIds.length
+    ? `✅ Yeni öğretmen oluşturuldu ve ${classIds.length} sınıfa yetkilendirildi.`
+    : "✅ Yeni öğretmen oluşturuldu. Sınıf atanmadığı için öğrenci verilerini göremez; aşağıdan sınıf atayabilirsiniz.";
+await loadTeacherManagement();
 }
- 
+
+/* ==================== YÖNETİCİ: ÖĞRETMEN YÖNETİMİ ==================== */
+let yonetimOgretmenListesi = [];
+
+async function loadTeacherManagement() {
+const box = document.getElementById("teacherManageList");
+if (!box || !isAdminUser()) return;
+box.innerHTML = "<p>Öğretmenler yükleniyor...</p>";
+const { data, error } = await db.rpc("admin_list_teachers");
+if (error) {
+  box.innerHTML = `<p class="weekly-history-error" role="alert">⚠️ Öğretmen listesi alınamadı: ${escapeHTML(error.message)}</p>`;
+  return;
+}
+yonetimOgretmenListesi = Array.isArray(data) ? data : [];
+renderTeacherManagement();
+await renderUnassignedContent();
+}
+
+function renderTeacherManagement() {
+const box = document.getElementById("teacherManageList");
+if (!box) return;
+const classNameOf = cid => ogretmenSiniflari.find(c => String(c.id) === String(cid))?.name || cid;
+if (!yonetimOgretmenListesi.length) {
+  box.innerHTML = "<p>Henüz öğretmen yok.</p>";
+  return;
+}
+box.innerHTML = yonetimOgretmenListesi.map(t => {
+  const isAdmin = String(t.role).toLowerCase() === "admin";
+  const classIds = Array.isArray(t.class_ids) ? t.class_ids : [];
+  const chips = isAdmin
+    ? `<span class="status-badge status-done">Yönetici · tüm sınıflar</span>`
+    : (classIds.length
+        ? classIds.map(cid => `<span class="status-badge status-pending">🏫 ${escapeHTML(classNameOf(cid))}</span>`).join(" ")
+        : `<span class="status-badge status-revise">Sınıf atanmadı</span>`);
+  const inactive = t.is_active === false;
+  const stateBadge = inactive ? `<span class="status-badge status-revise">Erişim kapalı</span>` : "";
+  const tid = escapeHTML(t.id);
+  const btnStyle = "width:auto;margin:0;padding:6px 12px;font-size:12.5px;";
+  return `
+    <div class="activity-item-card" data-teacher-id="${tid}">
+      <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center;">
+        <div>
+          <strong>👩‍🏫 ${escapeHTML(t.full_name || "(adsız)")}</strong> ${stateBadge}<br>
+          <small>${escapeHTML(t.email || "")}</small>
+        </div>
+        ${isAdmin ? "" : `
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button type="button" class="info" style="${btnStyle}" onclick="toggleTeacherClassEditor('${tid}')">🏫 Sınıfları Düzenle</button>
+          <button type="button" class="${inactive ? "" : "warn"}" style="${btnStyle}" onclick="setTeacherActive('${tid}', ${inactive ? "true" : "false"})">${inactive ? "🔓 Erişimi Aç" : "⏸️ Erişimi Kapat"}</button>
+          <button type="button" class="danger" style="${btnStyle}" onclick="removeTeacher('${tid}')">🗑️ Sil</button>
+        </div>`}
+      </div>
+      <div style="margin-top:6px;">${chips}</div>
+      ${isAdmin ? "" : `
+      <div id="teacherClassEditor_${tid}" style="display:none;margin-top:8px;">
+        <div id="teacherClassEditorBox_${tid}" class="class-multi-box"></div>
+        <button type="button" style="width:auto;" onclick="saveTeacherClasses('${tid}')">💾 Sınıf Yetkilerini Kaydet</button>
+      </div>`}
+    </div>`;
+}).join("");
+}
+
+function toggleTeacherClassEditor(teacherId) {
+const wrap = document.getElementById("teacherClassEditor_" + teacherId);
+if (!wrap) return;
+const open = wrap.style.display === "none";
+wrap.style.display = open ? "block" : "none";
+if (open) {
+  const t = yonetimOgretmenListesi.find(x => String(x.id) === String(teacherId));
+  renderTeacherClassAssignBox("teacherClassEditorBox_" + teacherId, t?.class_ids || []);
+}
+}
+
+async function saveTeacherClasses(teacherId) {
+const msg = document.getElementById("teacherAddMessage");
+const box = document.getElementById("teacherClassEditorBox_" + teacherId);
+const classIds = box ? Array.from(box.querySelectorAll(".teacher-class-cb:checked")).map(cb => cb.value) : [];
+const { error } = await db.rpc("admin_set_teacher_classes", { p_teacher: teacherId, p_class_ids: classIds });
+msg.textContent = error ? "⚠️ Sınıf yetkileri kaydedilemedi: " + error.message : "✅ Sınıf yetkileri güncellendi (hemen geçerli).";
+await loadTeacherManagement();
+}
+
+async function setTeacherActive(teacherId, active) {
+const t = yonetimOgretmenListesi.find(x => String(x.id) === String(teacherId));
+const name = t?.full_name || "Öğretmen";
+const question = active
+  ? `${name} için erişim açılsın mı? (Sınıf yetkilerini ayrıca atamanız gerekir.)`
+  : `${name} için erişim kapatılsın mı? Tüm sınıf yetkileri kaldırılır ve hiçbir öğrenci verisini göremez.`;
+if (typeof window.confirm === "function" && !window.confirm(question)) return;
+const { error } = await db.rpc("admin_set_teacher_active", { p_teacher: teacherId, p_active: !!active });
+const msg = document.getElementById("teacherAddMessage");
+msg.textContent = error ? "⚠️ İşlem yapılamadı: " + error.message
+  : (active ? `✅ ${name} için erişim açıldı.` : `⏸️ ${name} için erişim kapatıldı.`);
+await loadTeacherManagement();
+}
+
+// "Silme": hesap kalıcı olarak silinmez; erişimi kapatılır ve tüm sınıf yetkileri kaldırılır (geri alınabilir).
+async function removeTeacher(teacherId) {
+const t = yonetimOgretmenListesi.find(x => String(x.id) === String(teacherId));
+const name = t?.full_name || "Öğretmen";
+if (typeof window.confirm === "function" &&
+    !window.confirm(`${name} kaldırılsın mı? Hesabın erişimi kapatılır ve tüm sınıf yetkileri silinir. Öğrenci kayıtları etkilenmez; gerekirse “Erişimi Aç” ile geri alınabilir.`)) {
+  return;
+}
+const { error } = await db.rpc("admin_set_teacher_active", { p_teacher: teacherId, p_active: false });
+document.getElementById("teacherAddMessage").textContent = error
+  ? "⚠️ Öğretmen kaldırılamadı: " + error.message
+  : `🗑️ ${name} kaldırıldı (erişim kapatıldı, sınıf yetkileri silindi).`;
+await loadTeacherManagement();
+}
+
+// Sınıfa bağlı olmayan eski ders notu / ders oturumu kayıtları ve sınıfsız öğrenciler (yalnızca yönetici görür).
+async function renderUnassignedContent() {
+const box = document.getElementById("unassignedContentList");
+if (!box || !isAdminUser()) return;
+const [mats, sess] = await Promise.all([
+  safeQuery(() => db.from("lesson_materials").select("id, title, created_at").is("class_id", null).order("created_at", { ascending: false }), m => ({ value: { data: [] }, errorMsg: m })),
+  safeQuery(() => db.from("lesson_sessions").select("id, title, lesson_date").is("class_id", null).order("lesson_date", { ascending: false }), m => ({ value: { data: [] }, errorMsg: m }))
+]);
+const items = [
+  ...((mats?.value?.data) || []).map(x => ({ table: "lesson_materials", id: x.id, label: `📖 ${x.title || "Ders notu"}` })),
+  ...((sess?.value?.data) || []).map(x => ({ table: "lesson_sessions", id: x.id, label: `📅 ${x.title || "Ders"} (${x.lesson_date || "-"})` }))
+];
+const unclassed = tumOgrenciListesi.filter(s => !getStudentClassIds(s.id).length);
+const classOptions = `<option value="">Sınıf seçin...</option>` +
+  ogretmenSiniflari.map(c => `<option value="${escapeHTML(c.id)}">🏫 ${escapeHTML(c.name)}</option>`).join("");
+
+const parts = [];
+if (unclassed.length) {
+  parts.push(`<p><b>⚠️ Sınıfsız öğrenciler (${unclassed.length})</b> — yalnızca yönetici görür. “Sınıflarım” sayfasından bir sınıfa ekleyin: ` +
+    unclassed.map(s => escapeHTML(s.full_name)).join(", ") + `</p>`);
+}
+if (items.length) {
+  parts.push(`<p><b>Sınıfa bağlı olmayan eski içerik (${items.length})</b> — sınıf atanana kadar yalnızca yönetici görür.</p>` +
+    items.map(it => `
+      <div class="attendance-row">
+        <span>${escapeHTML(it.label)}</span>
+        <span style="display:flex;gap:6px;">
+          <select id="assignClass_${escapeHTML(it.id)}" style="margin:0;min-width:150px;">${classOptions}</select>
+          <button type="button" style="width:auto;margin:0;padding:6px 12px;" onclick="assignContentClass('${escapeHTML(it.table)}', '${escapeHTML(it.id)}')">Ata</button>
+        </span>
+      </div>`).join(""));
+}
+box.innerHTML = parts.length ? parts.join("") : "<p><small>Sınıfsız öğrenci veya içerik yok. ✅</small></p>";
+}
+
+async function assignContentClass(table, id) {
+const sel = document.getElementById("assignClass_" + id);
+if (!sel || !sel.value) return;
+const { error } = await db.rpc("admin_set_class_id", { p_table: table, p_id: id, p_class_id: sel.value });
+document.getElementById("teacherAddMessage").textContent = error
+  ? "⚠️ Sınıf atanamadı: " + error.message
+  : "✅ İçerik sınıfa atandı; artık yalnızca o sınıfın öğretmenleri ve öğrencileri görür.";
+await renderUnassignedContent();
+}
+
 async function addStudent() {
 const fullName = document.getElementById("studentName").value.trim();
 const email = document.getElementById("studentEmail").value.trim();
@@ -6989,69 +7330,62 @@ const password = document.getElementById("studentPassword").value;
 const grade = Number(document.getElementById("grade").value);
 const level = document.getElementById("level").value;
 const msg = document.getElementById("addMessage");
- 
-const selectedClassIds = Array.from(document.querySelectorAll(".new-student-class-cb:checked")).map(cb => cb.value);
-if (seciliSinifId !== "ALL" && !selectedClassIds.includes(seciliSinifId)) {
-  selectedClassIds.push(seciliSinifId);
-}
- 
+
+const checked = document.querySelector(".new-student-class-cb:checked");
+const classId = checked ? checked.value : "";
+
 if (!fullName || !email || !password) {
   msg.textContent = "Lütfen ad soyad, e-posta ve şifre girin.";
   return;
 }
- 
+// Öğretmen yalnızca yetkili olduğu bir sınıfa öğrenci ekleyebilir (veritabanı da bunu zorunlu kılar).
+if (!isAdminUser() && !ogretmenSiniflari.some(c => String(c.id) === String(classId))) {
+  msg.textContent = "Lütfen öğrencinin ekleneceği sınıfı seçin.";
+  return;
+}
+
 const tempClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
   auth: { persistSession: false, autoRefreshToken: false }
 });
- 
-const { data, error } = await tempClient.auth.signUp({ email, password });
+
+const { data, error } = await tempClient.auth.signUp({
+  email, password, options: { data: { role: "student", full_name: fullName } }
+});
 if (error) {
   msg.textContent = "Kullanıcı oluşturulamadı: " + error.message;
   return;
 }
- 
+
 const newUserId = data.user?.id;
 if (!newUserId) {
   msg.textContent = "Kullanıcı ID alınamadı.";
   return;
 }
- 
-await safeQuery(
-  () => db.from("profiles").upsert([{ id: newUserId, full_name: fullName, role: "student" }], { onConflict: "id" }),
-  () => null
-);
- 
-const { data: insertedStudent, error: dbError } = await db
-  .from("students")
-  .insert([{
-    user_id: newUserId,
-    full_name: fullName,
-    grade,
-    quran_level: level
-  }])
-  .select()
-  .single();
- 
+
+// Profil + öğrenci kaydı + sınıf üyeliği tek işlemde; sınıf yetkisi sunucuda denetlenir.
+const { error: dbError } = await db.rpc("teacher_register_student", {
+  p_user_id: newUserId,
+  p_full_name: fullName,
+  p_grade: grade,
+  p_level: level,
+  p_class_ids: classId ? [classId] : []
+});
+
 if (dbError) {
   msg.textContent = "Öğrenci kaydı hatası: " + dbError.message;
   return;
 }
- 
-if (insertedStudent?.id && selectedClassIds.length) {
-  for (const cid of selectedClassIds) {
-    await addStudentToClass(insertedStudent.id, cid);
-  }
-}
- 
+
 document.getElementById("studentName").value = "";
 document.getElementById("studentEmail").value = "";
 document.getElementById("studentPassword").value = "";
 msg.textContent = "✅ Öğrenci başarıyla eklendi!";
- 
+
 await loadStudents();
+await fetchTeacherClassesAndMembers();
 await refreshTeacherViewsForActiveClass();
 }
- 
+
 function populateStudentDropdownsFromList(students) {
 const selects = ["noteStudent", "targetStudent", "homeworkStudent", "dailyReportStudent", "archiveReportStudent"];
 selects.forEach(id => {
@@ -7155,8 +7489,12 @@ alert(`✅ ${studentName} için şifre başarıyla güncellendi!`);
 }
  
 async function deleteStudent(studentId, studentName) {
+if (!isAdminUser()) {
+  alert("Öğrenciyi silmek yalnızca yöneticiye açıktır. Öğrenciyi sınıfınızdan çıkarabilirsiniz.");
+  return;
+}
 if (!confirm(`${studentName} adlı öğrenciyi kalıcı olarak silmek istediğine emin misin?`)) return;
-const { error } = await db.from("students").delete().eq("id", studentId);
+const { error } = await db.rpc("teacher_delete_student", { p_student_id: studentId });
 if (error) {
   alert("Silinemedi: " + error.message);
   return;
@@ -7174,7 +7512,9 @@ let navFromHistory = false;
 
 function renderNavChip(item, onclickJs) {
 const cls = "nav-chip" + (item.danger ? " danger-chip" : "");
-const idAttr = item.key === "ogretmenekle" ? ' id="ogretmenEkleButonu" style="display:none;"' : "";
+const idAttr = item.key === "ogretmenekle"
+  ? ' id="ogretmenEkleButonu" style="display:none;"'
+  : (item.mainOnly ? ' data-admin-only style="display:none;"' : "");
 return `<button type="button" class="${cls}" data-tab="${item.key}"${idAttr} onclick="${onclickJs}">${escapeHTML(item.label)}</button>`;
 }
 
@@ -7327,7 +7667,7 @@ return sp > 0 ? { ico: label.slice(0, sp), text: label.slice(sp + 1) } : { ico: 
 }
 
 function mobileTeacherItems(groupKey) {
-return TEACHER_PAGE_ORDER.filter(p => p.group === groupKey && !(p.mainOnly && aktifOgretmenUserId !== ANA_OGRETMEN_ID));
+return TEACHER_PAGE_ORDER.filter(p => p.group === groupKey && !(p.mainOnly && !isAdminUser()));
 }
 
 function mobileStudentSecondaryItems() {
@@ -7526,7 +7866,7 @@ return m ? { role: m[1], key: m[2] } : null;
 async function openTeacherInitialPage() {
 const r = parseNavHash();
 const item = r && r.role === "o" ? TEACHER_PAGE_ORDER.find(x => x.key === r.key) : null;
-if (item && item.key !== "ozet" && !(item.mainOnly && aktifOgretmenUserId !== ANA_OGRETMEN_ID)) {
+if (item && item.key !== "ozet" && !(item.mainOnly && !isAdminUser())) {
   await teacherTab(item.key);
 } else {
   showTeacherSummaryView();
@@ -7657,6 +7997,11 @@ loadTeacherDashboardSummary(true);
 }
  
 async function teacherTab(tab, opts = {}) {
+const pageDef = TEACHER_PAGE_ORDER.find(x => x.key === tab);
+if (pageDef && pageDef.mainOnly && !isAdminUser() && tab !== "ogretmenekle") {
+  showTeacherSummaryView();
+  return;
+}
 const idx = TEACHER_PAGE_ORDER.findIndex(x => x.key === tab);
 if (idx >= 0) currentTeacherPageIndex = idx;
 updateTeacherNavLabel(currentTeacherPageIndex);
@@ -7667,12 +8012,14 @@ if (tab === "siniflarim") {
   document.getElementById("sinifYonetimiBolumu").style.display = "block";
   renderTeacherClassesManager();
 } else if (tab === "ogretmenekle") {
-  if (aktifOgretmenUserId !== ANA_OGRETMEN_ID) {
-    alert("Sadece ana öğretmen yeni öğretmen ekleyebilir.");
+  if (!isAdminUser()) {
+    alert("Öğretmen yönetimi yalnızca yöneticiye açıktır.");
     showTeacherSummaryView();
     return;
   }
   document.getElementById("ogretmenEkleBolumu").style.display = "block";
+  renderTeacherClassAssignBox("teacherClassAssign", []);
+  await loadTeacherManagement();
 } else if (tab === "ogrenciekle") {
   document.getElementById("ogrenciEkleBolumu").style.display = "block";
   populateClassSelectors();
@@ -9364,6 +9711,8 @@ return {
 };
 }
  
+// Geçici bir hata (ağ vb.) nedeniyle imzalı URL'si alınamayan dosya yolları (yetki hatası değil).
+const geciciDosyaHatalari = new Set();
 async function resolveAccessibleFileUrl(path) {
   if (!path) return null;
   if (/^https?:\/\//i.test(path)) return path;
@@ -9373,18 +9722,19 @@ async function resolveAccessibleFileUrl(path) {
   try {
     const { data, error } = await db.storage.from(STORAGE_BUCKET).createSignedUrl(cleanPath, 86400);
     if (!error && data?.signedUrl) {
+      geciciDosyaHatalari.delete(cleanPath);
       return data.signedUrl;
     }
-  } catch (_) {}
+    // Yetki yok / dosya yok: ek hiç gösterilmez. Diğer hatalar (ağ vb.) için yer tutucu gösterilir.
+    const m = String(error?.message || "") + " " + String(error?.statusCode || error?.status || "");
+    if (/not found|permission|denied|unauthori|forbidden|40[134]/i.test(m)) return null;
+    geciciDosyaHatalari.add(cleanPath);
+  } catch (_) {
+    geciciDosyaHatalari.add(cleanPath);
+  }
 
-  try {
-    const { data: pubData } = db.storage.from(STORAGE_BUCKET).getPublicUrl(cleanPath);
-    if (pubData?.publicUrl) {
-      return pubData.publicUrl;
-    }
-  } catch (_) {}
-
-  return `${SUPABASE_URL}/storage/v1/object/public/${STORAGE_BUCKET}/${encodeURI(cleanPath)}`;
+  // Bucket private: imzalı URL alınamıyorsa dosyaya erişilemez (asla public URL'ye düşülmez).
+  return null;
 }
 
  
@@ -9407,7 +9757,12 @@ let docIdx = 0;
  
 for (const att of list) {
   const url = await resolveAccessibleFileUrl(att.path);
-  if (!url) continue;
+  if (!url) {
+    if (geciciDosyaHatalari.has(String(att.path).replace(/^\/+/, ""))) {
+      parts.push(`<div class="media-player-card"><small>⚠️ ${escapeHTML(att.name || "Dosya")} şu anda yüklenemedi. Bağlantınızı kontrol edip sayfayı yenileyin.</small></div>`);
+    }
+    continue;
+  }
  
   const lowerName = String(att.name || att.path || "").toLowerCase();
   const mime = String(att.type || "").toLowerCase();
@@ -9594,8 +9949,13 @@ async function addHomework() {
 
   const uploadedList = [];
   try {
+    // Tek/seçili öğrencilere giden dosyalar öğrencinin klasörüne (s/<id>/) yüklenir; diğer hedef
+    // öğrenciler ödev kaydındaki referans üzerinden erişir. Yalnızca tüm sınıfa giden ödevler c/<sınıf>/ altına.
+    const hwPrefix = (targetStudents.length === 1 || !["class", "all"].includes(targetType))
+      ? getStudentUploadPrefix(targetStudents[0].id, "odevler_ogretmen")
+      : getTeacherUploadPrefix("odevler_ogretmen");
     for (const f of files) {
-      uploadedList.push(await uploadSingleFileToStorage(f, "odevler_ogretmen", f.name));
+      uploadedList.push(await uploadSingleFileToStorage(f, hwPrefix, f.name));
     }
 
     // 1. DEĞİŞİKLİK BURADA: homeworkSesListesi yerine teacherHomeworkAudioBlobs kullanıyoruz
@@ -9603,7 +9963,7 @@ async function addHomework() {
       const b = teacherHomeworkAudioBlobs[i];
       const ext = b._ext || "webm";
       uploadedList.push(
-        await uploadSingleFileToStorage(b, "odevler_ogretmen", `ogretmen_ses_${Date.now()}_${i + 1}.${ext}`)
+        await uploadSingleFileToStorage(b, hwPrefix, `ogretmen_ses_${Date.now()}_${i + 1}.${ext}`)
       );
     }
   } catch (err) {
@@ -9884,11 +10244,17 @@ const scopeKey = getReviewScopeKey(submissionId);
 const blobs = getReviewAudioList(scopeKey);
 if (!blobs.length) return [];
  
+// Geri bildirim sesi yalnızca o öğrenciye ait: öğrencinin klasörüne (s/<id>/) yüklenir.
+const { data: subRow, error: subErr } = await db
+  .from("homework_submissions").select("student_id").eq("id", submissionId).maybeSingle();
+if (subErr || !subRow?.student_id) {
+  throw new Error(subErr?.message || "Ödev teslimi bulunamadı.");
+}
 const uploaded = [];
 for (let i = 0; i < blobs.length; i++) {
   const up = await uploadSingleFileToStorage(
     blobs[i],
-    "odev_kontrol_sesleri",
+    getStudentUploadPrefix(subRow.student_id, "odev_kontrol_sesleri"),
     `ogretmen_kontrol_${submissionId}_${i + 1}.webm`
   );
   uploaded.push(up);
@@ -10196,13 +10562,13 @@ async function odevGonderInner() {
   const uploadedList = [];
   try {
     for (const f of files) {
-      uploadedList.push(await uploadSingleFileToStorage(f, `teslimler/${aktifOgrenciId}`, f.name));
+      uploadedList.push(await uploadSingleFileToStorage(f, getStudentUploadPrefix(aktifOgrenciId, "teslimler"), f.name));
     }
     for (let i = 0; i < studentAudioBlobs.length; i++) {
       const b = studentAudioBlobs[i];
       const ext = b._ext || "webm";
       uploadedList.push(
-        await uploadSingleFileToStorage(b, `teslimler/${aktifOgrenciId}`, `ogrenci_ses_${Date.now()}_${i + 1}.${ext}`)
+        await uploadSingleFileToStorage(b, getStudentUploadPrefix(aktifOgrenciId, "teslimler"), `ogrenci_ses_${Date.now()}_${i + 1}.${ext}`)
       );
     }
   } catch (err) {
@@ -10495,18 +10861,24 @@ const noteDate = document.getElementById("dersNotuTarih").value || todayISO();
 const fileInput = document.getElementById("dersNotuDosya");
 const files = Array.from(fileInput.files || []);
  
+const classId = document.getElementById("dersNotuSinif")?.value || "";
 if (!title) {
   alert("Lütfen ders notu başlığı girin.");
   return;
 }
- 
+if (!classId) {
+  alert("Lütfen ders notunun ait olduğu sınıfı seçin. Ders notu yalnızca o sınıfın öğrencilerine görünür.");
+  return;
+}
+
 const uploadedList = [];
 try {
+  const prefix = getTeacherUploadPrefix("ders_notlari", classId);
   for (const f of files) {
-    uploadedList.push(await uploadSingleFileToStorage(f, "ders_notlari", f.name));
+    uploadedList.push(await uploadSingleFileToStorage(f, prefix, f.name));
   }
   if (dersNotuSesBlob) {
-    uploadedList.push(await uploadSingleFileToStorage(dersNotuSesBlob, "ders_notlari", "ders_ses_notu.webm"));
+    uploadedList.push(await uploadSingleFileToStorage(dersNotuSesBlob, prefix, "ders_ses_notu.webm"));
   }
 } catch (err) {
   await removeUploadedFiles(uploadedList);
@@ -10520,6 +10892,7 @@ const packedDesc = `[Tarih: ${noteDate}] ${description}${packAttachmentsTag("DER
  
 const { error } = await db.from("lesson_materials").insert([{
   title,
+  class_id: classId,
   description: packedDesc,
   file_path: primary ? primary.path : null,
   file_name: primary ? primary.name : null,
@@ -10557,10 +10930,14 @@ await loadTeacherLessonMaterials();
 }
  
 async function renderLessonMaterialsList(targetDiv, isTeacher) {
-const { data, error } = await db
+let query = db
   .from("lesson_materials")
   .select("*")
   .order("created_at", { ascending: false });
+if (isTeacher && seciliSinifId && seciliSinifId !== "ALL") {
+  query = query.eq("class_id", seciliSinifId);
+}
+const { data, error } = await query;
  
 if (error || !data || !data.length) {
   targetDiv.innerHTML = "<p>Henüz ders notu yüklenmemiş.</p>";
@@ -10743,12 +11120,17 @@ if (data?.session?.user) {
     document.getElementById("message").innerHTML =
       "Bağlantı sorunu nedeniyle hesap bilgileri alınamadı. " +
       '<a href="#" onclick="location.reload();return false;">Tekrar dene</a>';
+  } else if (role === ROLE_INACTIVE) {
+    // Erişimi yönetici tarafından kapatılmış öğretmen: kayıtlı oturumu kapat, girişteki mesajı göster.
+    await db.auth.signOut();
+    document.getElementById("login").style.display = "block";
+    document.getElementById("message").textContent = INACTIVE_TEACHER_MESSAGE;
   } else if (isTeacherAccount(role, uid)) {
     aktifOgretmenUserId = uid;
+    aktifRol = roleForTeacherSession(role, uid);
     document.getElementById("login").style.display = "none";
     document.getElementById("app").style.display = "block";
-    document.getElementById("ogretmenEkleButonu").style.display =
-      uid === ANA_OGRETMEN_ID ? "inline-block" : "none";
+    applyAdminVisibility();
     document.getElementById("lessonSessionDate").value = todayISO();
     document.getElementById("newMemArabicDate").value = todayISO();
     document.getElementById("newMemTurkishDate").value = todayISO();

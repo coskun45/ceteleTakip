@@ -89,7 +89,7 @@ describe("teacher reports", () => {
     expect(Array.from(bytes.slice(0, 3))).toEqual([0xef, 0xbb, 0xbf]);
     const lines = text.split("\n");
     expect(lines[0]).toBe('"Dönem";"Öğrenci";"Sınıflar";"Seviye";"Toplam Puan";"Çetele Puanı";"Ödev Puanı";"Not Puanı";"Hedef Başarı %"');
-    expect(lines[1]).toBe('"2026-11-23..2026-11-29";"Ali Yılmaz";"3. sınıf";"Elif Ba";"20";"20";"0";"0";"100"');
+    expect(lines[1]).toBe('"2026-11-23..2026-11-29";"Ali Yılmaz";"5-A";"Elif Ba";"20";"20";"0";"0";"100"');
     expect(lines.length).toBe(3);
   });
 

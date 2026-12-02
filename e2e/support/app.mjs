@@ -9,14 +9,16 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", ".
 const FAKE_SUPABASE = readFileSync(path.join(root, "tests", "fake-supabase.js"), "utf8");
 
 export const TEACHER = { id: "teacher-1", email: "ogretmen@test.local", password: "ogretmen123" };
+export const ADMIN = { id: "40b5f596-62ce-42f8-a84a-f66f2043339e", email: "yonetici@test.local", password: "yonetici123" };
 export const STUDENT = { id: "user-ali", email: "ali@test.local", password: "ali12345" };
 
 export function seed(extraTables = {}) {
   return {
-    users: [TEACHER, STUDENT],
+    users: [TEACHER, STUDENT, ADMIN],
     tables: {
       profiles: [
         { id: TEACHER.id, full_name: "Ayşe Öğretmen", role: "teacher" },
+        { id: ADMIN.id, full_name: "Yönetici", role: "admin" },
         { id: STUDENT.id, full_name: "Ali Yılmaz", role: "student" }
       ],
       students: [
@@ -27,6 +29,13 @@ export function seed(extraTables = {}) {
         { activity_key: "kuran", activity_name: "Kur'an Okuma", unit: "sayfa", points_per_unit: 2, max_points: 0, max_amount: 0, max_weekly_amount: 0, is_active: true },
         { activity_key: "namaz", activity_name: "Namaz", unit: "vakit", points_per_unit: 1, max_points: 35, max_amount: 35, max_weekly_amount: 35, is_active: true }
       ],
+      // Varsayılan: 5-A sınıfı, iki öğrenci bu sınıfta, öğretmen 5-A'ya yetkili.
+      teacher_classes: [{ id: "cls-5a", teacher_id: ADMIN.id, name: "5-A", created_at: "2026-01-01T00:00:00Z" }],
+      class_students: [
+        { id: "cs-1", class_id: "cls-5a", student_id: "stu-ali" },
+        { id: "cs-2", class_id: "cls-5a", student_id: "stu-ayse" }
+      ],
+      teacher_class_access: [{ teacher_id: TEACHER.id, class_id: "cls-5a" }],
       ...extraTables
     }
   };
@@ -64,8 +73,8 @@ async function fillLogin(page, { type, email, password }) {
   await page.locator("#password").press("Enter"); // submits #loginForm
 }
 
-export async function loginTeacher(page) {
-  await login(page, { type: "ogretmen", ...TEACHER });
+export async function loginTeacher(page, user = TEACHER) {
+  await login(page, { type: "ogretmen", ...user });
   await expect(page.locator("#app")).toBeVisible();
 }
 

@@ -80,8 +80,12 @@ describe("teacher: addHomework", () => {
 
   it("class target: only students of the active class", async () => {
     const seed = baseSeed({ tables: {
-      teacher_classes: [{ id: "c1", teacher_id: TEACHER.id, name: "Hafızlık", created_at: "2026-01-01" }],
-      class_students: [{ id: "m1", class_id: "c1", student_id: "stu-ayse" }]
+      teacher_classes: [
+        { id: "cls-5a", teacher_id: TEACHER.id, name: "5-A", created_at: "2026-01-01" },
+        { id: "c1", teacher_id: TEACHER.id, name: "Hafızlık", created_at: "2026-01-02" }
+      ],
+      class_students: [{ id: "m0", class_id: "cls-5a", student_id: "stu-ali" }, { id: "m1", class_id: "c1", student_id: "stu-ayse" }],
+      teacher_class_access: [{ teacher_id: TEACHER.id, class_id: "cls-5a" }, { teacher_id: TEACHER.id, class_id: "c1" }]
     } });
     app = await teacherApp({ seed });
     app.set("activeTeacherClassSelect", "c1");
@@ -111,7 +115,7 @@ describe("teacher: addHomework", () => {
     await app.call("addHomework");
     const uploads = app.fake.state.calls.filter(c => c.type === "storage" && c.op === "upload");
     expect(uploads.length).toBe(2);
-    expect(uploads.every(u => u.bucket === "ogrenci-dosyalari" && u.path.startsWith("odevler_ogretmen/"))).toBe(true);
+    expect(uploads.every(u => u.bucket === "ogrenci-dosyalari" && u.path.startsWith("s/stu-ali/odevler_ogretmen/"))).toBe(true); // tek öğrenciye: öğrencinin klasörü
     expect(uploads[0].path).toMatch(/_sayfa_1\.pdf$/);
     const row = app.fake.rows("homeworks")[0];
     expect(row.file_name).toBe("sayfa 1.pdf");
@@ -373,7 +377,7 @@ describe("student: homework list and submission (odevGonder)", () => {
       homework_id: "h2", student_id: "stu-ali", status: "submitted",
       file_name: "resim.jpg", file_type: "image/jpeg", submitted_at: "2026-11-25T09:00:00.000Z"
     });
-    expect(sub.file_path).toMatch(/^teslimler\/stu-ali\/.*_resim\.jpg$/);
+    expect(sub.file_path).toMatch(/^s\/stu-ali\/teslimler\/.*_resim\.jpg$/);
     const unpacked = app.call("unpackAttachmentsTag", "OGRENCI_DOSYALAR", sub.answer_text);
     expect(unpacked.cleanText).toBe("Cevabım");
     expect(unpacked.attachments.map(a => a.name)).toEqual(["resim.jpg"]);

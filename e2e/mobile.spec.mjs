@@ -5,6 +5,7 @@ import { test, expect, seed, loginTeacher, loginStudent } from "./support/app.mj
 const SHOTS = process.env.MOBILE_SHOTS; // set to a folder to save screenshots for visual review
 
 const LESSON = {
+  class_id: "cls-5a",
   id: "ls-1", lesson_date: "2026-11-24", title: "Tecvid Dersi · İhfa", topic_covered: "İhfa kuralı ve örnek okumalar",
   attendance: { "stu-ali": "Katıldı", "stu-ayse": "Geç Geldi" }, created_at: "2026-11-24T10:00:00Z"
 };
@@ -63,8 +64,7 @@ test("teacher uses the bottom tab bar and sheets to reach every page", async ({ 
     ogrenciekle: ["sinif", "#ogrenciEkleBolumu"], odevgonder: ["odev", "#odevGonderBolumu"],
     odevler: ["odev", "#odevlerBolumu"], derskatilim: ["takip", "#dersKatilimBolumu"],
     hedefler: ["takip", "#ozelHedefBolumu"], ezber: ["takip", "#ezberBolumu"], notlar: ["takip", "#gelisimNotuBolumu"],
-    dersnotlari: ["takip", "#dersNotlariBolumu"], raporlar: ["takip", "#raporlarBolumu"],
-    puanlar: ["ayar", "#puanAyarlariBolumu"], simge: ["ayar", "#simgeBildirimBolumu"], sifirlama: ["ayar", "#sifirlamaBolumu"]
+    dersnotlari: ["takip", "#dersNotlariBolumu"], raporlar: ["takip", "#raporlarBolumu"]
   };
   const sheet = page.locator("#mobileSheet");
   for (const [key, [group, section]] of Object.entries(pages)) {
@@ -78,11 +78,17 @@ test("teacher uses the bottom tab bar and sheets to reach every page", async ({ 
     if (["ogrenciler", "odevgonder", "derskatilim", "ezber", "hedefler"].includes(key)) await shot(page, `teacher-${key}`, testInfo);
   }
 
-  // Only the main teacher may add teachers.
-  await bar.locator('.m-tab[data-group="ayar"]').click();
-  await expect(sheet.locator('.m-sheet-item[data-tab="ogretmenekle"]')).toHaveCount(0);
-  await shot(page, "teacher-sheet", testInfo);
+  // Öğretmen yönetimi, puan ayarları ve sıfırlama yalnızca yöneticiye açık: normal öğretmende
+  // "Ayarlar" grubunda tek sayfa (Simge) kalır ve sekme doğrudan ona gider.
+  const ayar = bar.locator('.m-tab[data-group="ayar"]');
+  await expect(ayar).toHaveAttribute("data-tab", "simge");
+  await ayar.click();
+  await expect(sheet).toBeHidden();
+  await expect(page.locator("#simgeBildirimBolumu")).toBeVisible();
   // Escape and the backdrop close the sheet.
+  await bar.locator('.m-tab[data-group="sinif"]').click();
+  await expect(sheet).toBeVisible();
+  await shot(page, "teacher-sheet", testInfo);
   await page.keyboard.press("Escape");
   await expect(sheet).toBeHidden();
   await bar.locator('.m-tab[data-group="takip"]').click();

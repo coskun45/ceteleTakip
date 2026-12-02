@@ -91,8 +91,12 @@ describe("Raporlar > Haftalık Çetele Geçmişi > Tüm Sınıf", () => {
 
   it("follows the active class filter", async () => {
     app = await teacherApp({ seed: seed({
-      teacher_classes: [{ id: "c1", teacher_id: TEACHER.id, name: "Hafızlık", created_at: "2026-01-01" }],
-      class_students: [{ id: "m1", class_id: "c1", student_id: "stu-ayse" }]
+      teacher_classes: [
+        { id: "cls-5a", teacher_id: TEACHER.id, name: "5-A", created_at: "2026-01-01" },
+        { id: "c1", teacher_id: TEACHER.id, name: "Hafızlık", created_at: "2026-01-02" }
+      ],
+      class_students: [{ id: "m0", class_id: "cls-5a", student_id: "stu-ali" }, { id: "m1", class_id: "c1", student_id: "stu-ayse" }],
+      teacher_class_access: [{ teacher_id: TEACHER.id, class_id: "cls-5a" }, { teacher_id: TEACHER.id, class_id: "c1" }]
     }) });
     await app.call("teacherTab", "raporlar");
     await app.flush();

@@ -74,9 +74,10 @@ describe("student detail panel", () => {
     expect(t).toMatch(/Haftalık Puan\s*18/);
     expect(t).toMatch(/Hedef Başarısı\s*%50/); // 4 of 8 pages
     expect(t).toMatch(/🔥 \d+ gün/);
-    for (const label of ["Öğrencinin Ödevleri", "Hedefleri & Çetelesi", "Gelişim Dosyası", "Şifre Yenile", "Öğrenciyi Sil", "Kapat"]) {
+    for (const label of ["Öğrencinin Ödevleri", "Hedefleri & Çetelesi", "Gelişim Dosyası", "Şifre Yenile", "Kapat"]) {
       expect(t).toContain(label);
     }
+    expect(t).not.toContain("Öğrenciyi Sil"); // öğrenci silme yalnızca yönetici
     expect(app.$('.student-mini-card[data-sid="stu-ali"]').classList.contains("selected")).toBe(true);
   });
 
@@ -221,8 +222,9 @@ describe("teacher notes list (Gelişim Notları)", () => {
       { id: "n1", student_id: "stu-ali", title: "Ali notu", content: "a", points: 1, created_at: "2026-11-20T08:00:00Z" },
       { id: "n2", student_id: "stu-ayse", title: "Ayşe notu", content: "b", points: 4, created_at: "2026-11-22T08:00:00Z" }
     ],
-    teacher_classes: [{ id: "c1", teacher_id: "teacher-1", name: "3A" }],
-    class_students: [{ class_id: "c1", student_id: "stu-ali" }]
+    teacher_classes: [{ id: "c1", teacher_id: "teacher-1", name: "3A" }, { id: "c2", teacher_id: "teacher-1", name: "4A" }],
+    class_students: [{ class_id: "c1", student_id: "stu-ali" }, { class_id: "c2", student_id: "stu-ayse" }],
+    teacher_class_access: [{ teacher_id: "teacher-1", class_id: "c1" }, { teacher_id: "teacher-1", class_id: "c2" }]
   } });
 
   it("lists all notes newest first with the student name", async () => {

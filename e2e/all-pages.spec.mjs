@@ -23,7 +23,8 @@ const DATA = {
   lesson_materials: [{ id: "m1", title: "Harfler", description: "[Tarih: 2026-11-20] Elif, Be", created_at: "2026-11-20T10:00:00Z" }],
   memorization_items: [{ id: "stu-ali__fil", student_id: "stu-ali", category: "Namaz Sure/Dua", title: "Fil Suresi", arabic_level: 3.5, turkish_level: 2 }],
   teacher_classes: [{ id: "c1", teacher_id: TEACHER.id, name: "Hafızlık", created_at: "2026-01-01" }],
-  class_students: [{ id: "cs1", class_id: "c1", student_id: "stu-ali" }]
+  class_students: [{ id: "cs1", class_id: "c1", student_id: "stu-ali" }],
+  teacher_class_access: [{ teacher_id: TEACHER.id, class_id: "c1" }]
 };
 test.use({ seedData: seed(DATA) });
 

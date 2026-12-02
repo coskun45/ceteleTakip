@@ -84,7 +84,7 @@ describe("teacher login", () => {
   it("rejects an account without any role", async () => {
     app = await loadApp({ seed: baseSeed() });
     await loginViaForm(app, { type: "ogretmen", email: ORPHAN_USER.email, password: ORPHAN_USER.password });
-    expect(app.text("message")).toBe("Bu hesaba öğretmen yetkisi tanımlanmamış. Lütfen ana öğretmenle iletişime geçin.");
+    expect(app.text("message")).toBe("Bu hesaba öğretmen yetkisi tanımlanmamış. Lütfen yöneticinizle iletişime geçin.");
   });
 
   it("treats a user found only in students (no profile) as a student", async () => {

@@ -35,8 +35,13 @@ export function baseSeed(overrides = {}) {
     lesson_materials: [],
     lesson_sessions: [],
     memorization_items: [],
-    teacher_classes: [],
-    class_students: []
+    // Varsayılan: tek sınıf ("5-A"), iki öğrenci de bu sınıfta, normal öğretmen bu sınıfa yetkili.
+    teacher_classes: [{ id: "cls-5a", teacher_id: MAIN_TEACHER.id, name: "5-A", level_label: "", description: "", created_at: "2026-01-01T00:00:00Z" }],
+    class_students: [
+      { id: "cs-1", class_id: "cls-5a", student_id: "stu-ali" },
+      { id: "cs-2", class_id: "cls-5a", student_id: "stu-ayse" }
+    ],
+    teacher_class_access: [{ teacher_id: TEACHER.id, class_id: "cls-5a" }]
   };
   for (const [k, v] of Object.entries(overrides.tables || {})) tables[k] = v;
   return {

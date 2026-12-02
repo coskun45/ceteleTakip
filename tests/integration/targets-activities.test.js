@@ -1,5 +1,5 @@
 import { describe, it, expect, afterEach } from "vitest";
-import { teacherApp, appErrors, baseSeed } from "../helpers/fixtures.js";
+import { teacherApp, appErrors, baseSeed, MAIN_TEACHER } from "../helpers/fixtures.js";
 
 let app;
 afterEach(() => {
@@ -68,6 +68,7 @@ describe("weekly targets (Hedefler)", () => {
   it("bulk scopes: all / grade / level", async () => {
     const seed = baseSeed();
     seed.tables.students.push({ id: "stu-can", user_id: "user-can", full_name: "Can Er", grade: 5, quran_level: "Tecvid" });
+    seed.tables.class_students.push({ id: "cs-can", class_id: "cls-5a", student_id: "stu-can" });
     await openTargets({ seed });
     app.set("targetActivity", "namaz");
     app.set("targetAmount", "10");
@@ -184,8 +185,9 @@ describe("weekly target template (localStorage)", () => {
 });
 
 describe("activity definitions & points (Puan Ayarları)", () => {
+  // Puan ayarları tüm sınıfları etkiler: yalnızca yöneticiye açık.
   async function openPoints(opts) {
-    app = await teacherApp(opts);
+    app = await teacherApp({ user: MAIN_TEACHER, ...(opts || {}) });
     await app.call("teacherTab", "puanlar");
     await app.flush();
   }

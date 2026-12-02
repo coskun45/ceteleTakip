@@ -1,4 +1,4 @@
-import { test, expect, loginTeacher, openTeacherPage } from "./support/app.mjs";
+import { test, expect, loginTeacher, openTeacherPage, ADMIN } from "./support/app.mjs";
 
 test("teacher navigates every page through the menu", async ({ page }) => {
   await loginTeacher(page);
@@ -29,14 +29,14 @@ test("teacher adds a student and sees them in the list", async ({ page }) => {
   expect(page.appErrors).toEqual([]);
 });
 
-test("teacher creates a class and assigns a student", async ({ page }) => {
-  await loginTeacher(page);
+test("admin creates a class and moves a student into it", async ({ page }) => {
+  await loginTeacher(page, ADMIN);
   await openTeacherPage(page, "siniflarim");
   await page.locator("#newClassName").fill("Hafızlık 1");
   await page.getByRole("button", { name: "➕ Yeni Sınıf Oluştur" }).click();
   await expect(page.locator("#classManageMsg")).toContainText('"Hafızlık 1" sınıfı oluşturuldu');
-  const card = page.locator("#teacherClassesList .activity-item-card", { hasText: "Hafızlık 1" });
-  await card.locator("select").selectOption({ label: "Ali Yılmaz (3. sınıf · Elif Ba)" });
+  const card = page.locator("#teacherClassesList .activity-item-card").filter({ has: page.locator("strong", { hasText: "Hafızlık 1" }) });
+  await card.locator("select").selectOption({ label: "Ali Yılmaz (şu an: 5-A)" });
   await card.getByRole("button", { name: "+ Ekle" }).click();
   await expect(card).toContainText("1 Öğrenci");
   await expect(page.locator("#activeClassSummary")).toContainText('Aktif: "Hafızlık 1" (1 öğrenci)');
