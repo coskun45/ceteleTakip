@@ -177,3 +177,38 @@ test("tablet width: student menu is a dropdown, not a scrolling chip row", async
   await expect(toggle).toHaveAttribute("aria-expanded", "false");
   await expectNoHorizontalOverflow(page, "tablet");
 });
+
+test.describe("weekly tracker history (Haftalık Çetele Geçmişi)", () => {
+  test.use({ seedData: seed({
+    daily_activity_logs: [
+      { id: "l1", student_id: "stu-ali", activity_key: "kuran", amount: 4, activity_date: "2026-11-09" },
+      { id: "l2", student_id: "stu-ayse", activity_key: "namaz", amount: 5, activity_date: "2026-11-10" }
+    ],
+    student_activity_targets: [{ id: "t1", student_id: "stu-ali", activity_key: "kuran", weekly_target: 8 }]
+  }) });
+
+  for (const [label, size] of [["phone", null], ["tablet", { width: 820, height: 1100 }]]) {
+    test(`${label}: week and student accordions open and close without overflow`, async ({ page }, testInfo) => {
+      if (size) await page.setViewportSize(size);
+      await loginTeacher(page);
+      await page.evaluate(() => window.teacherTab("raporlar"));
+      const list = page.locator("#teacherClassWeeklyHistory");
+      const week = list.locator('[data-week="2026-11-09"]');
+      await expect(week).toBeVisible();
+      const weekBody = week.locator(":scope > .sub-accordion-body");
+      await expect(weekBody).toBeHidden();
+
+      await week.locator(":scope > .sub-accordion-btn").click();
+      await expect(weekBody).toBeVisible();
+      const ali = week.locator('[data-sid="stu-ali"]');
+      await ali.locator(":scope > .sub-accordion-btn").click();
+      await expect(ali.locator(":scope > .sub-accordion-body")).toContainText("Hedef: 4/8 (%50)");
+      expect((await ali.locator(":scope > .sub-accordion-btn").boundingBox()).height).toBeGreaterThanOrEqual(44);
+      await expectNoHorizontalOverflow(page, `${label} weekly history`);
+      await shot(page, `${label}-weekly-history`, testInfo);
+
+      await week.locator(":scope > .sub-accordion-btn").click();
+      await expect(weekBody).toBeHidden();
+    });
+  }
+});

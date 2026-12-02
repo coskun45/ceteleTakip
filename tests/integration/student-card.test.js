@@ -173,9 +173,11 @@ describe("weekly archives", () => {
     const headers = app.$$("#teacherWeeklyArchiveResult .accordion-head, #teacherWeeklyArchiveResult summary, #teacherWeeklyArchiveResult button")
       .map(h => h.textContent);
     const t = app.text("teacherWeeklyArchiveResult");
-    expect(t).toContain("13 puan"); // this week: 8 + 5
-    expect(t).toContain("6 puan");  // week of 2026-11-10: 3 pages × 2
-    expect(t.indexOf("13 puan")).toBeLessThan(t.indexOf("6 puan"));
+    // Same calculation as the student page: tracker 13 + homework 3 + note 2
+    expect(t).toContain("Toplam Puan: 18 (Çetele: 13, Ödev: +3, Not: +2)");
+    expect(t).toContain("Hedef: 4/8 (%50)");
+    expect(t).toContain("Toplam Puan: 6 (Çetele: 6, Ödev: +0, Not: +0)"); // week of 2026-11-10: 3 pages × 2
+    expect(t.indexOf("23.11.2026")).toBeLessThan(t.indexOf("09.11.2026"));
     expect(headers.length).toBeGreaterThan(0);
   });
 
@@ -184,7 +186,8 @@ describe("weekly archives", () => {
     await app.call("teacherTab", "raporlar");
     app.set("archiveReportStudent", "stu-ayse");
     await app.flush();
-    expect(app.text("teacherWeeklyArchiveResult")).toBe("Bu öğrenci için henüz çetele kaydı bulunmuyor.");
+    // Like the student page, the current week is always listed (with zero values)
+    expect(app.text("teacherWeeklyArchiveResult")).toContain("Bu haftada çetele girişi bulunmuyor.");
     app.byId("archiveReportStudent").value = "";
     await app.call("loadTeacherStudentWeeklyArchive");
     expect(app.text("teacherWeeklyArchiveResult")).toBe("Lütfen öğrenci seçin.");

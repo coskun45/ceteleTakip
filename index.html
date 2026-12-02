@@ -1157,6 +1157,54 @@ table.ezber-matrix-table thead td {
   background: var(--surface-2);
   border-top: 1px solid var(--border);
 }
+
+/* Haftalık Çetele Geçmişi (Raporlar + öğrenci kartı) */
+.weekly-history-modes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0;
+}
+.weekly-history-modes button {
+  flex: 1 1 140px;
+  margin: 0;
+}
+.weekly-history-badges {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.weekly-history-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.weekly-history-students .sub-accordion-card {
+  margin: 6px 0;
+}
+.weekly-history-students .sub-accordion-body {
+  background: #ffffff;
+}
+.weekly-history-card-section {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--border);
+}
+.weekly-history-error {
+  color: #b91c1c;
+  margin: 6px 0;
+}
+@media (max-width: 560px) {
+  #weeklyHistoryCard .sub-accordion-btn > span:first-child,
+  .weekly-history-card-section .sub-accordion-btn > span:first-child {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+  .weekly-history-badges { justify-content: flex-start; }
+}
  
 .hw-bucket-section {
   margin: 12px 0;
@@ -2198,10 +2246,20 @@ button, [role="button"], a, label, select, input { touch-action: manipulation; }
     <div id="classOverview" class="card" style="background:var(--surface-2);"></div>
     <div id="teacherWeeklyReport" class="card" style="background:var(--surface-2);"></div>
     <div id="teacherMonthlyReport" class="card" style="background:var(--surface-2);"></div>
-    <div class="card" style="background:var(--surface-2);">
-      <h3>🗄️ Öğrenci Haftalık Çetele Arşivi (Tüm Geçmiş Haftalar)</h3>
-      <select id="archiveReportStudent" onchange="loadTeacherStudentWeeklyArchive()"></select>
-      <div id="teacherWeeklyArchiveResult" style="margin-top:10px;">Öğrenci seçin...</div>
+    <div class="card" id="weeklyHistoryCard" style="background:var(--surface-2);">
+      <h3>📚 Haftalık Çetele Geçmişi</h3>
+      <small>Bir haftaya tıklayarak detayları açın. Değerler öğrencinin “Gelişimim” sayfasındaki tabloyla aynı hesaplamadan gelir.</small>
+      <div class="weekly-history-modes" role="group" aria-label="Görüntüleme seçeneği">
+        <button type="button" id="whModeClassBtn" aria-pressed="true" onclick="setWeeklyHistoryMode('class')">👥 Tüm Sınıf</button>
+        <button type="button" id="whModeStudentBtn" class="secondary" aria-pressed="false" onclick="setWeeklyHistoryMode('student')">👤 Öğrenci Seç</button>
+      </div>
+      <div id="whClassPane">
+        <div id="teacherClassWeeklyHistory">Yükleniyor...</div>
+      </div>
+      <div id="whStudentPane" style="display:none;">
+        <select id="archiveReportStudent" onchange="loadTeacherStudentWeeklyArchive()"></select>
+        <div id="teacherWeeklyArchiveResult" style="margin-top:10px;">Öğrenci seçin...</div>
+      </div>
     </div>
     <div class="card" style="background:var(--surface-2);">
       <h3>📆 Günlük / Haftalık Tarih Raporu</h3>
@@ -4022,7 +4080,15 @@ box.innerHTML = `
     <button type="button" style="margin-top:10px;" onclick="saveStudentCardTracker('${escapeHTML(studentId)}')">💾 Çetelesini Kaydet</button>
     <p id="cardTrackerMsg_${escapeHTML(studentId)}" style="margin:6px 0 0;"></p>
   </div>
+
+  <div class="weekly-history-card-section">
+    <strong>📚 Haftalık Çetele Geçmişi</strong>
+    <div><small>Haftaya tıklayarak o haftanın hedef ve puan detaylarını açın.</small></div>
+    <div id="cardWeeklyHistory_${escapeHTML(studentId)}" style="margin-top:6px;"><small>Haftalık geçmiş yükleniyor...</small></div>
+  </div>
 `;
+// Geçmiş arka planda yüklenir; kartın açılmasını ve kayıt sonrası yenilemeyi bekletmez.
+loadStudentCardWeeklyHistory(studentId).catch(err => console.warn("[Haftalık geçmiş] kart:", err?.message || err));
 }
  
 async function saveStudentCardTracker(studentId) {
@@ -4051,6 +4117,7 @@ if (error) {
   return;
 }
  
+await snapshotWeekTargets([studentId]);
 showToast("✅ Öğrenci çetelesi güncellendi.");
 await Promise.all([
   renderStudentListCards(gorunenOgrenciListesi),
@@ -4374,6 +4441,7 @@ await Promise.all([
   loadTeacherClassOverview(gorunenOgrenciListesi),
   loadTeacherWeeklyReport(gorunenOgrenciListesi),
   loadTeacherMonthlyReport(gorunenOgrenciListesi),
+  refreshVisibleWeeklyHistory(),
   loadTeacherLessonSessions(),
   loadTeacherMemorization(),
   loadHomeworks(),
@@ -6593,6 +6661,7 @@ studentIds.forEach(studentId => {
   });
 });
  
+await snapshotWeekTargets(studentIds, { mode: "baseline", extraKeys: items.map(i => i.activity_key) });
 const { errorMsg: err1 } = await safeQuery(() => db.from("student_target_assignments").insert(assignmentRows), m => ({ errorMsg: m }));
 if (err1) {
   msg.textContent = "Şablon uygulanamadı: " + err1;
@@ -6608,6 +6677,7 @@ if (err2) {
   return;
 }
  
+await snapshotWeekTargets(studentIds, { mode: "overwrite" });
 msg.textContent = `✅ Şablon ${studentIds.length} öğrenciye (${items.length} hedef) uygulandı!`;
 await loadTeacherTargetHistory();
 }
@@ -7615,7 +7685,7 @@ if (tab === "siniflarim") {
   await loadTeacherClassOverview(gorunenOgrenciListesi);
   await loadTeacherWeeklyReport(gorunenOgrenciListesi);
   await loadTeacherMonthlyReport(gorunenOgrenciListesi);
-  await loadTeacherStudentWeeklyArchive();
+  await setWeeklyHistoryMode(haftalikGecmisModu);
 } else if (tab === "hedefler") {
   document.getElementById("ozelHedefBolumu").style.display = "block";
   const { min, max } = getCurrentWeekBounds();
@@ -8101,7 +8171,8 @@ if (error) {
   showToast("Kaydedilemedi: " + error.message);
   return;
 }
- 
+
+await snapshotWeekTargets([aktifOgrenciId]);
 await loadDailyTracker(aktifOgrenciId);
 await loadStudentTargetsAndProgress(aktifOgrenciId);
 await loadStudentNotifications(aktifOgrenciId);
@@ -8110,160 +8181,489 @@ await loadStudentNotifications(aktifOgrenciId);
 showTrackerPopup(`${formatDateTR(min)} – ${formatDateTR(max)} haftası`);
 }
  
+/* ==================== HAFTALIK ÇETELE GEÇMİŞİ (ÖĞRENCİ + ÖĞRETMEN ORTAK KAYNAK) ====================
+   Öğrencinin "Gelişimim" tablosu, Raporlar > Haftalık Çetele Geçmişi ve öğrenci kartı > Hedefler
+   aynı üç adımı kullanır: fetchWeeklyHistoryData → computeStudentWeeklyHistory → renderWeek*Html.
+   Ayrı bir puan / yüzde formülü YOKTUR. */
+const WEEKLY_TARGET_SNAPSHOT_TABLE = "student_weekly_target_snapshots";
+const WEEKLY_HISTORY_PAGE_SIZE = 1000; // Supabase varsayılan satır sınırı
+
+// Sayfalı okuma: büyük sınıflarda 1000 satır sınırında kayıt kaybolmasın.
+async function fetchAllRowsPaged(buildQuery) {
+const all = [];
+for (let from = 0; ; from += WEEKLY_HISTORY_PAGE_SIZE) {
+  const { value, errorMsg } = await safeQuery(
+    () => buildQuery().range(from, from + WEEKLY_HISTORY_PAGE_SIZE - 1),
+    m => ({ value: null, errorMsg: m || "Bilinmeyen hata" })
+  );
+  if (errorMsg) return { rows: null, errorMsg };
+  const page = Array.isArray(value?.data) ? value.data : [];
+  all.push(...page);
+  if (page.length < WEEKLY_HISTORY_PAGE_SIZE) return { rows: all, errorMsg: null };
+}
+}
+
+// Öğrenci kimlikleri 100'lük gruplarla sorgulanır (çok öğrencide URL sınırı aşılmasın);
+// her grup sayfalı okunur. buildQuery(idChunk) TEKİL bir sıralama içermelidir.
+const WEEKLY_HISTORY_ID_CHUNK = 100;
+async function fetchRowsForStudents(ids, buildQuery) {
+const all = [];
+for (let i = 0; i < ids.length; i += WEEKLY_HISTORY_ID_CHUNK) {
+  const chunk = ids.slice(i, i + WEEKLY_HISTORY_ID_CHUNK);
+  const res = await fetchAllRowsPaged(() => buildQuery(chunk));
+  if (res.errorMsg) return res;
+  all.push(...res.rows);
+}
+return { rows: all, errorMsg: null };
+}
+
+function uniqueStudentIds(studentIds) {
+return Array.from(new Set((studentIds || []).filter(id => id !== null && id !== undefined && id !== "")));
+}
+
+async function fetchWeeklyHistoryData(studentIds) {
+const ids = uniqueStudentIds(studentIds);
+const activities = await fetchActiveActivities();
+const base = { ok: true, error: null, activities, logs: [], targets: [], snapshots: [], subs: [], notes: [] };
+if (!ids.length) return base;
+
+const [logsRes, targetsRes, snapRes, subsRes, notesRes] = await Promise.all([
+  fetchRowsForStudents(ids, c => db.from("daily_activity_logs").select("id, student_id, activity_key, amount, activity_date").in("student_id", c).order("id")),
+  fetchRowsForStudents(ids, c => db.from("student_activity_targets").select("student_id, activity_key, weekly_target").in("student_id", c).order("student_id").order("activity_key")),
+  fetchRowsForStudents(ids, c => db.from(WEEKLY_TARGET_SNAPSHOT_TABLE).select("id, student_id, week_start, activity_key, weekly_target").in("student_id", c).order("id")),
+  fetchRowsForStudents(ids, c => db.from("homework_submissions").select("id, student_id, teacher_points, submitted_at").in("student_id", c).order("id")),
+  fetchRowsForStudents(ids, c => db.from("memory_records").select("id, student_id, points, created_at").in("student_id", c).order("id"))
+]);
+
+// Gerçek bir okuma hatası "kayıt yok" gibi gösterilmez.
+const hardFail = [["Çetele kayıtları", logsRes], ["Hedefler", targetsRes], ["Ödev puanları", subsRes], ["Not puanları", notesRes]]
+  .find(([, r]) => r.errorMsg);
+if (hardFail) {
+  return { ...base, ok: false, error: `${hardFail[0]} okunamadı: ${hardFail[1].errorMsg}` };
+}
+
+// Anlık hedef tablosu henüz kurulmadıysa (migration çalıştırılmadıysa) güncel hedefle devam edilir.
+if (snapRes.errorMsg) {
+  console.warn("[Haftalık geçmiş] Hedef anlık kayıtları okunamadı, güncel hedefler kullanılıyor:", snapRes.errorMsg);
+}
+
+return {
+  ...base,
+  logs: logsRes.rows,
+  targets: targetsRes.rows,
+  snapshots: snapRes.errorMsg ? [] : snapRes.rows,
+  subs: subsRes.rows,
+  notes: notesRes.rows
+};
+}
+
+// O hafta geçerli hedefler:
+//  - içinde bulunulan (ve sonraki) haftalar → güncel hedef;
+//  - geçmiş hafta → o haftaya kadarki en son anlık kayıt;
+//  - tüm anlık kayıtlardan önceki hafta → en eski anlık kayıt (ilk hedef değişikliğinden önceki
+//    hedefler burada saklanır; bkz. snapshotWeekTargets "baseline");
+//  - öğrencinin hiç anlık kaydı yoksa → güncel hedef.
+function resolveWeekTargetMap(weekMin, currentWeekMin, liveTargets, studentSnapshots) {
+const liveMap = new Map(liveTargets.map(t => [t.activity_key, Number(t.weekly_target || 0)]));
+if (weekMin >= currentWeekMin) return liveMap;
+
+let bestWeek = null;
+let earliestWeek = null;
+studentSnapshots.forEach(s => {
+  const ws = String(s.week_start || "").slice(0, 10);
+  if (!ws) return;
+  if (ws <= weekMin && (bestWeek === null || ws > bestWeek)) bestWeek = ws;
+  if (earliestWeek === null || ws < earliestWeek) earliestWeek = ws;
+});
+if (bestWeek === null) bestWeek = earliestWeek;
+if (bestWeek === null) return liveMap;
+
+const snapMap = new Map();
+studentSnapshots
+  .filter(s => String(s.week_start || "").slice(0, 10) === bestWeek)
+  .forEach(s => snapMap.set(s.activity_key, Number(s.weekly_target || 0)));
+return snapMap;
+}
+
+/**
+ * Bir öğrencinin haftalık geçmişi (yeniden eskiye).
+ * opts.weekStarts verilirse yalnızca o haftalar (Pazartesi ISO) hesaplanır; verilmezse
+ * çetele girilmiş haftalar + içinde bulunulan hafta.
+ */
+function computeStudentWeeklyHistory(studentId, data, opts = {}) {
+const sid = String(studentId);
+const currentWeek = opts.currentWeek || getCurrentWeekBounds();
+const actMap = new Map((data.activities || []).map(a => [a.activity_key, a]));
+const mine = list => (list || []).filter(r => String(r.student_id) === sid);
+
+const logs = mine(data.logs).filter(l => Number(l.amount || 0) > 0);
+const liveTargets = mine(data.targets);
+const snapshots = mine(data.snapshots);
+const subs = mine(data.subs);
+const notes = mine(data.notes);
+
+const byWeek = new Map();
+const ensureWeek = minIso => {
+  if (!byWeek.has(minIso)) {
+    const b = getCurrentWeekBounds(minIso);
+    byWeek.set(b.min, { min: b.min, max: b.max, totals: new Map() });
+  }
+  return byWeek.get(minIso);
+};
+
+if (Array.isArray(opts.weekStarts)) {
+  opts.weekStarts.forEach(ensureWeek);
+} else {
+  ensureWeek(currentWeek.min);
+}
+
+logs.forEach(l => {
+  const wb = getCurrentWeekBounds(String(l.activity_date).slice(0, 10));
+  if (!byWeek.has(wb.min)) {
+    if (Array.isArray(opts.weekStarts)) return; // istenmeyen hafta
+    ensureWeek(wb.min);
+  }
+  const entry = byWeek.get(wb.min);
+  entry.totals.set(l.activity_key, (entry.totals.get(l.activity_key) || 0) + Number(l.amount || 0));
+});
+
+const toLocalIso = rawTs => {
+  if (!rawTs) return null;
+  const d = new Date(rawTs);
+  if (Number.isNaN(d.getTime())) return null;
+  return d.toLocaleDateString("en-CA");
+};
+
+return Array.from(byWeek.values())
+  .sort((a, b) => String(b.min).localeCompare(String(a.min)))
+  .map(w => {
+    const targetMap = resolveWeekTargetMap(w.min, currentWeek.min, liveTargets, snapshots);
+
+    let cetelePts = 0;
+    const items = Array.from(w.totals.entries()).map(([k, amt]) => {
+      const act = actMap.get(k) || { activity_name: k, unit: "birim", points_per_unit: 1, max_points: 0 };
+      const pts = calculateEarnedPoints(amt, act);
+      cetelePts += pts;
+      const target = targetMap.get(k) || 0;
+      const pct = target > 0 ? Math.min(100, Math.round((amt / target) * 100)) : null;
+      return { key: k, name: act.activity_name, unit: act.unit, amount: amt, pts, target, pct };
+    });
+
+    const inWeek = rawTs => {
+      const iso = toLocalIso(rawTs);
+      return iso !== null && iso >= w.min && iso <= w.max;
+    };
+    const odevPts = subs.filter(s => inWeek(s.submitted_at)).reduce((sum, s) => sum + Number(s.teacher_points || 0), 0);
+    const notPts = notes.filter(n => inWeek(n.created_at)).reduce((sum, n) => sum + Number(n.points || 0), 0);
+    const totalPts = Number((cetelePts + odevPts + notPts).toFixed(1));
+
+    let pctSum = 0;
+    let pctCount = 0;
+    targetMap.forEach((hedefMik, key) => {
+      if (hedefMik <= 0) return;
+      const gerceklesen = w.totals.get(key) || 0;
+      pctSum += Math.min(100, Math.round((gerceklesen / hedefMik) * 100));
+      pctCount++;
+    });
+    const weekPct = pctCount > 0 ? Math.round(pctSum / pctCount) : 0;
+
+    return {
+      min: w.min,
+      max: w.max,
+      isThisWeek: w.min === currentWeek.min,
+      hasLogs: items.length > 0,
+      hasTargets: pctCount > 0,
+      weekPct,
+      totalPts,
+      cetelePts: Number(cetelePts.toFixed(1)),
+      odevPts,
+      notPts,
+      items
+    };
+  });
+}
+
+function renderWeekRangeHtml(week) {
+return `📅 <b>${escapeHTML(formatDateTR(week.min))} – ${escapeHTML(formatDateTR(week.max))}</b> ${week.isThisWeek ? '<span class="status-badge status-pending">Bu Hafta</span>' : ''}`;
+}
+
+function renderWeekHeaderHtml(week) {
+return `<span>${renderWeekRangeHtml(week)}</span>` +
+  `<span style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">` +
+    `<span class="status-badge ${week.weekPct >= 100 ? "status-done" : "status-pending"}">%${week.weekPct}</span>` +
+    `<span class="status-badge status-done">${week.totalPts} puan</span>` +
+  `</span>`;
+}
+
+function renderWeekDetailHtml(week, { editButton = false } = {}) {
+const itemsHtml = week.items.map(it => {
+  const trgInfo = it.target > 0 ? ` · Hedef: <b>${it.amount}/${it.target}</b> (%${it.pct})` : "";
+  return `<li><b>${escapeHTML(it.name)}:</b> ${it.amount} ${escapeHTML(it.unit)} (${it.pts} puan)${trgInfo}</li>`;
+}).join("");
+
+return `<p style="margin:4px 0;"><small>Haftalık Başarı Yüzdesi: <b>%${week.weekPct}</b> · Toplam Puan: <b>${week.totalPts}</b> (Çetele: ${week.cetelePts}, Ödev: +${week.odevPts}, Not: +${week.notPts})</small></p>` +
+  (itemsHtml ? `<ul style="margin:6px 0;padding-left:20px;">${itemsHtml}</ul>` : `<p style="margin:6px 0;"><small>Bu haftada çetele girişi bulunmuyor.</small></p>`) +
+  (editButton ? `<button type="button" class="info" style="margin-top:6px;" onclick="ogrenciTab('cetele'); selectWeekDay('${escapeHTML(week.min)}')">✏️ Bu Haftanın Çetelesini Düzenle</button>` : "");
+}
+
+function renderWeeklyHistoryError(box, message, retryFn) {
+box.innerHTML = `<p class="weekly-history-error" role="alert">⚠️ Kayıtlar yüklenemedi. Bu, kayıt olmadığı anlamına gelmez. <small>(${escapeHTML(message || "Bilinmeyen hata")})</small></p>`;
+if (typeof retryFn === "function") {
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "secondary";
+  btn.textContent = "🔄 Tekrar Dene";
+  btn.addEventListener("click", () => retryFn());
+  box.appendChild(btn);
+}
+}
+
+// Tek öğrencinin haftalarını akordeon olarak bir kutuya basar (öğrenci + öğretmen ortak).
+// Aynı kutuya art arda istek atılırsa (ör. hızlı sınıf değişimi) yalnızca EN SON isteğin sonucu basılır.
+function beginBoxRequest(box) {
+const token = String((Number(box.dataset.whRequest) || 0) + 1);
+box.dataset.whRequest = token;
+return () => box.dataset.whRequest === token;
+}
+
+async function renderStudentWeeklyHistoryInto(box, studentId, { editButton = false, openCurrentWeek = false } = {}) {
+if (!box) return;
+const isLatest = beginBoxRequest(box);
+const data = await fetchWeeklyHistoryData([studentId]);
+if (!isLatest()) return;
+if (!data.ok) {
+  renderWeeklyHistoryError(box, data.error, () => renderStudentWeeklyHistoryInto(box, studentId, { editButton, openCurrentWeek }));
+  return;
+}
+const weeks = computeStudentWeeklyHistory(studentId, data);
+box.innerHTML = "";
+weeks.forEach(w => {
+  box.appendChild(createAccordionNode(renderWeekHeaderHtml(w), renderWeekDetailHtml(w, { editButton }), openCurrentWeek && w.isThisWeek).wrap);
+});
+}
+
 async function loadStudentWeeklyArchive(studentId) {
 const box = document.getElementById("studentWeeklyArchiveList");
 if (!box) return;
- 
-const [activities, logsRes, targetsRes, subsRes, notesRes] = await Promise.all([
-  fetchActiveActivities(),
-  safeQuery(
-    () => db.from("daily_activity_logs").select("activity_key, amount, activity_date").eq("student_id", studentId).order("activity_date", { ascending: false }),
-    () => ({ value: { data: [] } })
-  ),
-  safeQuery(
-    () => db.from("student_activity_targets").select("activity_key, weekly_target").eq("student_id", studentId),
-    () => ({ value: { data: [] } })
-  ),
-  safeQuery(
-    () => db.from("homework_submissions").select("teacher_points, submitted_at").eq("student_id", studentId),
-    () => ({ value: { data: [] } })
-  ),
-  safeQuery(
-    () => db.from("memory_records").select("points, created_at").eq("student_id", studentId),
-    () => ({ value: { data: [] } })
-  )
-]);
- 
-const actMap = new Map(activities.map(a => [a.activity_key, a]));
-const targetMap = new Map((targetsRes.value?.data || []).map(t => [t.activity_key, Number(t.weekly_target || 0)]));
-const logs = (logsRes.value?.data || []).filter(l => Number(l.amount || 0) > 0);
-const subs = subsRes.value?.data || [];
-const notes = notesRes.value?.data || [];
- 
-const currentWeek = getCurrentWeekBounds();
-const byWeek = new Map();
-byWeek.set(currentWeek.min, { min: currentWeek.min, max: currentWeek.max, totals: new Map() });
- 
-logs.forEach(l => {
-  const wBounds = getCurrentWeekBounds(l.activity_date);
-  if (!byWeek.has(wBounds.min)) {
-    byWeek.set(wBounds.min, { min: wBounds.min, max: wBounds.max, totals: new Map() });
-  }
-  const entry = byWeek.get(wBounds.min);
-  entry.totals.set(l.activity_key, (entry.totals.get(l.activity_key) || 0) + Number(l.amount || 0));
-});
- 
-const weeksSorted = Array.from(byWeek.values()).sort((a, b) => String(b.min).localeCompare(String(a.min)));
-if (!weeksSorted.length) {
-  box.innerHTML = "<p><small>Henüz arşivlenmiş haftalık çetele kaydın bulunmuyor.</small></p>";
-  return;
+await renderStudentWeeklyHistoryInto(box, studentId, { editButton: true, openCurrentWeek: true });
 }
- 
-box.innerHTML = "";
-weeksSorted.forEach(w => {
-  let cetelePts = 0;
-  const itemsHtml = Array.from(w.totals.entries()).map(([k, amt]) => {
-    const act = actMap.get(k) || { activity_name: k, unit: "birim", points_per_unit: 1, max_points: 0 };
-    const pts = calculateEarnedPoints(amt, act);
-    cetelePts += pts;
-    const trg = targetMap.get(k) || 0;
-    const trgInfo = trg > 0 ? ` · Hedef: <b>${amt}/${trg}</b> (%${Math.min(100, Math.round((amt / trg) * 100))})` : "";
-    return `<li><b>${escapeHTML(act.activity_name)}:</b> ${amt} ${escapeHTML(act.unit)} (${pts} puan)${trgInfo}</li>`;
-  }).join("");
- 
-  const inWeek = (rawTs) => {
-    if (!rawTs) return false;
-    const d = new Date(rawTs);
-    if (Number.isNaN(d.getTime())) return false;
-    const iso = d.toLocaleDateString("en-CA");
-    return iso >= w.min && iso <= w.max;
-  };
-  const odevPts = subs.filter(s => inWeek(s.submitted_at)).reduce((sum, s) => sum + Number(s.teacher_points || 0), 0);
-  const notPts = notes.filter(n => inWeek(n.created_at)).reduce((sum, n) => sum + Number(n.points || 0), 0);
-  const totalPts = Number((cetelePts + odevPts + notPts).toFixed(1));
- 
-  let pctSum = 0;
-  let pctCount = 0;
-  targetMap.forEach((hedefMik, key) => {
-    if (hedefMik <= 0) return;
-    const gerceklesen = w.totals.get(key) || 0;
-    pctSum += Math.min(100, Math.round((gerceklesen / hedefMik) * 100));
-    pctCount++;
-  });
-  const weekPct = pctCount > 0 ? Math.round(pctSum / pctCount) : 0;
-  const isThisWeek = w.min === currentWeek.min;
- 
-  const headerHtml =
-    `<span>📅 <b>${escapeHTML(formatDateTR(w.min))} – ${escapeHTML(formatDateTR(w.max))}</b> ${isThisWeek ? '<span class="status-badge status-pending">Bu Hafta</span>' : ''}</span>` +
-    `<span style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">` +
-      `<span class="status-badge ${weekPct >= 100 ? "status-done" : "status-pending"}">%${weekPct}</span>` +
-      `<span class="status-badge status-done">${totalPts} puan</span>` +
-    `</span>`;
- 
-  const bodyHtml =
-    `<p style="margin:4px 0;"><small>Haftalık Başarı Yüzdesi: <b>%${weekPct}</b> · Toplam Puan: <b>${totalPts}</b> (Çetele: ${Number(cetelePts.toFixed(1))}, Ödev: +${odevPts}, Not: +${notPts})</small></p>` +
-    (itemsHtml ? `<ul style="margin:6px 0;padding-left:20px;">${itemsHtml}</ul>` : `<p style="margin:6px 0;"><small>Bu haftada çetele girişi bulunmuyor.</small></p>`) +
-    `<button type="button" class="info" style="margin-top:6px;" onclick="ogrenciTab('cetele'); selectWeekDay('${escapeHTML(w.min)}')">✏️ Bu Haftanın Çetelesini Düzenle</button>`;
- 
-  box.appendChild(createAccordionNode(headerHtml, bodyHtml, isThisWeek).wrap);
-});
+
+// Öğretmen yalnızca kendi listesinde (ve seçili sınıf kapsamında) olan öğrencinin kaydını görür.
+// Sunucu tarafındaki asıl koruma Supabase RLS'tir.
+function canTeacherViewStudent(studentId, { scopeOnly = false } = {}) {
+const pool = scopeOnly ? getFilteredStudents() : tumOgrenciListesi;
+return (pool || []).some(s => String(s.id) === String(studentId));
 }
- 
+
+const WEEKLY_HISTORY_NO_ACCESS_HTML = "<p>⛔ Bu öğrencinin kayıtlarını görüntüleme yetkiniz yok.</p>";
+
+let haftalikGecmisModu = "class";
+
+function setWeeklyHistoryMode(mode) {
+haftalikGecmisModu = mode === "student" ? "student" : "class";
+const isClass = haftalikGecmisModu === "class";
+const classPane = document.getElementById("whClassPane");
+const studentPane = document.getElementById("whStudentPane");
+if (classPane) classPane.style.display = isClass ? "block" : "none";
+if (studentPane) studentPane.style.display = isClass ? "none" : "block";
+[["whModeClassBtn", isClass], ["whModeStudentBtn", !isClass]].forEach(([id, active]) => {
+  const btn = document.getElementById(id);
+  if (!btn) return;
+  btn.classList.toggle("secondary", !active);
+  btn.setAttribute("aria-pressed", active ? "true" : "false");
+});
+return isClass ? loadTeacherClassWeeklyHistory() : loadTeacherStudentWeeklyArchive();
+}
+
+// Sınıf değişince yalnızca Raporlar açıksa yenilenir (gereksiz toplu sorgu yapılmaz).
+async function refreshVisibleWeeklyHistory() {
+const section = document.getElementById("raporlarBolumu");
+if (!section || section.style.display === "none") return;
+await setWeeklyHistoryMode(haftalikGecmisModu);
+}
+
+// Raporlar > Haftalık Çetele Geçmişi > Öğrenci Seç
 async function loadTeacherStudentWeeklyArchive() {
 const sel = document.getElementById("archiveReportStudent");
 const box = document.getElementById("teacherWeeklyArchiveResult");
 if (!sel || !box) return;
- 
+
 const studentId = sel.value;
 if (!studentId) {
   box.innerHTML = "<p>Lütfen öğrenci seçin.</p>";
   return;
 }
- 
-const [activities, logsRes] = await Promise.all([
-  fetchActiveActivities(),
-  safeQuery(
-    () => db.from("daily_activity_logs").select("activity_key, amount, activity_date").eq("student_id", studentId).order("activity_date", { ascending: false }),
-    () => ({ value: { data: [] } })
-  )
-]);
- 
-const actMap = new Map(activities.map(a => [a.activity_key, a]));
-const logs = (logsRes.value?.data || []).filter(l => Number(l.amount || 0) > 0);
- 
-if (!logs.length) {
-  box.innerHTML = "<p>Bu öğrenci için henüz çetele kaydı bulunmuyor.</p>";
+if (!canTeacherViewStudent(studentId, { scopeOnly: true })) {
+  box.innerHTML = WEEKLY_HISTORY_NO_ACCESS_HTML;
   return;
 }
- 
-const byWeek = new Map();
-logs.forEach(l => {
-  const wBounds = getCurrentWeekBounds(l.activity_date);
-  if (!byWeek.has(wBounds.min)) {
-    byWeek.set(wBounds.min, { min: wBounds.min, max: wBounds.max, totals: new Map() });
-  }
-  const entry = byWeek.get(wBounds.min);
-  entry.totals.set(l.activity_key, (entry.totals.get(l.activity_key) || 0) + Number(l.amount || 0));
-});
- 
-box.innerHTML = "";
-Array.from(byWeek.values())
-  .sort((a, b) => String(b.min).localeCompare(String(a.min)))
-  .forEach(w => {
-    let totalPts = 0;
-    const itemsHtml = Array.from(w.totals.entries()).map(([k, amt]) => {
-      const act = actMap.get(k) || { activity_name: k, unit: "birim", points_per_unit: 1, max_points: 0 };
-      const pts = calculateEarnedPoints(amt, act);
-      totalPts += pts;
-      return `<li><b>${escapeHTML(act.activity_name)}:</b> ${amt} ${escapeHTML(act.unit)} (${pts} puan)</li>`;
-    }).join("");
- 
-    const headerHtml = `<span>📅 <b>${escapeHTML(formatDateTR(w.min))} – ${escapeHTML(formatDateTR(w.max))}</b></span><span class="status-badge status-done">${Number(totalPts.toFixed(1))} puan</span>`;
-    const bodyHtml = `<ul style="margin:6px 0;padding-left:20px;">${itemsHtml}</ul>`;
-    box.appendChild(createAccordionNode(headerHtml, bodyHtml, false).wrap);
-  });
+box.innerHTML = "<p><small>Haftalık geçmiş yükleniyor...</small></p>";
+await renderStudentWeeklyHistoryInto(box, studentId);
 }
- 
+
+// Raporlar > Haftalık Çetele Geçmişi > Tüm Sınıf
+async function loadTeacherClassWeeklyHistory(studentsArg = null) {
+const box = document.getElementById("teacherClassWeeklyHistory");
+if (!box) return;
+
+const students = (studentsArg || getFilteredStudents() || []).filter(s => canTeacherViewStudent(s.id));
+if (!students.length) {
+  beginBoxRequest(box); // bekleyen eski bir istek bu mesajın üstüne yazmasın
+  box.innerHTML = "<p><small>Bu kapsamda öğrenci bulunmuyor.</small></p>";
+  return;
+}
+
+box.innerHTML = "<p><small>Sınıfın haftalık geçmişi yükleniyor...</small></p>";
+const isLatest = beginBoxRequest(box);
+const data = await fetchWeeklyHistoryData(students.map(s => s.id));
+if (!isLatest()) return;
+if (!data.ok) {
+  renderWeeklyHistoryError(box, data.error, () => loadTeacherClassWeeklyHistory(studentsArg));
+  return;
+}
+
+// Haftalar: herhangi bir öğrencinin çetele girdiği her hafta + içinde bulunulan hafta.
+const currentWeek = getCurrentWeekBounds();
+const weekStarts = new Set([currentWeek.min]);
+const allowedIds = new Set(students.map(s => String(s.id)));
+data.logs.forEach(l => {
+  if (!allowedIds.has(String(l.student_id)) || Number(l.amount || 0) <= 0) return;
+  weekStarts.add(getCurrentWeekBounds(String(l.activity_date).slice(0, 10)).min);
+});
+const weekList = Array.from(weekStarts).sort((a, b) => b.localeCompare(a));
+
+const sortedStudents = [...students].sort((a, b) => String(a.full_name || "").localeCompare(String(b.full_name || ""), "tr"));
+const perStudent = new Map(sortedStudents.map(s => [
+  String(s.id),
+  new Map(computeStudentWeeklyHistory(s.id, data, { weekStarts: weekList, currentWeek }).map(w => [w.min, w]))
+]));
+
+box.innerHTML = "";
+weekList.forEach(weekMin => {
+  const rows = sortedStudents.map(s => ({ student: s, week: perStudent.get(String(s.id)).get(weekMin) }));
+  const sample = rows[0].week;
+  const entered = rows.filter(r => r.week.hasLogs).length;
+  // Ortalama yalnızca o hafta hedefi olan öğrencilerden hesaplanır.
+  const withTargets = rows.filter(r => r.week.hasTargets);
+  const avgPct = withTargets.length ? Math.round(withTargets.reduce((sum, r) => sum + r.week.weekPct, 0) / withTargets.length) : null;
+
+  const headerHtml =
+    `<span>${renderWeekRangeHtml(sample)}</span>` +
+    `<span class="weekly-history-badges">` +
+      `<span class="status-badge status-pending">${entered}/${rows.length} öğrenci kayıt girdi</span>` +
+      (avgPct === null
+        ? `<span class="status-badge status-pending">Hedef yok</span>`
+        : `<span class="status-badge ${avgPct >= 100 ? "status-done" : "status-pending"}">Ort. %${avgPct}</span>`) +
+    `</span>`;
+
+  // Öğrenci listesi hafta açılınca oluşturulur (kalabalık sınıflarda hızlı açılış).
+  const studentsBody = document.createElement("div");
+  studentsBody.className = "weekly-history-students";
+  const { wrap, btn } = createAccordionNode(headerHtml, studentsBody, false);
+  wrap.dataset.week = weekMin;
+  let built = false;
+  btn.addEventListener("click", () => {
+    if (built) return;
+    built = true;
+    rows.forEach(({ student, week }) => {
+      const studentHeader =
+        `<span class="weekly-history-name">👤 ${escapeHTML(student.full_name || "Öğrenci")}</span>` +
+        `<span class="weekly-history-badges">` +
+          (week.hasLogs ? "" : `<span class="status-badge status-pending">Kayıt yok</span>`) +
+          (week.hasTargets
+            ? `<span class="status-badge ${week.weekPct >= 100 ? "status-done" : "status-pending"}">%${week.weekPct}</span>`
+            : `<span class="status-badge status-pending">Hedef yok</span>`) +
+          `<span class="status-badge status-done">${week.totalPts} puan</span>` +
+        `</span>`;
+      const node = createAccordionNode(studentHeader, renderWeekDetailHtml(week), false).wrap;
+      node.dataset.sid = String(student.id);
+      studentsBody.appendChild(node);
+    });
+  });
+  box.appendChild(wrap);
+});
+}
+
+// Öğrenci kartı > Hedefler > Haftalık Çetele Geçmişi
+async function loadStudentCardWeeklyHistory(studentId) {
+const box = document.getElementById(`cardWeeklyHistory_${studentId}`);
+if (!box) return;
+if (!canTeacherViewStudent(studentId)) {
+  box.innerHTML = WEEKLY_HISTORY_NO_ACCESS_HTML;
+  return;
+}
+await renderStudentWeeklyHistoryInto(box, studentId);
+}
+
+/* Haftalık hedef anlık kaydı (student_weekly_target_snapshots). Her kayıt, o haftanın TÜM hedef setidir;
+   kaldırılmış hedefler 0 olarak yazılır, böylece eski bir kayıt sonraki haftalara taşınmaz.
+   mode:
+   - "ifMissing" (çetele kaydı): bu hafta için kayıt yoksa eklenir; varsa dokunulmaz.
+   - "overwrite" (hedef değiştikten SONRA): bu haftanın kaydı güncel hedeflerle yenilenir.
+   - "baseline"  (hedef değişmeden ÖNCE): öğrencinin bu haftadan önce hiç kaydı yoksa, değişiklik öncesi
+                  hedefler geçen haftaya yazılır; geçmiş haftalar böylece yeni hedefe göre hesaplanmaz.
+                  extraKeys: eklenecek yeni hedeflerin anahtarları (önceden yoksa 0 yazılır).
+   Yalnızca "overwrite" mevcut satırı günceller; diğerleri sadece ekler (öğrenci yetkisi ekleme ile sınırlıdır).
+   Hatalar kayıt akışını asla durdurmaz. */
+async function snapshotWeekTargets(studentIds, { mode = "ifMissing", extraKeys = [] } = {}) {
+const ids = uniqueStudentIds(studentIds);
+if (!ids.length || !db) return;
+const weekStart = getCurrentWeekBounds().min;
+const prev = new Date(weekStart + "T12:00:00");
+prev.setDate(prev.getDate() - 7);
+const prevWeekStart = prev.toLocaleDateString("en-CA");
+try {
+  const [tRes, sRes] = await Promise.all([
+    fetchRowsForStudents(ids, c => db.from("student_activity_targets").select("student_id, activity_key, weekly_target").in("student_id", c).order("student_id").order("activity_key")),
+    fetchRowsForStudents(ids, c => db.from(WEEKLY_TARGET_SNAPSHOT_TABLE).select("id, student_id, activity_key, week_start").in("student_id", c).lte("week_start", weekStart).order("id"))
+  ]);
+  if (tRes.errorMsg || sRes.errorMsg) {
+    // Eksik okumayla yazmak geçmişi bozabilir: hiç yazılmaz.
+    console.warn("[Hedef anlık kaydı] atlandı:", tRes.errorMsg || sRes.errorMsg);
+    return;
+  }
+
+  const rows = [];
+  ids.forEach(id => {
+    const sid = String(id);
+    const mineSnaps = sRes.rows.filter(r => String(r.student_id) === sid);
+    const current = tRes.rows.filter(t => String(t.student_id) === sid);
+    const currentKeys = new Set(current.map(t => t.activity_key));
+    const weekOf = r => String(r.week_start).slice(0, 10);
+
+    let targetWeek = weekStart;
+    let zeroKeys;
+    if (mode === "baseline") {
+      if (mineSnaps.some(r => weekOf(r) < weekStart)) return;
+      targetWeek = prevWeekStart;
+      zeroKeys = new Set(extraKeys || []);
+    } else {
+      if (mode !== "overwrite" && mineSnaps.some(r => weekOf(r) === weekStart)) return;
+      zeroKeys = new Set(mineSnaps.map(r => r.activity_key));
+    }
+
+    current.forEach(t => rows.push({ student_id: t.student_id, week_start: targetWeek, activity_key: t.activity_key, weekly_target: Number(t.weekly_target || 0) }));
+    zeroKeys.forEach(k => {
+      if (!currentKeys.has(k)) rows.push({ student_id: id, week_start: targetWeek, activity_key: k, weekly_target: 0 });
+    });
+  });
+  if (!rows.length) return;
+
+  const opts = { onConflict: "student_id,week_start,activity_key" };
+  if (mode !== "overwrite") opts.ignoreDuplicates = true;
+  for (let i = 0; i < rows.length; i += 500) {
+    const batch = rows.slice(i, i + 500);
+    const { errorMsg } = await safeQuery(() => db.from(WEEKLY_TARGET_SNAPSHOT_TABLE).upsert(batch, opts), m => ({ errorMsg: m }));
+    if (errorMsg) {
+      console.warn("[Hedef anlık kaydı] yazılamadı:", errorMsg);
+      return;
+    }
+  }
+} catch (err) {
+  console.warn("[Hedef anlık kaydı] hata:", err?.message || err);
+}
+}
+
 /* ==================== TEKİLLEŞTİRİLMİŞ PUAN & HER HAFTA TEKRARLAYAN HEDEF MOTORU ==================== */
 async function buildPeriodReportContext(studentsList, startDate, endDate, periodMultiplier = 1) {
 const activities = await fetchActiveActivities();
@@ -8697,6 +9097,7 @@ const activeRows = studentIds.map(sid => ({
   weekly_target: amount
 }));
  
+await snapshotWeekTargets(studentIds, { mode: "baseline", extraKeys: [activityKey] });
 const { errorMsg: err1 } = await safeQuery(() => db.from("student_target_assignments").insert(assignmentRows), m => ({ errorMsg: m }));
 if (err1) {
   msg.textContent = "Hedef kaydedilemedi: " + err1;
@@ -8709,6 +9110,7 @@ if (err2) {
   return;
 }
  
+await snapshotWeekTargets(studentIds, { mode: "overwrite" });
 document.getElementById("targetAmount").value = "";
 msg.textContent = scope === "single"
   ? "✅ Öğrenci hedefi kaydedildi!"
@@ -8724,6 +9126,7 @@ if (!Number.isFinite(val) || val <= 0) {
   return;
 }
  
+await snapshotWeekTargets([studentId], { mode: "baseline", extraKeys: [activityKey] });
 const { error } = await db
   .from("student_activity_targets")
   .upsert([{ student_id: studentId, activity_key: activityKey, weekly_target: val }], { onConflict: "student_id,activity_key" });
@@ -8733,14 +9136,22 @@ if (error) {
   return;
 }
  
+await snapshotWeekTargets([studentId], { mode: "overwrite" });
 showToast("✅ Haftalık tekrarlayan hedef güncellendi!");
 await loadTeacherTargetHistory();
 }
  
 async function deleteRecurringTarget(studentId, activityKey) {
 if (!confirm("Bu tekrarlayan haftalık hedefi kaldırmak istiyor musun?")) return;
-await db.from("student_activity_targets").delete().eq("student_id", studentId).eq("activity_key", activityKey);
-await db.from("student_target_assignments").delete().eq("student_id", studentId).eq("activity_key", activityKey);
+await snapshotWeekTargets([studentId], { mode: "baseline" });
+const { error: delErr } = await db.from("student_activity_targets").delete().eq("student_id", studentId).eq("activity_key", activityKey);
+if (delErr) {
+  alert("Hedef kaldırılamadı: " + delErr.message);
+  return;
+}
+const { error: asgErr } = await db.from("student_target_assignments").delete().eq("student_id", studentId).eq("activity_key", activityKey);
+await snapshotWeekTargets([studentId], { mode: "overwrite" });
+if (asgErr) console.warn("[Hedef] atama geçmişi silinemedi:", asgErr.message);
 showToast("🗑️ Haftalık hedef kaldırıldı.");
 await loadTeacherTargetHistory();
 }
@@ -10293,8 +10704,12 @@ if (mode === "daily") {
     msg.textContent = "İptal edildi.";
     return;
   }
+  // Sıfırlamadan önce/sonra anlık kayıt: geçmiş haftalar eski hedefleri korur, sonraki haftalara taşınmaz.
+  const allStudentIds = (tumOgrenciListesi || []).map(s => s.id);
+  await snapshotWeekTargets(allStudentIds, { mode: "baseline" });
   await db.from("student_target_assignments").delete().not("id", "is", null);
   const { error } = await db.from("student_activity_targets").delete().not("id", "is", null);
+  if (!error) await snapshotWeekTargets(allStudentIds, { mode: "overwrite" });
   msg.textContent = error ? "Hata: " + error.message : "✅ Tüm haftalık hedefler sıfırlandı.";
 } else if (mode === "homeworks") {
   if (!confirm("Tüm ödevleri ve öğrenci gönderilerini silmek istediğine emin misin?")) {
