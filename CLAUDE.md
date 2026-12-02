@@ -1,0 +1,46 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Project
+
+"Gelişim Takip" — a Turkish-language PWA for tracking students' religious-education progress (daily activity tracker / "çetele", homework, memorization/"ezber", lessons, weekly targets, reports). Teachers and students log in to separate panels. Backend is Supabase (auth, Postgres with RLS, Storage bucket `ogrenci-dosyalari`). UI text, identifiers and code comments are largely Turkish; keep new code consistent with that.
+
+## Commands
+
+```bash
+npm start                    # static dev server (servor) with live reload
+npm test                     # all vitest tests (unit + integration)
+npm run test:unit            # vitest run tests/unit
+npm run test:integration     # vitest run tests/integration
+npx vitest run tests/unit/dates.test.js        # single file
+npx vitest run -t "getCurrentWeekBounds"       # single test by name
+npm run test:e2e             # Playwright (starts servor on :4173 itself)
+npx playwright test e2e/login.spec.mjs --project=chromium   # single E2E file
+npm run test:all             # vitest + playwright
+bash supabase/tests/run_local.sh   # RLS tests for migrations in local Docker (supabase/postgres image); never touches live DB
+```
+
+There is no build step and no linter. CI (`.github/workflows/tests.yml`, Node 24) runs unit, integration and E2E (Chromium only) on push to `main` and on PRs.
+
+## Architecture
+
+**The whole app is `index.html`** (~10k lines): HTML for all screens, CSS, and one large classic `<script>` with ~300 global functions and top-level `let`/`const` state. There are no modules or framework. `supabase-js` v2 is loaded from the jsDelivr CDN and the client is created as the global `db`.
+- `index.backup.html`, `page2.html`, `script.js`, `styles.css` are leftovers from the StackBlitz starter / an old backup — not used by the app.
+- `service-worker.js` caches the app shell (network-first for navigation; never caches cross-origin/Supabase or non-GET). Bump `CACHE_NAME` if shell-caching behavior must be invalidated.
+
+**Roles and screens.** Three top-level sections: `#login`, `#app` (teacher panel), `#ogrenciPaneli` (student panel). Role comes from `profiles.role` (`student` / `teacher` / `admin`). The hard-coded `ANA_OGRETMEN_ID` (main teacher, now `admin`) gets extra `mainOnly` pages and admin-only actions.
+
+**Navigation** is generated from `TEACHER_NAV_GROUPS` / `TEACHER_PAGE_ORDER` / `STUDENT_PAGE_ORDER` (single source for menu, breadcrumb and URL hash). Routes are hashes of the form `#o/<key>` (teacher) and `#s/<key>` (student), pushed with `history.pushState`.
+
+**Data.** Main tables: `students`, `profiles`, `activity_settings`, `daily_activity_logs`, `student_activity_targets`, `student_target_assignments`, `homeworks`, `homework_submissions`, `memory_records`, `memorization_items`, `lesson_materials`, `lesson_sessions`, `teacher_classes`, `class_students`. Some features also persist to `localStorage` under `gelisim_takip_*` keys (see the `*_STORAGE_KEY` constants near the top of the script).
+
+**Database changes** go in `supabase/migrations/YYYYMMDD_*.sql` and are applied manually to the live project (e.g. via Supabase MCP). Migrations are written to be idempotent and re-runnable, create backup tables first, and many must ship together with the matching `index.html` change (the header comment of each migration says so). `supabase/baseline/` holds a dump of the live schema used as the starting point for local RLS tests.
+
+## Testing
+
+All JS tests run against the **unmodified `index.html`** with an in-memory fake backend — no Supabase project or secrets needed:
+- `tests/fake-supabase.js` is a plain browser script that fakes the subset of supabase-js used by the app (query builder, auth, rpc, storage). It records every call in `__fakeDb.calls` and can queue failures. If the app starts using a new supabase-js method/filter, it must be added here.
+- **Vitest (unit + integration):** `tests/helpers/loadApp.js` loads `index.html` into jsdom, strips the CDN script, injects the fake, freezes the date to **Wed 2026-11-25 10:00 Europe/Berlin** (TZ set in `vitest.config.mjs`), and stubs `confirm`/`alert`/`prompt`/Notification/MediaRecorder. Tests access app globals via `app.call("fn", ...)`, `app.g("varName")`, `app.setVar(...)`. Seed data and logged-in helpers (`teacherApp`, `studentApp`, `baseSeed`) are in `tests/helpers/fixtures.js`. `APP_HTML=<path>` runs the suite against another copy of the page.
+- **Playwright (E2E):** `e2e/support/app.mjs` serves `tests/fake-supabase.js` in place of the CDN bundle, aborts any `supabase.co` traffic, freezes the clock to the same date, and blocks service workers. Projects: `chromium` (desktop) plus `mobile-iphone` / `mobile-small` which only run `mobile.spec.mjs`.
+- `tests/integration/known-bugs.test.js` uses `it.fails` for unfixed bugs: when you fix one, change `it.fails` to `it`.
