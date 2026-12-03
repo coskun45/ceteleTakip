@@ -29,14 +29,14 @@ test("teacher adds a student and sees them in the list", async ({ page }) => {
   expect(page.appErrors).toEqual([]);
 });
 
-test("admin creates a class and moves a student into it", async ({ page }) => {
+test("admin creates a class and adds a student to it (student stays in 5-A)", async ({ page }) => {
   await loginTeacher(page, ADMIN);
   await openTeacherPage(page, "siniflarim");
   await page.locator("#newClassName").fill("Hafızlık 1");
   await page.getByRole("button", { name: "➕ Yeni Sınıf Oluştur" }).click();
   await expect(page.locator("#classManageMsg")).toContainText('"Hafızlık 1" sınıfı oluşturuldu');
   const card = page.locator("#teacherClassesList .activity-item-card").filter({ has: page.locator("strong", { hasText: "Hafızlık 1" }) });
-  await card.locator("select").selectOption({ label: "Ali Yılmaz (şu an: 5-A)" });
+  await card.locator("select").selectOption({ label: "Ali Yılmaz (ayrıca: 5-A)" });
   await card.getByRole("button", { name: "+ Ekle" }).click();
   await expect(card).toContainText("1 Öğrenci");
   await expect(page.locator("#activeClassSummary")).toContainText('Aktif: "Hafızlık 1" (1 öğrenci)');

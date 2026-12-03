@@ -2914,8 +2914,6 @@ const ANA_OGRETMEN_ID = "40b5f596-62ce-42f8-a84a-f66f2043339e";
 const WEEKLY_TEMPLATE_STORAGE_KEY = "gelisim_takip_haftalik_sablon_v1";
 const LESSON_SESSIONS_STORAGE_KEY = "gelisim_takip_ders_katilim_v1";
 const MEMORIZATION_STORAGE_PREFIX = "gelisim_takip_ezber_v2_";
-const TEACHER_CLASSES_STORAGE_KEY = "gelisim_takip_siniflar_v1";
-const CLASS_MEMBERS_STORAGE_KEY = "gelisim_takip_sinif_uyeleri_v1";
 const REVISION_NOTES_STORAGE_KEY = "gelisim_takip_odev_duzeltme_v2";
 const MONTHLY_ARCHIVE_STORAGE_KEY = "gelisim_takip_aylik_arsiv_v1";
  
@@ -5211,30 +5209,9 @@ function getStudentUploadPrefix(studentId, kind) {
 return `s/${studentId}/${kind}`;
 }
 
-function getClassesStorageKey() {
-return `${TEACHER_CLASSES_STORAGE_KEY}_${aktifOgretmenUserId || "default"}`;
-}
- 
-function getMembersStorageKey() {
-return `${CLASS_MEMBERS_STORAGE_KEY}_${aktifOgretmenUserId || "default"}`;
-}
- 
-function readLocalClasses() {
-try {
-  const raw = localStorage.getItem(getClassesStorageKey());
-  const parsed = raw ? JSON.parse(raw) : [];
-  return Array.isArray(parsed) ? parsed : [];
-} catch (_) {
-  return [];
-}
-}
- 
-function writeLocalClasses(list) {
-try {
-  localStorage.setItem(getClassesStorageKey(), JSON.stringify(list || []));
-} catch (_) {}
-}
- 
+// Sınıflar ve sınıf üyelikleri cihazda (localStorage) TUTULMAZ: tek kaynak veritabanıdır.
+// (Eski sürüm üyelikleri önce cihaza yazıp veritabanı hatasını yok sayıyordu; o yüzden bazı
+// öğrenciler yalnızca o cihazda bir sınıfta görünüp sonra "kayboluyordu".)
 function normalizeMemberMap(rawMap) {
 const out = {};
 if (!rawMap || typeof rawMap !== "object") return out;
@@ -5248,22 +5225,6 @@ Object.entries(rawMap).forEach(([studentId, val]) => {
   }
 });
 return out;
-}
- 
-function readLocalClassMembers() {
-try {
-  const raw = localStorage.getItem(getMembersStorageKey());
-  const parsed = raw ? JSON.parse(raw) : {};
-  return normalizeMemberMap(parsed);
-} catch (_) {
-  return {};
-}
-}
- 
-function writeLocalClassMembers(map) {
-try {
-  localStorage.setItem(getMembersStorageKey(), JSON.stringify(normalizeMemberMap(map)));
-} catch (_) {}
 }
  
 function getStudentClassIds(studentId) {
@@ -5295,7 +5256,6 @@ if (aktifOgretmenUserId) {
   }
 }
 ogretmenSiniflari = dbClasses;
-writeLocalClasses(ogretmenSiniflari);
 
 const members = {};
 if (ogretmenSiniflari.length > 0) {
@@ -5319,7 +5279,6 @@ if (ogretmenSiniflari.length > 0) {
 }
 
 sinifUyelikHaritasi = normalizeMemberMap(members);
-writeLocalClassMembers(sinifUyelikHaritasi);
 
 // Öğrenci listesi RLS ile zaten süzülür; ek güvenlik olarak öğretmen için yalnızca yetkili
 // sınıflardaki öğrenciler tutulur (yönetici sınıfsız öğrencileri de görür).
@@ -5371,7 +5330,8 @@ if (topSelect) {
 }
  
 if (addStudentMulti) {
-  // Öğrenci tek bir sınıfa kayıtlıdır (veritabanında öğrenci başına tek üyelik).
+  // Kayıt sırasında öğrenci bir sınıfa eklenir; başka sınıflara "Sınıflarım" sayfasından eklenebilir
+  // (bir öğrenci birden çok sınıfta olabilir).
   // Öğretmen yalnızca yetkili olduğu sınıflardan birini seçebilir; yönetici sınıfsız da ekleyebilir.
   if (!ogretmenSiniflari.length) {
     addStudentMulti.innerHTML = isAdminUser()
@@ -5555,29 +5515,69 @@ await fetchTeacherClassesAndMembers();
 await refreshTeacherViewsForActiveClass();
 }
 
-// Öğrenci tek bir sınıfa kayıtlıdır: başka sınıfa eklemek = o sınıfa taşımak.
-// RLS: öğretmen yalnızca kendi sınıflarındaki öğrencileri kendi sınıfları arasında taşıyabilir.
+// Öğrenci birden çok sınıfta olabilir: "Ekle" öğrenciyi mevcut sınıflarından ÇIKARMADAN bu sınıfa ekler.
+// Kayıt sunucudaki RPC ile yapılır (yetki kontrolü RPC'de); ekran yalnızca veritabanından yeniden okunur,
+// böylece kaydedilemeyen bir üyelik asla "eklenmiş gibi" görünmez.
 async function addStudentToClass(studentId, classId) {
 if (!studentId || !classId) return { errorMsg: "Öğrenci veya sınıf seçilmedi." };
 const sid = String(studentId);
 const cid = String(classId);
 const msg = document.getElementById("classManageMsg");
-const oldClassIds = getStudentClassIds(sid).filter(x => String(x) !== cid);
 
-let errorMsg = null;
-// Taşıma sunucuda tek adımda yapılır (öğrenci tek sınıfta; önce silip sonra eklemek RLS'e takılır
-// ve öğrenciyi sınıfsız bırakabilirdi). Yetki kontrolü de RPC içindedir.
-if (oldClassIds.length || !getStudentClassIds(sid).some(x => String(x) === cid)) {
-  const res = await safeQuery(
-    () => db.rpc("teacher_move_student_class", { p_student_id: sid, p_class_id: cid }),
-    m => ({ errorMsg: m })
-  );
-  errorMsg = res?.errorMsg || null;
-}
-if (errorMsg && msg) msg.textContent = "⚠️ Öğrenci sınıfa eklenemedi: " + errorMsg;
+const res = await safeQuery(
+  () => db.rpc("teacher_add_student_to_class", { p_student_id: sid, p_class_id: cid }),
+  m => ({ errorMsg: m })
+);
+const errorMsg = res?.errorMsg || null;
 
 await fetchTeacherClassesAndMembers();
 await refreshTeacherViewsForActiveClass();
+if (msg) {
+  if (errorMsg) {
+    msg.textContent = "⚠️ Öğrenci sınıfa eklenemedi: " + errorMsg;
+  } else if (isStudentInClass(sid, cid)) {
+    const ogr = tumOgrenciListesi.find(s => String(s.id) === sid);
+    const cls = ogretmenSiniflari.find(c => String(c.id) === cid);
+    msg.textContent = `✅ ${ogr ? ogr.full_name : "Öğrenci"} "${cls ? cls.name : "sınıf"}" sınıfına eklendi ve kaydedildi.`;
+  } else {
+    msg.textContent = "⚠️ Öğrenci sınıfa eklenemedi: kayıt veritabanında bulunamadı. Lütfen tekrar deneyin.";
+  }
+}
+return { errorMsg };
+}
+
+// Öğrenciyi bir sınıftan diğerine TAŞIR: hedef sınıfa ekler ve yalnızca kaynak sınıftan çıkarır
+// (öğrencinin diğer sınıfları ve hiçbir öğrenci verisi etkilenmez).
+async function moveStudentToClass(studentId, fromClassId, toClassId) {
+if (!studentId || !fromClassId || !toClassId || String(fromClassId) === String(toClassId)) {
+  const m = document.getElementById("classManageMsg");
+  if (m) m.textContent = "Taşınacak sınıfı seçin.";
+  return { errorMsg: "Taşınacak sınıfı seçin." };
+}
+const sid = String(studentId);
+const from = String(fromClassId);
+const to = String(toClassId);
+const msg = document.getElementById("classManageMsg");
+const nameOf = cid => ogretmenSiniflari.find(c => String(c.id) === cid)?.name || "sınıf";
+const ogr = tumOgrenciListesi.find(s => String(s.id) === sid);
+if (typeof window.confirm === "function" &&
+    !window.confirm(`${ogr ? ogr.full_name : "Öğrenci"} "${nameOf(from)}" sınıfından çıkarılıp "${nameOf(to)}" sınıfına taşınacak. Devam edilsin mi?`)) {
+  return { errorMsg: null, cancelled: true };
+}
+
+const res = await safeQuery(
+  () => db.rpc("teacher_move_student_class", { p_student_id: sid, p_class_id: to, p_from_class_id: from }),
+  m => ({ errorMsg: m })
+);
+const errorMsg = res?.errorMsg || null;
+
+await fetchTeacherClassesAndMembers();
+await refreshTeacherViewsForActiveClass();
+if (msg) {
+  msg.textContent = errorMsg
+    ? "⚠️ Öğrenci taşınamadı: " + errorMsg
+    : `✅ ${ogr ? ogr.full_name : "Öğrenci"} "${nameOf(to)}" sınıfına taşındı.`;
+}
 return { errorMsg };
 }
 
@@ -5665,13 +5665,23 @@ box.innerHTML = ogretmenSiniflari.map(cls => {
                 .filter(cid => String(cid) !== String(cls.id))
                 .map(cid => ogretmenSiniflari.find(c => String(c.id) === String(cid))?.name)
                 .filter(Boolean);
+              const tasinabilirSiniflar = ogretmenSiniflari
+                .filter(c => String(c.id) !== String(cls.id) && !isStudentInClass(u.id, c.id));
               return `
                 <div class="attendance-row">
                   <span>
                     👤 <b>${escapeHTML(u.full_name)}</b> <small>(${escapeHTML(u.quran_level)})</small>
                     ${digerSiniflar.length ? `<br><small>Diğer sınıfları: <b>${escapeHTML(digerSiniflar.join(", "))}</b></small>` : ""}
                   </span>
-                  <button type="button" class="secondary" style="width:auto;margin:0;padding:5px 10px;font-size:12px;" onclick="removeStudentFromClass('${escapeHTML(u.id)}', '${escapeHTML(cls.id)}')">Bu Sınıftan Çıkar</button>
+                  <span style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+                    ${tasinabilirSiniflar.length ? `
+                      <select id="moveFrom_${escapeHTML(cls.id)}_${escapeHTML(u.id)}" aria-label="Taşınacak sınıf" style="width:auto;margin:0;padding:5px 8px;font-size:12px;">
+                        <option value="">Taşı…</option>
+                        ${tasinabilirSiniflar.map(c => `<option value="${escapeHTML(c.id)}">→ ${escapeHTML(c.name)}</option>`).join("")}
+                      </select>
+                      <button type="button" class="info" style="width:auto;margin:0;padding:5px 10px;font-size:12px;" onclick="moveSelectedStudent('${escapeHTML(u.id)}', '${escapeHTML(cls.id)}')">Taşı</button>` : ""}
+                    <button type="button" class="secondary" style="width:auto;margin:0;padding:5px 10px;font-size:12px;" onclick="removeStudentFromClass('${escapeHTML(u.id)}', '${escapeHTML(cls.id)}')">Bu Sınıftan Çıkar</button>
+                  </span>
                 </div>
               `;
             }).join("")
@@ -5680,13 +5690,13 @@ box.innerHTML = ogretmenSiniflari.map(cls => {
       </div>
  
       <div style="margin-top:8px;">
-        <label for="addToClass_${escapeHTML(cls.id)}" style="margin-top:4px;">Sınıfa Öğrenci Ekle / Taşı ${admin ? "" : "<small>(yalnızca sizin sınıflarınızdaki öğrenciler)</small>"}</label>
+        <label for="addToClass_${escapeHTML(cls.id)}" style="margin-top:4px;">Sınıfa Öğrenci Ekle <small>(öğrenci diğer sınıflarında da kalır)</small> ${admin ? "" : "<small>(yalnızca sizin sınıflarınızdaki öğrenciler)</small>"}</label>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <select id="addToClass_${escapeHTML(cls.id)}" style="flex:1;min-width:190px;margin:0;padding:9px 11px;">
             <option value="">Öğrenci seçin...</option>
             ${eklenebilirOgrenciler.map(s => {
               const mevcut = getStudentClassIds(s.id).map(cid => ogretmenSiniflari.find(c => String(c.id) === String(cid))?.name).filter(Boolean);
-              return `<option value="${escapeHTML(s.id)}">${escapeHTML(s.full_name)} (${mevcut.length ? "şu an: " + escapeHTML(mevcut.join(", ")) : "sınıfsız"})</option>`;
+              return `<option value="${escapeHTML(s.id)}">${escapeHTML(s.full_name)} (${mevcut.length ? "ayrıca: " + escapeHTML(mevcut.join(", ")) : "sınıfsız"})</option>`;
             }).join("")}
           </select>
           <button type="button" style="width:auto;margin:0;padding:9px 14px;" onclick="addSelectedStudentToClass('${escapeHTML(cls.id)}')">+ Ekle</button>
@@ -5709,6 +5719,16 @@ async function addSelectedStudentToClass(classId) {
 const sel = document.getElementById(`addToClass_${classId}`);
 if (!sel || !sel.value) return;
 await addStudentToClass(sel.value, classId);
+}
+
+async function moveSelectedStudent(studentId, fromClassId) {
+const sel = document.getElementById(`moveFrom_${fromClassId}_${studentId}`);
+if (!sel || !sel.value) {
+  const msg = document.getElementById("classManageMsg");
+  if (msg) msg.textContent = "Önce öğrencinin taşınacağı sınıfı seçin.";
+  return;
+}
+await moveStudentToClass(studentId, fromClassId, sel.value);
 }
  
 /* ==================== EZBER TAKİP ÇİZELGESİ & MATRİS ==================== */

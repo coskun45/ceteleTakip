@@ -192,6 +192,13 @@
           affected = rows.filter(r => this._matches(r));
         } else if (this.op === "insert") {
           const list = Array.isArray(this.payload) ? this.payload : [this.payload];
+          // Gerçek tablodaki UNIQUE (class_id, student_id) kısıtı.
+          const pairKey = r => String(r.class_id) + "|" + String(r.student_id);
+          if (this.tableName === "class_students" && (
+              list.some(p => rows.some(r => pairKey(r) === pairKey(p))) ||
+              new Set(list.map(pairKey)).size !== list.length)) {
+            return { data: null, error: { message: 'duplicate key value violates unique constraint "class_students_class_student_uniq"', code: "23505" }, count: null };
+          }
           list.forEach(p => {
             const row = Object.assign({ id: nextId(this.tableName), created_at: new Date().toISOString() }, clone(p));
             rows.push(row);
@@ -373,12 +380,31 @@
           }));
         return { data: clone(data), error: null };
       },
-      teacher_move_student_class(args, st, uid) {
+      // Öğrenciyi sınıfa ekler; diğer sınıf üyeliklerine dokunmaz (öğrenci birden çok sınıfta olabilir).
+      teacher_add_student_to_class(args, st, uid) {
         const scope = rlsScope(uid);
         const cid = String(args.p_class_id), sid = String(args.p_student_id);
         if (scope && (!scope.classIds.has(cid) || !scope.studentIds.has(sid))) return DENIED;
+        if (!table("teacher_classes").some(c => String(c.id) === cid)) return { data: null, error: { message: "Sınıf bulunamadı." } };
+        if (!table("students").some(s => String(s.id) === sid)) return { data: null, error: { message: "Öğrenci bulunamadı." } };
         const cs = table("class_students");
-        for (let i = cs.length - 1; i >= 0; i--) if (String(cs[i].student_id) === sid && String(cs[i].class_id) !== cid) cs.splice(i, 1);
+        if (!cs.some(m => String(m.student_id) === sid && String(m.class_id) === cid)) {
+          cs.push({ id: nextId("class_students"), class_id: cid, student_id: sid });
+        }
+        return { data: null, error: null };
+      },
+      // p_from_class_id verilirse yalnızca o sınıftan çıkarır; verilmezse (eski istemci) diğer tüm sınıflardan.
+      teacher_move_student_class(args, st, uid) {
+        const scope = rlsScope(uid);
+        const cid = String(args.p_class_id), sid = String(args.p_student_id);
+        const from = args.p_from_class_id == null ? null : String(args.p_from_class_id);
+        if (scope && (!scope.classIds.has(cid) || !scope.studentIds.has(sid))) return DENIED;
+        if (scope && from && !scope.classIds.has(from)) return DENIED;
+        const cs = table("class_students");
+        for (let i = cs.length - 1; i >= 0; i--) {
+          if (String(cs[i].student_id) !== sid || String(cs[i].class_id) === cid) continue;
+          if (from === null || String(cs[i].class_id) === from) cs.splice(i, 1);
+        }
         if (!cs.some(m => String(m.student_id) === sid && String(m.class_id) === cid)) {
           cs.push({ id: nextId("class_students"), class_id: cid, student_id: sid });
         }

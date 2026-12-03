@@ -327,25 +327,88 @@ describe("teacher classes (created and deleted by the admin only)", () => {
     app = await teacherApp({ user: MAIN_TEACHER, seed });
     await app.call("teacherTab", "siniflarim");
 
-    // Ali'yi 5-A'dan Hafızlık'a taşı (öğrenci tek sınıfta)
+    // Ali'yi Hafızlık'a ekle: 5-A'da da kalır (öğrenci birden çok sınıfta olabilir)
+    expect(Array.from(app.byId("addToClass_c1").options).map(o => o.textContent))
+      .toContain("Ali Yılmaz (ayrıca: 5-A)");
     app.set("addToClass_c1", "stu-ali");
     app.$$("#teacherClassesList button").filter(b => b.textContent.includes("+ Ekle"))[1].click();
     await app.flush();
-    expect(app.fake.rows("class_students").filter(r => r.student_id === "stu-ali").map(r => r.class_id)).toEqual(["c1"]);
+    expect(app.fake.rows("class_students").filter(r => r.student_id === "stu-ali").map(r => r.class_id).sort()).toEqual(["c1", "cls-5a"]);
+    expect(app.text("classManageMsg")).toBe('✅ Ali Yılmaz "Hafızlık" sınıfına eklendi ve kaydedildi.');
     expect(app.text("teacherClassesList")).toContain("1 Öğrenci");
+    expect(app.text("teacherClassesList")).toContain("2 Öğrenci"); // 5-A: Ali + Ayşe
+
+    // Ayşe'yi 5-A'dan Hafızlık'a TAŞI: yalnızca 5-A üyeliği değişir, Ali etkilenmez
+    app.set("moveFrom_cls-5a_stu-ayse", "c1");
+    app.$$("#teacherClassesList button").filter(b => b.textContent.trim() === "Taşı")
+      .find(b => b.getAttribute("onclick").includes("stu-ayse")).click();
+    await app.flush();
+    expect(app.fake.rows("class_students").filter(r => r.student_id === "stu-ayse").map(r => r.class_id)).toEqual(["c1"]);
+    expect(app.fake.rows("class_students").filter(r => r.student_id === "stu-ali").map(r => r.class_id).sort()).toEqual(["c1", "cls-5a"]);
+    expect(app.text("classManageMsg")).toBe('✅ Ayşe Kaya "Hafızlık" sınıfına taşındı.');
 
     app.set("activeTeacherClassSelect", "c1");
     await app.call("onActiveTeacherClassChange");
     await app.flush();
-    expect(app.$$(".student-mini-card").map(c => c.dataset.name)).toEqual(["Ali Yılmaz"]);
-    expect(app.text("activeClassSummary")).toBe('· Aktif: "Hafızlık" (1 öğrenci)');
+    expect(app.$$(".student-mini-card").map(c => c.dataset.name).sort()).toEqual(["Ali Yılmaz", "Ayşe Kaya"]);
+    expect(app.text("activeClassSummary")).toBe('· Aktif: "Hafızlık" (2 öğrenci)');
 
-    // "Bu Sınıftan Çıkar": Ali sınıfsız kalır
+    // "Bu Sınıftan Çıkar" (Hafızlık, Ali): yalnızca o üyelik silinir; Ali 5-A'da kalır, Ayşe etkilenmez
     app.$$("#teacherClassesList button").filter(b => b.textContent.includes("Bu Sınıftan Çıkar"))
-      .find(b => b.closest(".activity-item-card").querySelector("strong").textContent.includes("Hafızlık")).click();
+      .find(b => b.closest(".activity-item-card").querySelector("strong").textContent.includes("Hafızlık")
+        && b.getAttribute("onclick").includes("stu-ali")).click();
     await app.flush();
-    expect(app.fake.rows("class_students").filter(r => r.student_id === "stu-ali")).toEqual([]);
-    expect(app.text("students")).toBe("Seçili sınıf veya filtrede öğrenci bulunamadı.");
+    expect(app.fake.rows("class_students").filter(r => r.student_id === "stu-ali").map(r => r.class_id)).toEqual(["cls-5a"]);
+    expect(app.fake.rows("class_students").filter(r => r.student_id === "stu-ayse").map(r => r.class_id)).toEqual(["c1"]);
+    expect(app.$$(".student-mini-card").map(c => c.dataset.name)).toEqual(["Ayşe Kaya"]);
+  });
+
+  it("memberships survive a reload / another device: they come from the DB, not the browser", async () => {
+    const seed = baseSeed({ tables: { teacher_classes: [
+      { id: "cls-5a", teacher_id: MAIN_TEACHER.id, name: "5-A", created_at: "2026-01-01" },
+      { id: "c-sabir", teacher_id: MAIN_TEACHER.id, name: "Sabır Sınıfı", created_at: "2026-01-02" }
+    ] } });
+    app = await teacherApp({ user: MAIN_TEACHER, seed });
+    await app.call("addStudentToClass", "stu-ali", "c-sabir");
+    await app.call("addStudentToClass", "stu-ayse", "c-sabir");
+    const savedRows = app.fake.rows("class_students");
+    expect(savedRows.filter(r => r.class_id === "c-sabir").map(r => r.student_id).sort()).toEqual(["stu-ali", "stu-ayse"]);
+    // Üyelikler cihaza yazılmaz.
+    const keys = Object.keys(app.window.localStorage).filter(k => k.includes("sinif"));
+    expect(keys).toEqual([]);
+
+    // Yeni oturum / başka cihaz: boş localStorage, aynı veritabanı.
+    const seed2 = baseSeed({ tables: { teacher_classes: seed.tables.teacher_classes, class_students: savedRows } });
+    const app2 = await teacherApp({ user: MAIN_TEACHER, seed: seed2 });
+    expect(app2.call("getStudentsInClass", "c-sabir").map(s => s.full_name).sort()).toEqual(["Ali Yılmaz", "Ayşe Kaya"]);
+    expect(app2.call("getStudentsInClass", "cls-5a").map(s => s.full_name).sort()).toEqual(["Ali Yılmaz", "Ayşe Kaya"]);
+    app2.close?.();
+  });
+
+  it("a failed add shows an error and never shows the student in the class", async () => {
+    const seed = baseSeed({ tables: { teacher_classes: [
+      { id: "cls-5a", teacher_id: MAIN_TEACHER.id, name: "5-A", created_at: "2026-01-01" },
+      { id: "c-sukur", teacher_id: MAIN_TEACHER.id, name: "Şükür Sınıfı", created_at: "2026-01-02" }
+    ] } });
+    app = await teacherApp({ user: MAIN_TEACHER, seed });
+    app.fake.failNext("rpc:teacher_add_student_to_class", "network error", "rpc");
+    const res = await app.call("addStudentToClass", "stu-ali", "c-sukur");
+    expect(res.errorMsg).toBe("network error");
+    expect(app.text("classManageMsg")).toBe("⚠️ Öğrenci sınıfa eklenemedi: network error");
+    expect(app.call("getStudentsInClass", "c-sukur")).toEqual([]);
+    expect(app.fake.rows("class_students").filter(r => r.class_id === "c-sukur")).toEqual([]);
+  });
+
+  it("a cancelled move changes nothing", async () => {
+    const seed = baseSeed({ tables: { teacher_classes: [
+      { id: "cls-5a", teacher_id: MAIN_TEACHER.id, name: "5-A", created_at: "2026-01-01" },
+      { id: "c1", teacher_id: MAIN_TEACHER.id, name: "Hafızlık", created_at: "2026-01-02" }
+    ] } });
+    app = await teacherApp({ user: MAIN_TEACHER, seed, confirm: false });
+    const res = await app.call("moveStudentToClass", "stu-ali", "cls-5a", "c1");
+    expect(res.cancelled).toBe(true);
+    expect(app.fake.state.calls.some(c => c.type === "rpc" && c.fn === "teacher_move_student_class")).toBe(false);
+    expect(app.fake.rows("class_students").filter(r => r.student_id === "stu-ali").map(r => r.class_id)).toEqual(["cls-5a"]);
   });
 
   it("a teacher cannot pull a student from another class into their own", async () => {

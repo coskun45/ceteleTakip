@@ -35,4 +35,8 @@ echo "==> yeni migration'lar ikinci kez (tekrar çalıştırılabilirlik)"
 run supabase/migrations/20261206_homework_reviews.sql
 run supabase/migrations/20261207_app_branding.sql
 run supabase/tests/reviews_branding_rls.sql
+run supabase/migrations/20261208_class_students_multi_class.sql
+echo "==> 20261208 ikinci kez (tekrar çalıştırılabilirlik)"
+run supabase/migrations/20261208_class_students_multi_class.sql
+run supabase/tests/class_students_multi_rls.sql
 echo "TÜM RLS TESTLERİ GEÇTİ"

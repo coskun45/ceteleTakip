@@ -233,12 +233,24 @@ describe("review regressions", () => {
     return seed;
   };
 
-  it("a teacher moves a student between two of their own classes in one server step", async () => {
+  it("a teacher adds a student to a second own class without removing the first", async () => {
     app = await teacherApp({ seed: twoClassTeacherSeed() });
     const res = await app.call("addStudentToClass", "stu-ali", "c-6b");
     expect(res.errorMsg).toBe(null);
-    expect(app.fake.state.calls.filter(c => c.type === "rpc" && c.fn === "teacher_move_student_class").map(c => c.args))
+    expect(app.fake.state.calls.filter(c => c.type === "rpc" && c.fn === "teacher_add_student_to_class").map(c => c.args))
       .toEqual([{ p_student_id: "stu-ali", p_class_id: "c-6b" }]);
+    expect(app.fake.state.calls.some(c => c.type === "rpc" && c.fn === "teacher_move_student_class")).toBe(false);
+    expect(app.fake.rows("class_students").filter(r => r.student_id === "stu-ali").map(r => r.class_id).sort()).toEqual(["c-5a", "c-6b"]);
+    expect(app.g("sinifUyelikHaritasi")["stu-ali"].sort()).toEqual(["c-5a", "c-6b"]);
+    expect(cardNames()).toContain("Ali Yılmaz");
+  });
+
+  it("a teacher moves a student between two of their own classes in one server step", async () => {
+    app = await teacherApp({ seed: twoClassTeacherSeed() });
+    const res = await app.call("moveStudentToClass", "stu-ali", "c-5a", "c-6b");
+    expect(res.errorMsg).toBe(null);
+    expect(app.fake.state.calls.filter(c => c.type === "rpc" && c.fn === "teacher_move_student_class").map(c => c.args))
+      .toEqual([{ p_student_id: "stu-ali", p_class_id: "c-6b", p_from_class_id: "c-5a" }]);
     expect(app.fake.rows("class_students").filter(r => r.student_id === "stu-ali").map(r => r.class_id)).toEqual(["c-6b"]);
     expect(cardNames()).toContain("Ali Yılmaz"); // sınıfsız kalıp kaybolmaz
   });

@@ -28,30 +28,12 @@ describe("normalizeMemberMap", () => {
   });
 });
 
-describe("local class storage is scoped per teacher", () => {
-  it("uses 'default' scope without a logged-in teacher", () => {
-    expect(app.call("getClassesStorageKey")).toBe("gelisim_takip_siniflar_v1_default");
-    expect(app.call("getMembersStorageKey")).toBe("gelisim_takip_sinif_uyeleri_v1_default");
-  });
-
-  it("write/read classes round-trip and isolate teachers", () => {
-    app.setVar("aktifOgretmenUserId", "t1");
-    app.call("writeLocalClasses", [{ id: "c1", name: "A" }]);
-    expect(app.call("readLocalClasses")).toEqual([{ id: "c1", name: "A" }]);
-    app.setVar("aktifOgretmenUserId", "t2");
-    expect(app.call("readLocalClasses")).toEqual([]);
-  });
-
-  it("write/read members normalizes values", () => {
-    app.call("writeLocalClassMembers", { s1: "c1", s2: ["c1", "c2", "c2"] });
-    expect(app.call("readLocalClassMembers")).toEqual({ s1: ["c1"], s2: ["c1", "c2"] });
-  });
-
-  it("returns empty on corrupted storage", () => {
-    app.window.localStorage.setItem("gelisim_takip_siniflar_v1_default", "{oops");
-    app.window.localStorage.setItem("gelisim_takip_sinif_uyeleri_v1_default", "{oops");
-    expect(app.call("readLocalClasses")).toEqual([]);
-    expect(app.call("readLocalClassMembers")).toEqual({});
+describe("classes and memberships are never cached on the device", () => {
+  it("has no localStorage read/write helpers for classes or memberships (DB is the only source)", () => {
+    ["getClassesStorageKey", "getMembersStorageKey", "readLocalClasses", "writeLocalClasses",
+     "readLocalClassMembers", "writeLocalClassMembers"].forEach(fn => {
+      expect(typeof app.window[fn]).toBe("undefined");
+    });
   });
 });
 
