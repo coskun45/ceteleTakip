@@ -10,8 +10,8 @@
 <meta name="theme-color" content="#16a34a">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<link id="dynamicFavicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%2316a34a'/><circle cx='50' cy='50' r='26' fill='%23ffffff'/><path d='M38 51l8 8 16-18' fill='none' stroke='%2316a34a' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/></svg>">
-<link id="dynamicAppleIcon" rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%2316a34a'/><circle cx='50' cy='50' r='26' fill='%23ffffff'/><path d='M38 51l8 8 16-18' fill='none' stroke='%2316a34a' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<link id="dynamicFavicon" rel="icon" type="image/png" sizes="32x32" href="icon-32.png">
+<link id="dynamicAppleIcon" rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
  
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
@@ -2047,6 +2047,51 @@ button, [role="button"], a, label, select, input { touch-action: manipulation; }
 @keyframes mSheetUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
 @keyframes mFade { from { opacity: 0; } to { opacity: 1; } }
 
+/* ---------- Ödev değerlendirme: medya ekleri + geçmiş ---------- */
+.review-media-box { background: #f8fafc; }
+.review-media-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0; }
+.review-pick-btn { display: inline-flex; align-items: center; gap: 6px; margin: 0; padding: 9px 12px; min-height: 44px; border-radius: 10px; border: 1px solid var(--border); background: #fff; font-weight: 700; font-size: 13.5px; cursor: pointer; }
+.review-pick-btn:hover { border-color: var(--primary, #16a34a); }
+.review-pick-btn:focus-within { outline: 3px solid rgba(22,163,74,.35); outline-offset: 2px; }
+.review-pick-btn input[type=file] { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; pointer-events: none; }
+.review-media-error { color: #b91c1c; font-size: 13px; font-weight: 600; white-space: pre-line; }
+.review-media-error:empty { display: none; }
+.review-media-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; margin-top: 6px; }
+.review-media-grid:empty { display: none; }
+.review-media-item { position: relative; border: 1px solid var(--border); border-radius: 10px; background: #fff; padding: 4px; }
+.review-media-item img, .review-media-item video { display: block; width: 100%; height: 100px; object-fit: cover; border-radius: 8px; background: #0f172a; }
+.review-media-item .rm-meta { display: block; font-size: 11.5px; color: var(--muted); margin-top: 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.review-media-item .rm-remove { position: absolute; top: 6px; right: 6px; width: 30px; height: 30px; min-height: 0; margin: 0; padding: 0; border-radius: 50%; background: rgba(15,23,42,.75); color: #fff; font-size: 15px; line-height: 30px; }
+.review-upload-progress { margin: 6px 0; }
+.review-upload-row { display: grid; grid-template-columns: minmax(0, 1fr) 52px; gap: 8px; align-items: center; font-size: 12.5px; margin: 4px 0; }
+.review-upload-row progress { width: 100%; height: 10px; grid-column: 1 / -1; }
+.review-upload-row.is-error { color: #b91c1c; font-weight: 700; }
+.review-history { margin-top: 8px; }
+.review-latest { border-left: 4px solid var(--primary, #16a34a); padding-left: 10px; }
+.review-history > summary { cursor: pointer; font-weight: 700; font-size: 13.5px; padding: 6px 0; }
+.review-media-thumbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 6px; }
+
+/* ---------- Uygulama simgesi ayarı ---------- */
+.icon-editor { display: grid; gap: 14px; }
+.icon-crop-wrap { position: relative; width: 280px; max-width: 100%; aspect-ratio: 1; border-radius: 16px; overflow: hidden; background: repeating-conic-gradient(#e2e8f0 0 25%, #fff 0 50%) 0 0 / 20px 20px; touch-action: none; cursor: grab; border: 1px solid var(--border); }
+.icon-crop-wrap canvas { width: 100%; height: 100%; display: block; }
+.icon-crop-wrap::after { content: ""; position: absolute; inset: 10%; border: 2px dashed rgba(255,255,255,.9); border-radius: 22%; box-shadow: 0 0 0 1px rgba(15,23,42,.35); pointer-events: none; }
+#appIconBg { width: 88px; height: 44px; padding: 4px; cursor: pointer; }
+.icon-previews { display: flex; flex-wrap: wrap; gap: 14px; }
+.icon-preview-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: 14px; padding: 10px; min-width: 150px; }
+.icon-preview-card h4 { margin: 0 0 8px; font-size: 13px; }
+.phone-home { display: grid; grid-template-columns: repeat(4, 52px); gap: 10px 12px; padding: 12px; border-radius: 16px; background: linear-gradient(160deg, #1e3a8a, #0f766e); }
+.phone-home.is-tablet { grid-template-columns: repeat(6, 52px); }
+.phone-app { display: grid; justify-items: center; gap: 3px; color: #fff; font-size: 9.5px; text-align: center; line-height: 1.1; }
+.phone-app .ico { width: 48px; height: 48px; border-radius: 12px; background: rgba(255,255,255,.25); display: grid; place-items: center; font-size: 22px; overflow: hidden; }
+.phone-app .ico img { width: 100%; height: 100%; object-fit: cover; }
+.phone-home.is-android .phone-app .ico { border-radius: 50%; }
+.phone-home.is-ios .phone-app .ico { border-radius: 22%; }
+.tab-preview { display: flex; align-items: center; gap: 8px; background: #fff; border: 1px solid var(--border); border-radius: 10px 10px 0 0; padding: 8px 12px; font-size: 13px; max-width: 220px; }
+.tab-preview img { width: 16px; height: 16px; }
+.icon-update-banner { position: fixed; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 2000; background: #0f172a; color: #fff; border-radius: 14px; padding: 12px 14px; display: flex; gap: 10px; align-items: flex-start; box-shadow: 0 10px 30px rgba(0,0,0,.25); font-size: 14px; }
+.icon-update-banner button { width: auto; margin: 0; flex: none; }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }
@@ -2151,26 +2196,8 @@ button, [role="button"], a, label, select, input { touch-action: manipulation; }
  
   <!-- SİMGE VE TELEFON BİLDİRİM AYARLARI -->
   <div class="card" id="simgeBildirimBolumu" style="display:none;">
-    <h2>🎨 Uygulama Simgesi & Telefon Bildirim Ayarları</h2>
-    <p><small>Uygulama simgesini emoji veya kendi seçtiğin görsel/fotoğraf dosyasıyla değiştirebilirsin. Tüm kullanıcı ekranlarında yansıması için cihaz/PWA simge dosyalarıyla birlikte kullanılır.</small></p>
- 
-    <div class="two-col-grid">
-      <div>
-        <label for="customIconEmoji">Simge Emojisi (Örn: 🚀, 📚, 🌟, 🎯)</label>
-        <input id="customIconEmoji" placeholder="🚀">
-        <button type="button" onclick="saveEmojiAppIcon()">✅ Emoji Simgesini Uygula</button>
-      </div>
-      <div>
-        <label for="customIconFile">Veya Kendi Simge Görselini Seç (PNG/JPG/SVG)</label>
-        <input id="customIconFile" type="file" accept="image/*" onchange="handleCustomIconFileUpload(this)">
-        <button type="button" class="secondary" onclick="resetAppIconToDefault()">↩️ Varsayılan Simgeye Dön</button>
-      </div>
-    </div>
-    <p id="iconChangeMsg"></p>
- 
-    <hr style="border:0;border-top:1px solid var(--border);margin:16px 0;">
- 
-    <h3>🔔 Telefon / Cihaz Bildirimleri</h3>
+    <h2>🔔 Telefon / Cihaz Bildirimleri</h2>
+    <p><small>Bu ayar yalnızca bu cihaz için geçerlidir. Uygulama simgesini yönetici <b>⚙️ Uygulama Ayarları</b> sayfasından değiştirir.</small></p>
     <p><small id="pushPermissionStatus">Bildirim durumu kontrol ediliyor...</small></p>
     <div class="audio-row">
       <button type="button" class="info" onclick="requestDeviceNotificationPermission()">📲 Telefon / Tarayıcı Bildirim İzni Ver</button>
@@ -2178,6 +2205,69 @@ button, [role="button"], a, label, select, input { touch-action: manipulation; }
     </div>
   </div>
  
+  <!-- UYGULAMA AYARLARI → UYGULAMA SİMGESİ (yalnızca yönetici) -->
+  <div class="card" id="uygulamaAyarBolumu" style="display:none;">
+    <h2>⚙️ Uygulama Ayarları → Uygulama Simgesi</h2>
+    <p><small>Telefon ve tablet ana ekranında, tarayıcı sekmesinde ve uygulamanın üst kısmında görünen simge. Değişiklik <b>tüm kullanıcılar</b> için geçerlidir.</small></p>
+    <div class="icon-editor">
+      <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;">
+        <img id="currentAppIconImg" src="icon-192.png" alt="Mevcut uygulama simgesi" width="88" height="88" style="border-radius:22%;border:1px solid var(--border);">
+        <div>
+          <b>Mevcut simge</b><br>
+          <small id="currentAppIconInfo">Varsayılan simge</small>
+        </div>
+      </div>
+      <div>
+        <div class="review-media-actions">
+          <label class="review-pick-btn">🖼️ Görsel Seç<input type="file" id="appIconFileInput" accept="image/*" onchange="loadAppIconSource(this)"></label>
+          <label class="review-pick-btn">📷 Fotoğraf Çek<input type="file" accept="image/*" capture="environment" onchange="loadAppIconSource(this)"></label>
+        </div>
+        <small>PNG, JPG veya WEBP; en fazla 10 MB. En iyi sonuç için kare ve en az 512×512 piksel bir görsel seçin.</small>
+        <div id="appIconError" class="review-media-error" role="alert"></div>
+      </div>
+      <div id="appIconEditorBox" style="display:none;">
+        <div style="display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start;">
+          <div>
+            <div class="icon-crop-wrap" id="appIconCropWrap" aria-label="Simge kırpma alanı: sürükleyerek konumlandırın">
+              <canvas id="appIconCropCanvas" width="512" height="512"></canvas>
+            </div>
+            <small>Sürükleyerek konumlandırın. Kesikli çizginin dışı bazı Android telefonlarda kırpılabilir.</small>
+          </div>
+          <div style="min-width:220px;flex:1;">
+            <label for="appIconZoom">🔍 Yakınlaştır</label>
+            <input type="range" id="appIconZoom" min="1" max="4" step="0.01" value="1" oninput="appIconEditorChanged()">
+            <label for="appIconPadding">↔️ Kenar boşluğu</label>
+            <input type="range" id="appIconPadding" min="0" max="30" step="1" value="0" oninput="appIconEditorChanged()">
+            <label for="appIconBg">🎨 Arka plan rengi</label>
+            <input type="color" id="appIconBg" value="#16a34a" oninput="appIconEditorChanged()">
+          </div>
+        </div>
+        <h3>Önizleme</h3>
+        <div class="icon-previews">
+          <div class="icon-preview-card"><h4>🤖 Android</h4><div class="phone-home is-android" data-icon-preview></div></div>
+          <div class="icon-preview-card"><h4>🍎 iPhone</h4><div class="phone-home is-ios" data-icon-preview></div></div>
+          <div class="icon-preview-card"><h4>📱 Tablet</h4><div class="phone-home is-ios is-tablet" data-icon-preview></div></div>
+          <div class="icon-preview-card"><h4>🌐 Tarayıcı sekmesi</h4><div class="tab-preview"><img id="appIconTabPreview" alt=""><span>Gelişim Takip</span></div></div>
+        </div>
+        <div class="audio-row">
+          <button type="button" id="appIconSaveBtn" onclick="saveAppIcon()">💾 Kaydet</button>
+          <button type="button" class="secondary" onclick="cancelAppIconEdit()">Vazgeç</button>
+        </div>
+      </div>
+      <div><button type="button" class="warn" onclick="resetAppIconToDefault()">↩️ Varsayılan Simgeye Dön</button></div>
+      <p id="iconChangeMsg" aria-live="polite"></p>
+      <div class="notif-box">
+        <b>ℹ️ Cihazlarda güncelleme</b>
+        <ul style="margin:6px 0 0;padding-left:18px;">
+          <li><b>Tarayıcı sekmesi ve uygulama içindeki logo:</b> uygulama bir sonraki açılışta yeni simgeyi gösterir.</li>
+          <li><b>Android (Chrome):</b> ana ekrandaki simge Chrome tarafından genellikle 1 gün içinde kendiliğinden güncellenir; Chrome bazen kullanıcıdan onay ister. Güncellenmezse uygulama kaldırılıp yeniden eklenmelidir.</li>
+          <li><b>iPhone / iPad:</b> Apple, ana ekrana eklenmiş simgeyi sonradan güncellemez. Yeni simge için ana ekrandaki simge silinip Safari → Paylaş → <b>Ana Ekrana Ekle</b> ile yeniden eklenmelidir. Uygulama bu kullanıcılara bunu bir kez hatırlatır.</li>
+          <li>Samsung Internet ve Firefox kısayolları da güncellenmeyebilir; yeniden ekleme gerekir.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
   <!-- SINIF OLUŞTURMA & YÖNETİMİ -->
   <div class="card" id="sinifYonetimiBolumu" style="display:none;">
     <h2>🏫 Sınıflarım</h2>
@@ -2827,7 +2917,6 @@ const MEMORIZATION_STORAGE_PREFIX = "gelisim_takip_ezber_v2_";
 const TEACHER_CLASSES_STORAGE_KEY = "gelisim_takip_siniflar_v1";
 const CLASS_MEMBERS_STORAGE_KEY = "gelisim_takip_sinif_uyeleri_v1";
 const REVISION_NOTES_STORAGE_KEY = "gelisim_takip_odev_duzeltme_v2";
-const CUSTOM_APP_ICON_KEY = "gelisim_takip_custom_icon_v1";
 const MONTHLY_ARCHIVE_STORAGE_KEY = "gelisim_takip_aylik_arsiv_v1";
  
 // Menü, breadcrumb ve URL hash bu listelerden üretilir (tek kaynak).
@@ -2853,7 +2942,8 @@ const TEACHER_PAGE_ORDER = [
 { key: "dersnotlari", label: "📖 Ders Notları", group: "takip", focusId: "dersNotuBaslik" },
 { key: "raporlar", label: "📊 Raporlar", group: "takip", focusId: "classOverview" },
 { key: "puanlar", label: "⭐ Puan Ayarları", group: "ayar", focusId: "dynamicActivitySettingsList", mainOnly: true },
-{ key: "simge", label: "🎨 Simge & Bildirim", group: "ayar", focusId: "customIconEmoji" },
+{ key: "uygulamaayar", label: "⚙️ Uygulama Ayarları", group: "ayar", focusId: "appIconFileInput", mainOnly: true },
+{ key: "simge", label: "🔔 Bildirimler", group: "ayar", focusId: "pushPermissionStatus" },
 { key: "ogretmenekle", label: "👩‍🏫 Öğretmenler", group: "ayar", focusId: "teacherName", mainOnly: true },
 { key: "sifirlama", label: "🧹 Sıfırla", group: "ayar", focusId: "resetMessage", danger: true, mainOnly: true }
 ];
@@ -2889,82 +2979,389 @@ toastTimer = setTimeout(() => {
 }, 2800);
 }
  
-/* ==================== UYGULAMA SİMGESİ & TELEFON BİLDİRİMLERİ ==================== */
-function renderIconToElements(iconConfig) {
-const badge = document.getElementById("headerAppIconBadge");
-const fav = document.getElementById("dynamicFavicon");
-const appleIcon = document.getElementById("dynamicAppleIcon");
-const emojiInput = document.getElementById("customIconEmoji");
- 
-if (iconConfig?.type === "image" && iconConfig.src) {
-  if (badge) badge.innerHTML = `<img src="${escapeHTML(iconConfig.src)}" alt="Simge">`;
-  if (fav) fav.href = iconConfig.src;
-  if (appleIcon) appleIcon.href = iconConfig.src;
-} else {
-  const em = (iconConfig?.emoji || "🚀").trim() || "🚀";
-  if (badge) badge.textContent = em;
-  if (emojiInput && document.activeElement !== emojiInput) emojiInput.value = em;
-  const svgHref = `data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%230f766e'/><text y='.68em' x='50%' text-anchor='middle' font-size='56'>${encodeURIComponent(em)}</text></svg>`;
-  if (fav) fav.href = svgHref;
-  if (appleIcon) appleIcon.href = svgHref;
+/* ==================== UYGULAMA SİMGESİ (merkezi) & TELEFON BİLDİRİMLERİ ==================== */
+// Simge merkezi ayardır: app_branding tablosu (supabase/migrations/20261207_app_branding.sql) + public
+// 'app-assets' bucket'ı. Ana ekran simgesi manifest'ten gelir: Netlify /manifest.json isteğini
+// supabase/functions/app-manifest'e yönlendirir; o da app_branding'e göre simgeleri döner.
+// Her kayıtta dosyalar yeni klasöre yazılır ve URL'ye ?v=<sürüm> eklenir: eski önbellek yeni simgeyi engellemez.
+const APP_ASSETS_BUCKET = "app-assets";
+const APP_ICON_CACHE_KEY = "gelisim_takip_app_icon_v2";
+const APP_ICON_SEEN_KEY = "gelisim_takip_app_icon_seen_v2";
+const LEGACY_APP_ICON_KEY = "gelisim_takip_custom_icon_v1"; // eski, yalnızca cihaz bazlı ayar (artık kullanılmıyor)
+const APP_ICON_OUTPUTS = [
+  { key: "512", size: 512 },
+  { key: "192", size: 192 },
+  { key: "180", size: 180, opaque: true }, // iOS saydamlığı siyaha çevirir: arka plan her zaman dolu
+  { key: "32", size: 32 },
+  { key: "maskable512", size: 512, maskable: true, opaque: true }
+];
+const APP_ICON_SOURCE_MAX_BYTES = 10 * 1024 * 1024;
+const MASKABLE_SAFE_INSET_PCT = 22; // (1 - 0.8/√2) / 2 ≈ %21,7
+const DEFAULT_APP_ICON_BG = "#16a34a";
+
+let appBranding = null;
+let appIconEditor = null;
+
+// Önceki simge dosyalarını siler (yeni simge kaydedildikten sonra; başarısızlık önemsizdir).
+async function removeOldAppIconFiles(oldBranding, keepPaths = {}) {
+  const keep = new Set(Object.values(keepPaths || {}));
+  const old = Object.values(oldBranding?.icon_paths || {}).filter(p => p && !keep.has(p));
+  if (!old.length) return;
+  try { await db.storage.from(APP_ASSETS_BUCKET).remove(old); } catch (_) {}
+} // { img, zoom, offX, offY, padding, bg }
+
+function appIconPublicUrl(path, version) {
+  const base = db.storage.from(APP_ASSETS_BUCKET).getPublicUrl(path)?.data?.publicUrl || "";
+  return base ? `${base}${base.includes("?") ? "&" : "?"}v=${encodeURIComponent(version || 0)}` : "";
 }
+
+function appIconUrls(branding) {
+  const paths = branding?.icon_paths;
+  if (paths && paths["192"] && paths["180"] && paths["32"]) {
+    const v = branding.icon_version || 0;
+    return {
+      custom: true,
+      favicon: appIconPublicUrl(paths["32"], v),
+      apple: appIconPublicUrl(paths["180"], v),
+      header: appIconPublicUrl(paths["192"], v),
+      large: appIconPublicUrl(paths["512"] || paths["192"], v)
+    };
+  }
+  return { custom: false, favicon: "icon-32.png", apple: "apple-touch-icon.png", header: "", large: "icon-192.png" };
 }
- 
+
+function applyAppIconToPage(branding) {
+  const urls = appIconUrls(branding);
+  const fav = document.getElementById("dynamicFavicon");
+  const apple = document.getElementById("dynamicAppleIcon");
+  const badge = document.getElementById("headerAppIconBadge");
+  if (fav) { fav.type = "image/png"; fav.href = urls.favicon; }
+  if (apple) apple.href = urls.apple;
+  if (badge) {
+    if (urls.header) badge.innerHTML = `<img src="${escapeHTML(urls.header)}" alt="Gelişim Takip simgesi">`;
+    else badge.textContent = "🚀";
+  }
+  const cur = document.getElementById("currentAppIconImg");
+  if (cur) cur.src = urls.large;
+  const info = document.getElementById("currentAppIconInfo");
+  if (info) {
+    info.textContent = urls.custom
+      ? `Özel simge (sürüm ${branding.icon_version}${branding.updated_at ? ", " + formatDateTR(String(branding.updated_at).slice(0, 10)) : ""})`
+      : "Varsayılan simge";
+  }
+}
+
+// Açılışta ağ beklemeden son bilinen simgeyi göster.
 function applySavedAppIcon() {
-let saved = null;
-try {
-  const raw = localStorage.getItem(CUSTOM_APP_ICON_KEY);
-  if (raw) saved = JSON.parse(raw);
-} catch (_) {}
- 
-renderIconToElements(saved);
-updateNotificationPermissionUI();
+  try { localStorage.removeItem(LEGACY_APP_ICON_KEY); } catch (_) {}
+  let cached = null;
+  try { cached = JSON.parse(localStorage.getItem(APP_ICON_CACHE_KEY) || "null"); } catch (_) {}
+  appBranding = cached;
+  applyAppIconToPage(cached);
+  updateNotificationPermissionUI();
 }
- 
-function saveEmojiAppIcon() {
-const em = (document.getElementById("customIconEmoji")?.value || "🚀").trim() || "🚀";
-const cfg = { type: "emoji", emoji: em };
-try {
-  localStorage.setItem(CUSTOM_APP_ICON_KEY, JSON.stringify(cfg));
-} catch (_) {}
-renderIconToElements(cfg);
-const msg = document.getElementById("iconChangeMsg");
-if (msg) msg.textContent = `✅ Uygulama simgesi "${em}" olarak güncellendi.`;
-showToast(`🎨 Uygulama simgesi "${em}" olarak değiştirildi.`);
-}
- 
-function handleCustomIconFileUpload(inputEl) {
-const file = inputEl?.files?.[0];
-if (!file) return;
-if (file.size > 2 * 1024 * 1024) {
-  showToast("⚠️ Lütfen 2 MB'den küçük bir simge görseli seçin.");
-  return;
-}
-const reader = new FileReader();
-reader.onload = () => {
-  const dataUrl = String(reader.result || "");
-  if (!dataUrl) return;
-  const cfg = { type: "image", src: dataUrl };
+
+async function refreshAppBranding() {
+  let res;
   try {
-    localStorage.setItem(CUSTOM_APP_ICON_KEY, JSON.stringify(cfg));
+    res = await db.from("app_branding").select("icon_version, icon_paths, bg_color, updated_at").eq("id", 1).maybeSingle();
+  } catch (_) { return appBranding; }
+  if (res?.error || !res?.data) return appBranding; // tablo yok / ağ hatası: son bilinen simge kalır
+  appBranding = res.data;
+  try { localStorage.setItem(APP_ICON_CACHE_KEY, JSON.stringify(res.data)); } catch (_) {}
+  applyAppIconToPage(res.data);
+  maybeShowIconUpdateNotice(res.data);
+  return res.data;
+}
+
+function isRunningAsInstalledApp() {
+  try {
+    if (window.navigator.standalone === true) return true;
+    return !!(window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
+  } catch (_) { return false; }
+}
+
+function isAppleMobileDevice() {
+  const ua = navigator.userAgent || "";
+  return /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/i.test(ua) && (navigator.maxTouchPoints || 0) > 1);
+}
+
+// Ana ekrana eklenmiş uygulamada simge değiştiyse bir kez bilgi ver (iOS simgeyi kendisi güncellemez).
+function maybeShowIconUpdateNotice(branding) {
+  const version = Number(branding?.icon_version) || 0;
+  let seen = null;
+  try { seen = localStorage.getItem(APP_ICON_SEEN_KEY); } catch (_) {}
+  // Tarayıcı sekmesinde (henüz kurulmamış) ya da ilk açılışta: kullanıcı ana ekrana eklerse simgeyi zaten
+  // güncel haliyle ekler. "Görülen sürüm" yalnızca kurulu uygulamada sürüm değişince geride kalır.
+  if (seen === null || !isRunningAsInstalledApp()) {
+    try { localStorage.setItem(APP_ICON_SEEN_KEY, String(version)); } catch (_) {}
+    return;
+  }
+  if (Number(seen) >= version) return;
+  if (document.getElementById("iconUpdateBanner")) return;
+  const text = isAppleMobileDevice()
+    ? "Uygulama simgesi değişti. iPhone/iPad'de yeni simgeyi görmek için ana ekrandaki simgeyi silip Safari'de Paylaş → “Ana Ekrana Ekle” ile yeniden ekleyin."
+    : "Uygulama simgesi değişti. Ana ekrandaki simge genellikle 1 gün içinde kendiliğinden güncellenir (telefon onay isteyebilir). Güncellenmezse uygulamayı ana ekrandan kaldırıp yeniden ekleyin.";
+  const bar = document.createElement("div");
+  bar.id = "iconUpdateBanner";
+  bar.className = "icon-update-banner";
+  bar.setAttribute("role", "status");
+  const span = document.createElement("span");
+  span.textContent = "🎨 " + text;
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "secondary";
+  btn.textContent = "Tamam";
+  btn.onclick = () => {
+    try { localStorage.setItem(APP_ICON_SEEN_KEY, String(version)); } catch (_) {}
+    bar.remove();
+  };
+  bar.appendChild(span);
+  bar.appendChild(btn);
+  document.body.appendChild(bar);
+}
+
+function setAppIconError(text) {
+  const el = document.getElementById("appIconError");
+  if (el) el.textContent = text || "";
+}
+
+async function loadAppIconSource(inputEl) {
+  const file = inputEl?.files?.[0];
+  if (inputEl) inputEl.value = "";
+  if (!file) return;
+  setAppIconError("");
+  if (!/^image\/(png|jpeg|webp)$/i.test(file.type || "")) {
+    setAppIconError("Lütfen PNG, JPG veya WEBP bir görsel seçin. (iPhone'da HEIC ise: Ayarlar → Kamera → Biçimler → “En Uyumlu”.)");
+    return;
+  }
+  if (file.size > APP_ICON_SOURCE_MAX_BYTES) {
+    setAppIconError(`Görsel çok büyük (${formatBytesTR(file.size)}). En fazla 10 MB seçin.`);
+    return;
+  }
+  const url = trackBlobUrl(file);
+  const img = new Image();
+  try {
+    await new Promise((resolve, reject) => { img.onload = resolve; img.onerror = reject; img.src = url; });
+  } catch (_) {
+    revokeTrackedUrl(url);
+    setAppIconError("Görsel açılamadı. Başka bir dosya deneyin.");
+    return;
+  }
+  const srcW = img.naturalWidth || img.width, srcH = img.naturalHeight || img.height;
+  if (srcW < 192 || srcH < 192) {
+    revokeTrackedUrl(url);
+    setAppIconError(`Görsel çok küçük (${srcW}×${srcH}). En az 192×192 piksel bir görsel seçin.`);
+    return;
+  }
+  if (appIconEditor?.url) revokeTrackedUrl(appIconEditor.url);
+  appIconEditor = { img, url, zoom: 1, offX: 0, offY: 0, padding: 0, bg: appBranding?.bg_color || DEFAULT_APP_ICON_BG };
+  const zoomEl = document.getElementById("appIconZoom");
+  const padEl = document.getElementById("appIconPadding");
+  const bgEl = document.getElementById("appIconBg");
+  if (zoomEl) zoomEl.value = "1";
+  if (padEl) padEl.value = "0";
+  if (bgEl) bgEl.value = appIconEditor.bg;
+  const box = document.getElementById("appIconEditorBox");
+  if (box) box.style.display = "block";
+  bindAppIconCropDrag();
+  drawAppIconEditor();
+}
+
+function appIconEditorChanged() {
+  if (!appIconEditor) return;
+  appIconEditor.zoom = Math.min(4, Math.max(1, Number(document.getElementById("appIconZoom")?.value) || 1));
+  appIconEditor.padding = Math.min(30, Math.max(0, Number(document.getElementById("appIconPadding")?.value) || 0));
+  const bg = document.getElementById("appIconBg")?.value || DEFAULT_APP_ICON_BG;
+  appIconEditor.bg = /^#[0-9a-f]{6}$/i.test(bg) ? bg : DEFAULT_APP_ICON_BG;
+  drawAppIconEditor();
+}
+
+// Görselin kare içindeki yerleşimi. Saf hesap (test edilebilir): kapsama (cover) + yakınlaştırma + kaydırma.
+// padding: kenar boşluğu yüzdesi. Maskable simgede Android'in güvenli alanı çapı %80 olan bir dairedir;
+// bu dairenin içine sığan kare her kenardan ~%22 içeridedir, içerik oraya yerleştirilir.
+function computeAppIconLayout(imgW, imgH, size, opts = {}) {
+  const padPct = Math.max(Number(opts.padding) || 0, opts.maskable ? MASKABLE_SAFE_INSET_PCT : 0) / 100;
+  const inset = size * padPct;
+  const area = size - inset * 2;
+  const scale = Math.max(area / imgW, area / imgH) * (Number(opts.zoom) || 1);
+  const w = imgW * scale;
+  const h = imgH * scale;
+  const maxX = Math.max(0, (w - area) / 2);
+  const maxY = Math.max(0, (h - area) / 2);
+  const offX = Math.max(-1, Math.min(1, Number(opts.offX) || 0));
+  const offY = Math.max(-1, Math.min(1, Number(opts.offY) || 0));
+  return {
+    inset, area,
+    x: inset + (area - w) / 2 + offX * maxX,
+    y: inset + (area - h) / 2 + offY * maxY,
+    w, h
+  };
+}
+
+function drawAppIconTo(canvas, size, opts = {}) {
+  const ed = appIconEditor;
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext && canvas.getContext("2d");
+  if (!ctx || !ed) return false;
+  ctx.clearRect(0, 0, size, size);
+  const padded = ed.padding > 0 || opts.maskable;
+  if (opts.opaque || padded) {
+    ctx.fillStyle = ed.bg || DEFAULT_APP_ICON_BG;
+    ctx.fillRect(0, 0, size, size);
+  }
+  const L = computeAppIconLayout(ed.img.naturalWidth || ed.img.width, ed.img.naturalHeight || ed.img.height, size,
+    { zoom: ed.zoom, offX: ed.offX, offY: ed.offY, padding: ed.padding, maskable: opts.maskable });
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(L.inset, L.inset, L.area, L.area);
+  ctx.clip();
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(ed.img, L.x, L.y, L.w, L.h);
+  ctx.restore();
+  return true;
+}
+
+function drawAppIconEditor() {
+  const canvas = document.getElementById("appIconCropCanvas");
+  if (!canvas || !appIconEditor) return;
+  if (!drawAppIconTo(canvas, 512, { opaque: false })) {
+    setAppIconError("Bu tarayıcı simge düzenlemeyi desteklemiyor. Güncel Chrome veya Safari kullanın.");
+    return;
+  }
+  let previewUrl = "";
+  try {
+    const small = document.createElement("canvas");
+    drawAppIconTo(small, 192, { opaque: true });
+    previewUrl = small.toDataURL("image/png");
   } catch (_) {}
-  renderIconToElements(cfg);
+  renderAppIconPreviews(previewUrl);
+}
+
+function renderAppIconPreviews(iconUrl) {
+  const others = [["💬", "Mesajlar"], ["▶️", "Video"], ["📷", "Kamera"], ["🗺️", "Harita"], ["📅", "Takvim"], ["🎵", "Müzik"], ["☀️", "Hava"]];
+  document.querySelectorAll("[data-icon-preview]").forEach(home => {
+    const count = home.classList.contains("is-tablet") ? 11 : 7;
+    const tiles = [];
+    for (let i = 0; i < count; i++) {
+      const o = others[i % others.length];
+      tiles.push(`<div class="phone-app"><span class="ico">${o[0]}</span><span>${o[1]}</span></div>`);
+      if (i === 2) tiles.push(`<div class="phone-app"><span class="ico"><img src="${escapeHTML(iconUrl)}" alt="Yeni simge"></span><span>Gelişim Takip</span></div>`);
+    }
+    home.innerHTML = tiles.join("");
+  });
+  const tab = document.getElementById("appIconTabPreview");
+  if (tab) tab.src = iconUrl;
+}
+
+function bindAppIconCropDrag() {
+  const wrap = document.getElementById("appIconCropWrap");
+  if (!wrap || wrap.dataset.dragBound) return;
+  wrap.dataset.dragBound = "1";
+  let start = null;
+  wrap.addEventListener("pointerdown", e => {
+    if (!appIconEditor) return;
+    start = { x: e.clientX, y: e.clientY, offX: appIconEditor.offX, offY: appIconEditor.offY };
+    try { wrap.setPointerCapture(e.pointerId); } catch (_) {}
+  });
+  wrap.addEventListener("pointermove", e => {
+    if (!start || !appIconEditor) return;
+    const rect = wrap.getBoundingClientRect();
+    const ed = appIconEditor;
+    const L = computeAppIconLayout(ed.img.naturalWidth || ed.img.width, ed.img.naturalHeight || ed.img.height, rect.width || 280,
+      { zoom: ed.zoom, padding: ed.padding });
+    const maxX = Math.max(1, (L.w - L.area) / 2);
+    const maxY = Math.max(1, (L.h - L.area) / 2);
+    ed.offX = Math.max(-1, Math.min(1, start.offX + (e.clientX - start.x) / maxX));
+    ed.offY = Math.max(-1, Math.min(1, start.offY + (e.clientY - start.y) / maxY));
+    drawAppIconEditor();
+  });
+  const end = () => { start = null; };
+  wrap.addEventListener("pointerup", end);
+  wrap.addEventListener("pointercancel", end);
+}
+
+function cancelAppIconEdit() {
+  if (appIconEditor?.url) revokeTrackedUrl(appIconEditor.url);
+  appIconEditor = null;
+  const box = document.getElementById("appIconEditorBox");
+  if (box) box.style.display = "none";
+  setAppIconError("");
+}
+
+// Kırpılmış görselden ana ekran / favicon için gereken bütün PNG boyutlarını üretir.
+async function renderAppIconPngs() {
+  const out = {};
+  for (const o of APP_ICON_OUTPUTS) {
+    const canvas = document.createElement("canvas");
+    if (!drawAppIconTo(canvas, o.size, o)) throw new Error("Simge oluşturulamadı (tarayıcı desteklemiyor).");
+    const blob = await new Promise(res => canvas.toBlob(res, "image/png"));
+    if (!blob) throw new Error("Simge oluşturulamadı.");
+    out[o.key] = blob;
+  }
+  return out;
+}
+
+async function saveAppIcon() {
+  if (!isAdminUser()) { alert("Uygulama simgesini yalnızca yönetici değiştirebilir."); return; }
+  if (!appIconEditor) { setAppIconError("Önce bir görsel seçin."); return; }
+  const btn = document.getElementById("appIconSaveBtn");
+  if (btn?.disabled) return;
+  if (btn) { btn.disabled = true; btn.textContent = "Kaydediliyor…"; }
+  const uploaded = [];
+  try {
+    let pngs;
+    try { pngs = await renderAppIconPngs(); } catch (err) { setAppIconError(err.message); return; }
+    const folder = `icons/${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+    const paths = {};
+    for (const o of APP_ICON_OUTPUTS) {
+      const path = `${folder}/icon-${o.key === "maskable512" ? "maskable-512" : o.key}.png`;
+      const { error } = await db.storage.from(APP_ASSETS_BUCKET).upload(path, pngs[o.key], { contentType: "image/png", upsert: false, cacheControl: "31536000" });
+      if (error) {
+        if (uploaded.length) { try { await db.storage.from(APP_ASSETS_BUCKET).remove(uploaded); } catch (_) {} }
+        setAppIconError("Simge yüklenemedi: " + friendlyUploadError(error.message, error.statusCode || error.status));
+        return;
+      }
+      uploaded.push(path);
+      paths[o.key] = path;
+    }
+    const { data: version, error } = await db.rpc("admin_set_app_icon", { p_icon_paths: paths, p_bg_color: appIconEditor.bg || null });
+    if (error) {
+      try { await db.storage.from(APP_ASSETS_BUCKET).remove(uploaded); } catch (_) {}
+      setAppIconError("Simge kaydedilemedi: " + error.message);
+      return;
+    }
+    // Yöneticinin kendi cihazında "simge değişti" uyarısı çıkmasın (bilgi aşağıda zaten yazıyor).
+    try { if (version != null) localStorage.setItem(APP_ICON_SEEN_KEY, String(version)); } catch (_) {}
+    const previous = appBranding;
+    cancelAppIconEdit();
+    await refreshAppBranding();
+    await removeOldAppIconFiles(previous, paths);
+    const msg = document.getElementById("iconChangeMsg");
+    if (msg) msg.textContent = "✅ Yeni simge kaydedildi. Tarayıcı sekmesi ve uygulama logosu hemen güncellenir; ana ekran simgeleri için aşağıdaki bilgiye bakın.";
+    showToast("🎨 Uygulama simgesi güncellendi.");
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = "💾 Kaydet"; }
+  }
+}
+
+async function resetAppIconToDefault() {
+  if (!isAdminUser()) { alert("Uygulama simgesini yalnızca yönetici değiştirebilir."); return; }
+  if (!confirm("Uygulama simgesi tüm kullanıcılar için varsayılana dönsün mü?")) return;
+  const { data: version, error } = await db.rpc("admin_set_app_icon", { p_icon_paths: null, p_bg_color: null });
+  if (error) { setAppIconError("Varsayılana dönülemedi: " + error.message); return; }
+  try { if (version != null) localStorage.setItem(APP_ICON_SEEN_KEY, String(version)); } catch (_) {}
+  const previous = appBranding;
+  cancelAppIconEdit();
+  await refreshAppBranding();
+  await removeOldAppIconFiles(previous);
   const msg = document.getElementById("iconChangeMsg");
-  if (msg) msg.textContent = "✅ Seçtiğin görsel uygulama simgesi olarak kaydedildi.";
-  showToast("🎨 Özel uygulama simgesi uygulandı!");
-};
-reader.readAsDataURL(file);
+  if (msg) msg.textContent = "✅ Varsayılan simgeye dönüldü.";
+  showToast("↩️ Varsayılan uygulama simgesine dönüldü.");
 }
- 
-function resetAppIconToDefault() {
-try {
-  localStorage.removeItem(CUSTOM_APP_ICON_KEY);
-} catch (_) {}
-renderIconToElements({ type: "emoji", emoji: "🚀" });
-const msg = document.getElementById("iconChangeMsg");
-if (msg) msg.textContent = "✅ Varsayılan 🚀 simgesine dönüldü.";
-}
- 
+
 function updateNotificationPermissionUI() {
 const statusEl = document.getElementById("pushPermissionStatus");
 if (!statusEl) return;
@@ -3426,13 +3823,19 @@ if (!reviewAudioBlobsByScope.has(scopeKey)) {
 return reviewAudioBlobsByScope.get(scopeKey);
 }
  
+// Aynı teslimin değerlendirme formu hem öğrenci kartında hem Ödevler sayfasında bulunabilir (gizli olan
+// DOM'da kalır): aynı id'li bütün kopyalar güncellenir, yoksa ilk (gizli) kopya güncellenip görünen boş kalır.
+function scopeElements(prefix, scopeKey) {
+return Array.from(document.querySelectorAll(`[id="${prefix}${String(scopeKey).replace(/["\\]/g, "")}"]`));
+}
+
 function renderReviewRecorderUI(scopeKey) {
-const containerId = `reviewAudioList_${scopeKey}`;
-const statusId = `reviewAudioStatus_${scopeKey}`;
-const box = document.getElementById(containerId);
-const statusEl = document.getElementById(statusId);
+scopeElements("reviewAudioStatus_", scopeKey).forEach(statusEl => renderReviewRecorderStatus(scopeKey, statusEl));
+scopeElements("reviewAudioList_", scopeKey).forEach(box => renderReviewRecorderList(scopeKey, box));
+}
+
+function renderReviewRecorderStatus(scopeKey, statusEl) {
 const list = getReviewAudioList(scopeKey);
- 
 if (statusEl) {
   if (reviewAudioRecorder && reviewAudioRecorder.state === "recording" && activeReviewScopeKey === scopeKey) {
     statusEl.textContent = "🔴 Kayıt alınıyor... Bitirmek için 'Kaydı Durdur'a basın.";
@@ -3442,7 +3845,10 @@ if (statusEl) {
     statusEl.textContent = "Henüz öğretmen ses kaydı alınmadı.";
   }
 }
- 
+}
+
+function renderReviewRecorderList(scopeKey, box) {
+const list = getReviewAudioList(scopeKey);
 if (!box) return;
 box.querySelectorAll("audio").forEach(a => {
   if (a.src && a.src.startsWith("blob:")) revokeTrackedUrl(a.src);
@@ -3564,7 +3970,7 @@ function renderAudioBlobList(containerId, blobsArray, labelPrefix) {
 
  
 function buildReviewRecorderBlockHTML(scopeKey) {
-return (
+return buildReviewMediaPickerHTML(scopeKey) + (
   `<div class="eval-fields-box" style="background:#f0f9ff;border-color:#bae6fd;">` +
     `<label style="margin-top:0;">🎙️ Öğretmen Sesli Geri Bildirim Kaydı</label>` +
     `<div class="audio-row">` +
@@ -3573,7 +3979,8 @@ return (
     `</div>` +
     `<div id="reviewAudioStatus_${escapeHTML(scopeKey)}"><small>Henüz öğretmen ses kaydı alınmadı.</small></div>` +
     `<div id="reviewAudioList_${escapeHTML(scopeKey)}"></div>` +
-  `</div>`
+  `</div>` +
+  `<div id="reviewUploadProgress_${escapeHTML(scopeKey)}" class="review-upload-progress" aria-live="polite"></div>`
 );
 }
  
@@ -3630,6 +4037,528 @@ list.length = 0;
 renderReviewRecorderUI(scopeKey);
 }
  
+/* ==================== ÖDEV DEĞERLENDİRME: FOTOĞRAF / VİDEO / SES + GEÇMİŞ ==================== */
+// Sınırlar tek yerde. Sunucu tarafı aynı sınırları teacher_submit_homework_review RPC'sinde de uygular
+// (supabase/migrations/20261206_homework_reviews.sql). Video sınırı Supabase ücretsiz planına göre 50 MB.
+const REVIEW_MEDIA_LIMITS = {
+  image: {
+    label: "Fotoğraf", maxCount: 10, maxBytes: 15 * 1024 * 1024,
+    types: ["image/jpeg", "image/png", "image/webp", "image/gif", "image/heic", "image/heif"],
+    exts: ["jpg", "jpeg", "png", "webp", "gif", "heic", "heif"]
+  },
+  video: {
+    label: "Video", maxCount: 3, maxBytes: 50 * 1024 * 1024,
+    types: ["video/mp4", "video/quicktime", "video/webm", "video/3gpp", "video/x-m4v"],
+    exts: ["mp4", "mov", "webm", "3gp", "m4v"]
+  },
+  audio: { label: "Ses kaydı", maxCount: 5, maxBytes: 20 * 1024 * 1024 }
+};
+// Bu boyutun üstündeki fotoğraflar gönderilmeden önce küçültülür (kenar en fazla 1920 px).
+const REVIEW_IMAGE_DOWNSCALE_BYTES = 1.5 * 1024 * 1024;
+const REVIEW_IMAGE_MAX_EDGE = 1920;
+// Bu boyutun üstündeki dosyalar ilerleme göstergeli (XHR) yolla yüklenir.
+const PROGRESS_UPLOAD_MIN_BYTES = 2 * 1024 * 1024;
+
+const reviewMediaDrafts = new Map(); // scopeKey -> [{ id, kind, blob, name, type, size }]
+const reviewSubmitBusy = new Set();
+let reviewMediaSeq = 0;
+
+function formatBytesTR(bytes) {
+  const n = Number(bytes) || 0;
+  if (n >= 1024 * 1024) return (n / (1024 * 1024)).toFixed(n >= 10 * 1024 * 1024 ? 0 : 1).replace(".", ",") + " MB";
+  if (n >= 1024) return Math.round(n / 1024) + " KB";
+  return n + " B";
+}
+
+function getReviewMediaDraft(scopeKey) {
+  if (!reviewMediaDrafts.has(scopeKey)) reviewMediaDrafts.set(scopeKey, []);
+  return reviewMediaDrafts.get(scopeKey);
+}
+
+function fileExtOf(name) {
+  const m = /\.([a-z0-9]+)$/i.exec(String(name || ""));
+  return m ? m[1].toLowerCase() : "";
+}
+
+// Dosyanın türünü (image/video) MIME'a, MIME yoksa uzantıya göre belirler; uygun değilse null.
+function detectReviewMediaKind(file) {
+  const mime = String(file?.type || "").toLowerCase();
+  const ext = fileExtOf(file?.name);
+  for (const kind of ["image", "video"]) {
+    const lim = REVIEW_MEDIA_LIMITS[kind];
+    if (mime && lim.types.includes(mime)) return kind;
+    if ((!mime || mime === "application/octet-stream") && lim.exts.includes(ext)) return kind;
+  }
+  return null;
+}
+
+// Hata yoksa "" döner; varsa öğretmene gösterilecek Türkçe açıklama.
+function validateReviewMediaFile(kind, file, currentCount) {
+  const lim = REVIEW_MEDIA_LIMITS[kind];
+  if (!lim) return "Desteklenmeyen dosya.";
+  const name = file?.name || lim.label;
+  if (kind !== "audio") {
+    const detected = detectReviewMediaKind(file);
+    if (detected !== kind) {
+      return kind === "image"
+        ? `“${name}” bir fotoğraf değil. JPG, PNG, WEBP, GIF veya HEIC seçin.`
+        : `“${name}” bir video değil. MP4, MOV veya WEBM seçin.`;
+    }
+  }
+  if (!file || !file.size) return `“${name}” boş görünüyor.`;
+  if (file.size > lim.maxBytes) {
+    return `${lim.label} ${formatBytesTR(lim.maxBytes)}'tan büyük (${formatBytesTR(file.size)}): “${name}”.` +
+      (kind === "video" ? " Daha kısa bir video seçin veya telefonda kaliteyi düşürün." : "");
+  }
+  if (currentCount >= lim.maxCount) {
+    return `En fazla ${lim.maxCount} ${lim.label.toLowerCase()} eklenebilir.`;
+  }
+  return "";
+}
+
+const MIME_BY_EXT = { jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", webp: "image/webp", gif: "image/gif",
+  heic: "image/heic", heif: "image/heif", mp4: "video/mp4", m4v: "video/x-m4v", mov: "video/quicktime", webm: "video/webm", "3gp": "video/3gpp" };
+function guessMimeType(file) {
+  const t = String(file?.type || "").toLowerCase();
+  if (t && t !== "application/octet-stream") return t;
+  return MIME_BY_EXT[fileExtOf(file?.name)] || t;
+}
+function isHeicFile(file) {
+  return /^image\/hei[cf]/.test(guessMimeType(file));
+}
+
+// Fotoğrafı JPEG'e çevirir (en uzun kenar en fazla 1920 px). Tarayıcı okuyamazsa null döner.
+async function convertImageToJpeg(file) {
+  try {
+    if (typeof createImageBitmap !== "function") return null;
+    const bmp = await createImageBitmap(file);
+    const scale = Math.min(1, REVIEW_IMAGE_MAX_EDGE / Math.max(bmp.width, bmp.height));
+    const w = Math.max(1, Math.round(bmp.width * scale));
+    const h = Math.max(1, Math.round(bmp.height * scale));
+    const canvas = document.createElement("canvas");
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return file;
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, w, h);
+    ctx.drawImage(bmp, 0, 0, w, h);
+    if (typeof bmp.close === "function") bmp.close();
+    const blob = await new Promise(res => canvas.toBlob(res, "image/jpeg", 0.85));
+    if (!blob) return null;
+    const newName = String(file.name || "foto").replace(/\.[a-z0-9]+$/i, "") + ".jpg";
+    return typeof File === "function" ? new File([blob], newName, { type: "image/jpeg" }) : blob;
+  } catch (_) {
+    return null;
+  }
+}
+
+// Büyük fotoğrafı küçültür; küçültülemezse (eski tarayıcı) dosyayı aynen döner.
+async function downscaleImageIfNeeded(file) {
+  if (!file || file.size <= REVIEW_IMAGE_DOWNSCALE_BYTES) return file;
+  if (!/^image\/(jpeg|png|webp)$/i.test(guessMimeType(file))) return file;
+  const jpg = await convertImageToJpeg(file);
+  return jpg && jpg.size < file.size ? jpg : file;
+}
+
+// HEIC (iPhone) çoğu tarayıcıda (Android/Windows Chrome) görüntülenemez: öğrenci boş resim görmesin diye
+// yüklemeden önce JPEG'e çevrilir; çevrilemezse dosya reddedilir.
+async function prepareReviewImage(file) {
+  if (isHeicFile(file)) {
+    const jpg = await convertImageToJpeg(file);
+    if (!jpg) return { error: `“${file.name}” HEIC biçiminde ve bu tarayıcıda JPG'ye çevrilemedi. iPhone'da Ayarlar → Kamera → Biçimler → “En Uyumlu”yu seçin veya fotoğrafı JPG olarak paylaşın.` };
+    return { file: jpg };
+  }
+  return { file: await downscaleImageIfNeeded(file) };
+}
+
+function buildReviewMediaPickerHTML(scopeKey) {
+  const sk = escapeHTML(scopeKey);
+  const pick = (label, kind, attrs) =>
+    `<label class="review-pick-btn">${label}<input type="file" ${attrs} onchange="addReviewMediaFiles('${sk}', '${kind}', this)"></label>`;
+  return (
+    `<div class="eval-fields-box review-media-box">` +
+      `<label style="margin-top:0;">📎 Fotoğraf / Video ile Geri Bildirim</label>` +
+      `<div class="review-media-actions">` +
+        pick("📷 Fotoğraf Çek", "image", `accept="image/*" capture="environment"`) +
+        pick("🖼️ Galeriden Fotoğraf", "image", `accept="image/*" multiple`) +
+        pick("🎥 Video Çek", "video", `accept="video/*" capture="environment"`) +
+        pick("📁 Video Seç", "video", `accept="video/*" multiple`) +
+      `</div>` +
+      `<small>En fazla ${REVIEW_MEDIA_LIMITS.image.maxCount} fotoğraf (her biri ${formatBytesTR(REVIEW_MEDIA_LIMITS.image.maxBytes)}) ve ` +
+      `${REVIEW_MEDIA_LIMITS.video.maxCount} video (her biri ${formatBytesTR(REVIEW_MEDIA_LIMITS.video.maxBytes)}). Gönderilmeden önce ✕ ile kaldırabilirsiniz.</small>` +
+      `<div id="reviewMediaError_${sk}" class="review-media-error" role="alert"></div>` +
+      `<div id="reviewMediaList_${sk}" class="review-media-grid"></div>` +
+    `</div>`
+  );
+}
+
+async function addReviewMediaFiles(scopeKey, kind, inputEl) {
+  const files = Array.from(inputEl?.files || []);
+  if (inputEl) inputEl.value = "";
+  if (!files.length) return;
+  const draft = getReviewMediaDraft(scopeKey);
+  const errors = [];
+  for (const original of files) {
+    const count = draft.filter(d => d.kind === kind).length;
+    const err = validateReviewMediaFile(kind, original, count);
+    if (err) { errors.push(err); continue; }
+    let file = original;
+    if (kind === "image") {
+      const prepared = await prepareReviewImage(original);
+      if (prepared.error) { errors.push(prepared.error); continue; }
+      file = prepared.file;
+    }
+    draft.push({
+      id: "m" + (++reviewMediaSeq),
+      kind,
+      blob: file,
+      name: file.name || original.name || (kind === "image" ? "foto.jpg" : "video.mp4"),
+      type: guessMimeType(file) || guessMimeType(original),
+      size: file.size
+    });
+  }
+  setReviewMediaError(scopeKey, errors.join("\n"));
+  if (errors.length) showToast("⚠️ " + errors[0]);
+  renderReviewMediaDraft(scopeKey);
+}
+
+function setReviewMediaError(scopeKey, text) {
+  scopeElements("reviewMediaError_", scopeKey).forEach(el => { el.textContent = text || ""; });
+}
+
+function removeReviewMediaItem(scopeKey, itemId) {
+  const draft = getReviewMediaDraft(scopeKey);
+  const idx = draft.findIndex(d => d.id === itemId);
+  if (idx >= 0) draft.splice(idx, 1);
+  setReviewMediaError(scopeKey, "");
+  renderReviewMediaDraft(scopeKey);
+}
+
+function clearReviewMediaDraft(scopeKey) {
+  reviewMediaDrafts.delete(scopeKey);
+  renderReviewMediaDraft(scopeKey);
+  setReviewMediaError(scopeKey, "");
+}
+
+function renderReviewMediaDraft(scopeKey) {
+  scopeElements("reviewMediaList_", scopeKey).forEach(box => renderReviewMediaDraftInto(scopeKey, box));
+}
+
+function renderReviewMediaDraftInto(scopeKey, box) {
+  box.querySelectorAll("img, video").forEach(el => {
+    if (el.src && el.src.startsWith("blob:")) revokeTrackedUrl(el.src);
+  });
+  box.innerHTML = "";
+  getReviewMediaDraft(scopeKey).forEach(item => {
+    const card = document.createElement("div");
+    card.className = "review-media-item";
+    card.dataset.kind = item.kind;
+    let url = "";
+    try { url = trackBlobUrl(item.blob); } catch (_) {}
+    if (item.kind === "image") {
+      const img = document.createElement("img");
+      img.alt = item.name;
+      if (url) img.src = url;
+      card.appendChild(img);
+    } else {
+      const vid = document.createElement("video");
+      vid.controls = true;
+      vid.preload = "metadata";
+      vid.playsInline = true;
+      vid.muted = true;
+      if (url) vid.src = url;
+      card.appendChild(vid);
+    }
+    const meta = document.createElement("span");
+    meta.className = "rm-meta";
+    meta.textContent = `${item.kind === "image" ? "🖼️" : "🎬"} ${item.name} · ${formatBytesTR(item.size)}`;
+    card.appendChild(meta);
+    const del = document.createElement("button");
+    del.type = "button";
+    del.className = "rm-remove";
+    del.textContent = "✕";
+    del.setAttribute("aria-label", `${item.name} dosyasını kaldır`);
+    del.onclick = () => removeReviewMediaItem(scopeKey, item.id);
+    card.appendChild(del);
+    box.appendChild(card);
+  });
+}
+
+// Storage'a yükler. Büyük dosyalarda XHR ile ilerleme bildirir (supabase-js upload ilerleme vermez).
+// onProgress(0..1). Hata durumunda anlaşılır Türkçe mesajla Error fırlatır.
+async function uploadFileWithProgress(path, blob, contentType, onProgress) {
+  const report = p => { try { if (typeof onProgress === "function") onProgress(p); } catch (_) {} };
+  const useXhr = typeof XMLHttpRequest === "function" && blob && blob.size >= PROGRESS_UPLOAD_MIN_BYTES;
+  if (!useXhr) {
+    report(0);
+    const { error } = await db.storage.from(STORAGE_BUCKET).upload(path, blob, { contentType, upsert: false });
+    if (error) throw new Error(friendlyUploadError(error.message, error.statusCode || error.status));
+    report(1);
+    return { path };
+  }
+  const { data } = await db.auth.getSession();
+  const token = data?.session?.access_token;
+  if (!token) throw new Error("Oturum süresi dolmuş. Lütfen yeniden giriş yapın.");
+  const encodedPath = String(path).split("/").map(encodeURIComponent).join("/");
+  const url = `${SUPABASE_URL}/storage/v1/object/${encodeURIComponent(STORAGE_BUCKET)}/${encodedPath}`;
+  await new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open("POST", url, true);
+    xhr.setRequestHeader("Authorization", "Bearer " + token);
+    xhr.setRequestHeader("apikey", SUPABASE_KEY);
+    xhr.setRequestHeader("x-upsert", "false");
+    xhr.setRequestHeader("Content-Type", contentType || "application/octet-stream");
+    xhr.setRequestHeader("cache-control", "max-age=3600");
+    if (xhr.upload) {
+      xhr.upload.onprogress = e => { if (e.lengthComputable && e.total) report(e.loaded / e.total); };
+    }
+    xhr.onload = () => {
+      if (xhr.status >= 200 && xhr.status < 300) { report(1); resolve(); return; }
+      let msg = "";
+      try { const j = JSON.parse(xhr.responseText || "{}"); msg = j.message || j.error || ""; } catch (_) {}
+      reject(new Error(friendlyUploadError(msg || ("HTTP " + xhr.status), xhr.status)));
+    };
+    xhr.onerror = () => reject(new Error(friendlyUploadError("network", 0)));
+    xhr.ontimeout = () => reject(new Error(friendlyUploadError("timeout", 0)));
+    xhr.send(blob);
+  });
+  return { path };
+}
+
+function friendlyUploadError(message, status) {
+  const m = String(message || "");
+  const s = Number(status) || 0;
+  if (s === 413 || /exceeded the maximum|payload too large|too large/i.test(m)) {
+    return "Dosya sunucunun kabul ettiği boyuttan büyük (en fazla 50 MB).";
+  }
+  if (/mime|content type|not supported/i.test(m) || s === 415) return "Bu dosya türü kabul edilmiyor.";
+  if (s === 401 || s === 403 || /permission|denied|unauthori|row-level security|policy/i.test(m)) {
+    return "Bu öğrenci için dosya yükleme yetkiniz yok.";
+  }
+  if (/network|failed to fetch|timeout|load failed/i.test(m) || s === 0) {
+    return "İnternet bağlantısı kesildi veya çok yavaş. Bağlantınızı kontrol edip tekrar deneyin.";
+  }
+  return m || "Bilinmeyen hata.";
+}
+
+function renderReviewUploadProgress(scopeKey, rows) {
+  const html = (rows || []).map(r => {
+    const pct = Math.round((r.progress || 0) * 100);
+    const icon = r.kind === "image" ? "🖼️" : r.kind === "video" ? "🎬" : "🎙️";
+    const status = r.error ? "❌" : (pct >= 100 ? "✅" : pct + "%");
+    return `<div class="review-upload-row${r.error ? " is-error" : ""}">` +
+      `<span>${icon} ${escapeHTML(r.name)} <small>(${escapeHTML(formatBytesTR(r.size))})</small>${r.error ? " — " + escapeHTML(r.error) : ""}</span>` +
+      `<span style="text-align:right;">${status}</span>` +
+      `<progress max="100" value="${pct}" aria-label="${escapeHTML(r.name)} yükleniyor"></progress>` +
+    `</div>`;
+  }).join("");
+  scopeElements("reviewUploadProgress_", scopeKey).forEach(box => { box.innerHTML = html; });
+}
+
+function newReviewUuid() {
+  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") return crypto.randomUUID();
+  const b = new Uint8Array(16);
+  if (typeof crypto !== "undefined" && crypto.getRandomValues) crypto.getRandomValues(b);
+  else for (let i = 0; i < 16; i++) b[i] = Math.floor(Math.random() * 256);
+  b[6] = (b[6] & 0x0f) | 0x40;
+  b[8] = (b[8] & 0x3f) | 0x80;
+  const h = Array.from(b, x => x.toString(16).padStart(2, "0")).join("");
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
+}
+
+function isMissingRpcError(error) {
+  const m = String(error?.message || "") + " " + String(error?.code || "");
+  return /PGRST202|could not find the function|function .* does not exist/i.test(m);
+}
+
+// Bir değerlendirmeyi (Onayla / Düzeltilecek) bütün ekleriyle tek seferde kaydeder.
+// 1) Dosyalar s/<öğrenci>/odev_degerlendirme/<review_id>/ altına yüklenir (ilerleme gösterilir),
+// 2) teacher_submit_homework_review RPC'si değerlendirmeyi + dosya kayıtlarını ekleyip teslimin durumunu günceller,
+// 3) RPC başarısız olursa yüklenen dosyalar silinir; taslak (dosyalar, ses, not) korunur.
+async function submitHomeworkReview(submissionId, decision, points, noteText, homeworkId = null, studentId = null) {
+  const scopeKey = getReviewScopeKey(submissionId);
+  if (reviewSubmitBusy.has(scopeKey)) return { ok: false, busy: true };
+  if (reviewAudioRecorder && reviewAudioRecorder.state === "recording" && activeReviewScopeKey === scopeKey) {
+    alert("Ses kaydı devam ediyor. Önce 'Kaydı Durdur'a basın.");
+    return { ok: false };
+  }
+  reviewSubmitBusy.add(scopeKey);
+  const uploaded = [];
+  try {
+    const media = getReviewMediaDraft(scopeKey);
+    const audios = getReviewAudioList(scopeKey);
+    const items = [
+      ...media.map(m => ({ kind: m.kind, blob: m.blob, name: m.name, type: m.type, size: m.size })),
+      ...audios.map((blob, i) => {
+        const { type, ext } = normalizeAudioMimeAndExt(blob.type);
+        return { kind: "audio", blob, name: `ogretmen_ses_${i + 1}.${ext}`, type, size: blob.size };
+      })
+    ];
+    for (const a of items.filter(i => i.kind === "audio")) {
+      if (a.size > REVIEW_MEDIA_LIMITS.audio.maxBytes) {
+        alert(`Ses kaydı ${formatBytesTR(REVIEW_MEDIA_LIMITS.audio.maxBytes)}'tan büyük. Daha kısa bir kayıt alın.`);
+        return { ok: false };
+      }
+    }
+
+    let sid = studentId;
+    if (items.length && !sid) {
+      const { data: subRow, error: subErr } = await db
+        .from("homework_submissions").select("student_id").eq("id", submissionId).maybeSingle();
+      if (subErr || !subRow?.student_id) {
+        alert("Ödev teslimi bulunamadı: " + (subErr?.message || ""));
+        return { ok: false };
+      }
+      sid = subRow.student_id;
+    }
+
+    const reviewId = newReviewUuid();
+    const prefix = `${getStudentUploadPrefix(sid, "odev_degerlendirme")}/${reviewId}`;
+    const rows = items.map(i => ({ kind: i.kind, name: i.name, size: i.size, progress: 0, error: "" }));
+    renderReviewUploadProgress(scopeKey, rows);
+    const mediaPayload = [];
+    const counters = { image: 0, video: 0, audio: 0 };
+    for (let i = 0; i < items.length; i++) {
+      const it = items[i];
+      counters[it.kind]++;
+      const ext = fileExtOf(it.name) || (it.kind === "image" ? "jpg" : it.kind === "video" ? "mp4" : "webm");
+      const base = it.kind === "image" ? "foto" : it.kind === "video" ? "video" : "ses";
+      const path = `${prefix}/${base}_${counters[it.kind]}_${Date.now().toString(36)}.${ext}`;
+      const contentType = it.type || (it.kind === "video" ? "video/mp4" : it.kind === "image" ? "image/jpeg" : "audio/webm");
+      try {
+        await uploadFileWithProgress(path, it.blob, contentType, p => {
+          rows[i].progress = p;
+          renderReviewUploadProgress(scopeKey, rows);
+        });
+      } catch (err) {
+        rows[i].error = err.message;
+        renderReviewUploadProgress(scopeKey, rows);
+        await removeUploadedFiles(uploaded);
+        alert(`Yükleme başarısız: ${it.name}\n${err.message}\nEklediğiniz dosyalar duruyor; tekrar deneyebilirsiniz.`);
+        return { ok: false };
+      }
+      uploaded.push({ path });
+      mediaPayload.push({ kind: it.kind, path, mime: contentType, size: it.size, name: it.name });
+    }
+
+    const { error } = await db.rpc("teacher_submit_homework_review", {
+      p_review_id: reviewId,
+      p_submission_id: submissionId,
+      p_decision: decision,
+      p_points: points,
+      p_note: noteText || null,
+      p_media: mediaPayload
+    });
+
+    if (error) {
+      await removeUploadedFiles(uploaded);
+      renderReviewUploadProgress(scopeKey, []);
+      if (isMissingRpcError(error)) {
+        // Sunucuda 20261206 migration'ı henüz yoksa: fotoğraf/video kaydedilemez, eski yol kullanılır.
+        if (media.length) {
+          alert("Fotoğraf/video ile değerlendirme için sunucu güncellemesi gerekiyor. Lütfen yöneticiye bildirin. (Yazılı not ve ses kaydı yine gönderilebilir: fotoğraf/videoları kaldırıp tekrar deneyin.)");
+          return { ok: false };
+        }
+        return { ok: false, legacy: true };
+      }
+      alert((decision === "approved" ? "Onaylanamadı: " : "Geri gönderilemedi: ") + error.message);
+      return { ok: false };
+    }
+
+    clearReviewMediaDraft(scopeKey);
+    clearReviewAudioScope(scopeKey);
+    renderReviewUploadProgress(scopeKey, []);
+    return { ok: true, reviewId };
+  } finally {
+    reviewSubmitBusy.delete(scopeKey);
+  }
+}
+
+// Değerlendirme geçmişi: submission id → [değerlendirme (en yeni önce) + media].
+async function loadReviewsForSubmissions(submissionIds) {
+  const ids = Array.from(new Set((submissionIds || []).filter(Boolean).map(String)));
+  const map = new Map();
+  if (!ids.length) return map;
+  // 100'lük gruplar + sayfalı okuma (çok teslimde URL sınırı / 1000 satır sınırı aşılmasın).
+  const revRes = await fetchRowsForStudents(ids, chunk => db
+    .from("homework_reviews")
+    .select("id, submission_id, homework_id, student_id, teacher_name, decision, points, note, submission_submitted_at, created_at")
+    .in("submission_id", chunk)
+    .order("id", { ascending: true }));
+  if (revRes.errorMsg) console.warn("[değerlendirme geçmişi] okunamadı:", revRes.errorMsg); // tablo yoksa (eski sunucu) geçmiş boş
+  const reviews = (revRes.rows || []).slice()
+    .sort((a, b) => String(b.created_at || "").localeCompare(String(a.created_at || "")));
+  if (!reviews.length) return map;
+  const mediaRes = await fetchRowsForStudents(reviews.map(r => r.id), chunk => db
+    .from("homework_review_media")
+    .select("id, review_id, kind, file_path, file_name, mime_type, size_bytes, sort_order")
+    .in("review_id", chunk)
+    .order("id", { ascending: true }));
+  const media = (mediaRes.rows || []).slice().sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0));
+  const mediaByReview = new Map();
+  (media || []).forEach(m => {
+    const k = String(m.review_id);
+    if (!mediaByReview.has(k)) mediaByReview.set(k, []);
+    mediaByReview.get(k).push(m);
+  });
+  reviews.forEach(r => {
+    const k = String(r.submission_id);
+    if (!map.has(k)) map.set(k, []);
+    map.get(k).push({ ...r, media: mediaByReview.get(String(r.id)) || [] });
+  });
+  return map;
+}
+
+async function renderReviewBubbleHTML(review, selfRole, opts = {}) {
+  const isRev = review.decision === "revision";
+  const fallback = isRev ? "Düzeltme istendi." : (selfRole === "student" ? "Ödevin onaylandı. Tebrikler! 🎉" : "Onaylandı.");
+  const pointsHtml = review.points != null ? `<p><b>⭐ Puan:</b> ${escapeHTML(review.points)} / 100</p>` : "";
+  const attachments = reviewMediaAttachments(review);
+  // Katlanmış geçmişte dosyaların imzalı URL'leri ancak açılınca alınır (sayfa yüzlerce istek beklemesin).
+  const mediaHtml = !attachments.length ? ""
+    : opts.lazy
+      ? `<div class="review-media-lazy" data-attachments="${escapeHTML(JSON.stringify(attachments))}"><small>📎 ${attachments.length} dosya</small></div>`
+      : await renderAttachmentsHTML(null, attachments);
+  const body = (opts.highlight ? `<div class="review-latest">` : "<div>") +
+    msgText(review.note, fallback) + pointsHtml + mediaHtml + `</div>`;
+  return renderMsgBubble("teacher", body, {
+    selfRole,
+    name: review.teacher_name || "Öğretmen",
+    tag: isRev ? "↩️ Düzeltilecek" : "✅ Onaylandı",
+    tagClass: isRev ? "tag-revise" : "tag-done",
+    time: review.created_at
+  });
+}
+
+function reviewMediaAttachments(review) {
+  return (review.media || []).map(m => ({ path: m.file_path, name: m.file_name || String(m.file_path).split("/").pop(), type: m.mime_type || "" }));
+}
+
+async function loadLazyReviewMedia(detailsEl) {
+  const holders = Array.from(detailsEl.querySelectorAll(".review-media-lazy:not([data-loaded])"));
+  for (const el of holders) {
+    el.setAttribute("data-loaded", "1");
+    let list = [];
+    try { list = JSON.parse(el.getAttribute("data-attachments") || "[]"); } catch (_) {}
+    el.innerHTML = await renderAttachmentsHTML(null, list);
+  }
+}
+
+// <details> açıldığında (toggle olayı kabarcıklanmaz: capture ile dinlenir) dosyaları yükle.
+document.addEventListener("toggle", e => {
+  const d = e.target;
+  if (d && d.matches && d.matches("details.review-history") && d.open) loadLazyReviewMedia(d);
+}, true);
+
+async function renderReviewHistoryHTML(reviews, selfRole, title = "📜 Önceki değerlendirmeler") {
+  if (!reviews || !reviews.length) return "";
+  const parts = [];
+  for (const r of reviews) parts.push(await renderReviewBubbleHTML(r, selfRole, { lazy: true }));
+  return `<details class="review-history"><summary>${escapeHTML(title)} (${reviews.length})</summary>` +
+    `<div class="msg-thread">${parts.join("")}</div></details>`;
+}
+
 /* ==================== ÖĞRENCİ KARTI ==================== */
 async function buildStudentCardSummaries(studentsList) {
 const ids = (studentsList || []).map(s => s.id);
@@ -3927,6 +4856,7 @@ if (!odevler.length && !gonderimler.length) {
  
 const buckets = { todo: [], revise: [], pending: [], done: [] };
 const mountedScopes = [];
+const cardReviewsBySub = await loadReviewsForSubmissions(gonderimler.map(x => x.id));
  
 for (let i = 0; i < odevler.length; i++) {
   const o = odevler[i];
@@ -3977,6 +4907,7 @@ for (let i = 0; i < odevler.length; i++) {
         <div class="msg-thread">
           ${renderMsgBubble("student", msgText(ogrenciYanit, "📎 Dosyalı gönderi") + ogrenciDosyaHtml, { selfRole: "teacher", name: studentName, tag: "Gönderim", time: g.submitted_at })}
           ${mevcutOgretmenSesHtml}
+          ${await renderReviewHistoryHTML(cardReviewsBySub.get(String(g.id)), "teacher", "📜 Değerlendirme geçmişi")}
         </div>
         <label for="${escapeHTML(puanId)}" style="margin-top:8px;">⭐ Ödev Puanı (0 - 100)</label>
         <input type="number" id="${escapeHTML(puanId)}" min="0" max="100" value="${g.teacher_points ?? ""}" placeholder="0 - 100">
@@ -4005,7 +4936,7 @@ for (let i = 0; i < odevler.length; i++) {
 }
 
 box.appendChild(createFourBucketsAccordionContainer(buckets, false));
-mountedScopes.forEach(sk => renderReviewRecorderUI(sk));
+mountedScopes.forEach(sk => { renderReviewRecorderUI(sk); renderReviewMediaDraft(sk); });
 }
  
 async function openStudentCardTargetsAndTracker(studentId, selectedDate = null) {
@@ -7977,6 +8908,7 @@ const ids = [
   "dersKatilimBolumu",
   "ezberBolumu",
   "simgeBildirimBolumu",
+  "uygulamaAyarBolumu",
   "sifirlamaBolumu"
 ];
 ids.forEach(id => {
@@ -8075,6 +9007,9 @@ if (tab === "siniflarim") {
 } else if (tab === "simge") {
   document.getElementById("simgeBildirimBolumu").style.display = "block";
   updateNotificationPermissionUI();
+} else if (tab === "uygulamaayar") {
+  document.getElementById("uygulamaAyarBolumu").style.display = "block";
+  await refreshAppBranding();
 } else if (tab === "sifirlama") {
   document.getElementById("sifirlamaBolumu").style.display = "block";
 }
@@ -10166,6 +11101,7 @@ homeworks.forEach(h => {
 const extraNodes = { revise: [], pending: [], done: [] };
 const mountedScopes = [];
  
+const reviewsBySub = await loadReviewsForSubmissions(subs.map(x => x.id));
 for (const g of subs) {
   const hw = hwMap.get(String(g.homework_id));
   const bucketKey = classifyHomeworkStatus(hw || { id: g.homework_id }, g);
@@ -10197,6 +11133,7 @@ for (const g of subs) {
       renderMsgBubble("student", msgText(ogrenciYanit, "📎 Dosyalı gönderi") + filesHtml,
         { selfRole: "teacher", name: nameMap.get(g.student_id) || "Öğrenci", tag: "Gönderim", time: g.submitted_at }) +
       mevcutSesHtml +
+      await renderReviewHistoryHTML(reviewsBySub.get(String(g.id)), "teacher", "📜 Değerlendirme geçmişi") +
     `</div>` +
     `<div class="eval-fields-box">` +
       `<label for="${escapeHTML(puanId)}">⭐ Ödev Puanı (0 - 100)</label>` +
@@ -10235,7 +11172,7 @@ appendToBucketBody(secRevise, extraNodes.revise);
 appendToBucketBody(secPending, extraNodes.pending);
 appendToBucketBody(secDone, extraNodes.done);
 
-mountedScopes.forEach(sk => renderReviewRecorderUI(sk));
+mountedScopes.forEach(sk => { renderReviewRecorderUI(sk); renderReviewMediaDraft(sk); });
 reapplyHomeworkSearch("odevlerBolumu", "teacherHwSearch");
 }
  
@@ -10311,7 +11248,48 @@ try {
 } catch (_) {}
 }
  
+function readReviewPointsAndNote(pointsInputId, noteInputId) {
+const pointsRaw = document.getElementById(pointsInputId)?.value;
+const noteText = (document.getElementById(noteInputId)?.value || "").trim();
+const points = pointsRaw === "" || pointsRaw == null ? null : Number(pointsRaw);
+if (points !== null && (!Number.isFinite(points) || points < 0 || points > 100)) {
+  alert("Puan 0 ile 100 arasında olmalıdır.");
+  return null;
+}
+return { points, noteText };
+}
+
+async function afterHomeworkReviewSaved() {
+await loadHomeworks();
+await loadSubmissions();
+await loadTeacherDashboardSummary(true);
+}
+
 async function approveSubmissionWithEvaluation(submissionId, pointsInputId, noteInputId, homeworkId = null, studentId = null) {
+const input = readReviewPointsAndNote(pointsInputId, noteInputId);
+if (!input) return;
+const res = await submitHomeworkReview(submissionId, "approved", input.points, input.noteText, homeworkId, studentId);
+if (res.legacy) return legacyApproveSubmissionWithEvaluation(submissionId, pointsInputId, noteInputId, homeworkId, studentId);
+if (!res.ok) return;
+clearSubmissionRevision(submissionId, homeworkId, studentId);
+showToast("✅ Ödev onaylandı ve puan/not kaydedildi!");
+await afterHomeworkReviewSaved();
+}
+
+async function returnSubmissionWithEvaluation(submissionId, pointsInputId, noteInputId, homeworkId = null, studentId = null) {
+const input = readReviewPointsAndNote(pointsInputId, noteInputId);
+if (!input) return;
+const finalNote = input.noteText || "Öğretmen ödevini inceledi ve düzeltme istedi.";
+const res = await submitHomeworkReview(submissionId, "revision", input.points, input.noteText, homeworkId, studentId);
+if (res.legacy) return legacyReturnSubmissionWithEvaluation(submissionId, pointsInputId, noteInputId, homeworkId, studentId);
+if (!res.ok) return;
+markSubmissionForRevision(submissionId, finalNote, homeworkId, studentId);
+showToast("↩️ Ödev düzeltme için öğrenciye geri gönderildi!");
+await afterHomeworkReviewSaved();
+}
+
+// Eski yol: sunucuda teacher_submit_homework_review yoksa (20261206 migration'ı uygulanmamış).
+async function legacyApproveSubmissionWithEvaluation(submissionId, pointsInputId, noteInputId, homeworkId = null, studentId = null) {
 const pointsRaw = document.getElementById(pointsInputId)?.value;
 const noteText = (document.getElementById(noteInputId)?.value || "").trim();
 const points = pointsRaw === "" ? null : Number(pointsRaw);
@@ -10359,7 +11337,8 @@ await loadSubmissions();
 await loadTeacherDashboardSummary(true);
 }
  
-async function returnSubmissionWithEvaluation(submissionId, pointsInputId, noteInputId, homeworkId = null, studentId = null) {
+// Eski yol (bkz. legacyApproveSubmissionWithEvaluation).
+async function legacyReturnSubmissionWithEvaluation(submissionId, pointsInputId, noteInputId, homeworkId = null, studentId = null) {
 const pointsRaw = document.getElementById(pointsInputId)?.value;
 const noteText = (document.getElementById(noteInputId)?.value || "").trim();
 const points = pointsRaw === "" ? null : Number(pointsRaw);
@@ -10651,6 +11630,9 @@ const [hwRes, subRes] = await Promise.all([
 if (isStale()) return;
 const homeworks = hwRes.value?.data || [];
 const submissions = subRes.value?.data || [];
+let reviewsBySub = new Map();
+try { reviewsBySub = await loadReviewsForSubmissions(submissions.map(x => x.id)); } catch (_) {}
+if (isStale()) return;
 
 selectEl.innerHTML = `<option value="">Ödevi seçiniz</option>`;
 homeworks.forEach((h, idx) => {
@@ -10708,8 +11690,19 @@ for (let i = 0; i < homeworks.length; i++) {
     const studentMsg = renderMsgBubble("student", msgText(ogrenciYanit, "📎 Dosyalı gönderi") + subFilesHtml,
       { selfRole: "student", name: "Sen", tag: "Gönderim", time: g.submitted_at });
     const puanHtml = g.teacher_points != null ? `<p><b>⭐ Puan:</b> ${escapeHTML(g.teacher_points)} / 100</p>` : "";
+    const reviews = reviewsBySub.get(String(g.id)) || [];
 
-    if (needsRev) {
+    if (reviews.length && (needsRev || isApproved)) {
+      // Değerlendirme geçmişi var: en son değerlendirme öne çıkar, öncekiler katlanır.
+      durumRozet = needsRev
+        ? `<span class="status-badge status-revise">↩️ Düzeltilecekler</span>`
+        : `<span class="status-badge status-done">✓ Tamamlanan</span>`;
+      teslimDetayHtml = studentMsg +
+        (await renderReviewBubbleHTML(reviews[0], "student", { highlight: true })) +
+        (teacherAudiosHtml ? renderMsgBubble("teacher", teacherAudiosHtml, { selfRole: "student" }) : "") +
+        (needsRev ? `<div class="msg-status">✏️ Düzeltip “Ödev Yap” ile tekrar gönderebilirsin</div>` : "") +
+        (await renderReviewHistoryHTML(reviews.slice(1), "student"));
+    } else if (needsRev) {
       durumRozet = `<span class="status-badge status-revise">↩️ Düzeltilecekler</span>`;
       teslimDetayHtml = studentMsg + renderMsgBubble("teacher",
         msgText(getRevisionNote(g)) + puanHtml + teacherAudiosHtml,
@@ -10725,7 +11718,8 @@ for (let i = 0; i < homeworks.length; i++) {
       durumRozet = `<span class="status-badge status-pending">🔵 Onay Bekleyen</span>`;
       teslimDetayHtml = studentMsg +
         (teacherAudiosHtml ? renderMsgBubble("teacher", teacherAudiosHtml, { selfRole: "student" }) : "") +
-        `<div class="msg-status">🔵 Öğretmen onayı bekleniyor</div>`;
+        `<div class="msg-status">🔵 Öğretmen onayı bekleniyor</div>` +
+        (await renderReviewHistoryHTML(reviews, "student", "📜 Öğretmen değerlendirmeleri"));
     }
   }
 
@@ -11103,6 +12097,7 @@ window.addEventListener("DOMContentLoaded", async () => {
 renderTeacherNav();
 renderStudentNav();
 applySavedAppIcon();
+refreshAppBranding();
 renderWeeklyTemplateInfo();
 if ("serviceWorker" in navigator) {
   fetch("service-worker.js", { method: "HEAD" })

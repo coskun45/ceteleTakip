@@ -22,6 +22,7 @@ const TEACHER_SECTIONS = {
   derskatilim: "dersKatilimBolumu",
   ezber: "ezberBolumu",
   simge: "simgeBildirimBolumu",
+  uygulamaayar: "uygulamaAyarBolumu",
   sifirlama: "sifirlamaBolumu"
 };
 const ALL_TEACHER_CARDS = ["teacherSummaryBox", "ogretmenEkleBolumu", ...Object.values(TEACHER_SECTIONS)];

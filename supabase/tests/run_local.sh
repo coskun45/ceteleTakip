@@ -29,4 +29,10 @@ run supabase/migrations/20261205_class_based_access.sql
 echo "==> migration ikinci kez (tekrar çalıştırılabilirlik)"
 run supabase/migrations/20261205_class_based_access.sql
 run supabase/tests/class_access_rls.sql
+run supabase/migrations/20261206_homework_reviews.sql
+run supabase/migrations/20261207_app_branding.sql
+echo "==> yeni migration'lar ikinci kez (tekrar çalıştırılabilirlik)"
+run supabase/migrations/20261206_homework_reviews.sql
+run supabase/migrations/20261207_app_branding.sql
+run supabase/tests/reviews_branding_rls.sql
 echo "TÜM RLS TESTLERİ GEÇTİ"

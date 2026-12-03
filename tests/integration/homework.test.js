@@ -257,10 +257,15 @@ describe("teacher: evaluating submissions", () => {
     expect(app.fake.rows("homework_submissions")[0].teacher_note).toBe("Öğretmen ödevini inceledi ve düzeltme istedi.");
   });
 
-  it("return falls back to status=submitted + [[DUZELTME]] marker when the DB rejects revision_requested", async () => {
+  // Sunucuda 20261206 migration'ı (teacher_submit_homework_review) yoksa eski yol kullanılır.
+  const rpcMissing = app => app.fake.failNext("rpc:teacher_submit_homework_review",
+    { message: "Could not find the function public.teacher_submit_homework_review", code: "PGRST202" }, "rpc");
+
+  it("legacy path: return falls back to status=submitted + [[DUZELTME]] marker when the DB rejects revision_requested", async () => {
     app = await teacherApp({ seed: subSeed() });
     await app.call("teacherTab", "odevler");
     app.set("sub_not_s1", "Düzelt");
+    rpcMissing(app);
     app.fake.failNext("homework_submissions", "violates check constraint", "update");
     await app.call("returnSubmissionWithEvaluation", "s1", "sub_puan_s1", "sub_not_s1", "h1", "stu-ali");
     expect(app.fake.rows("homework_submissions")[0]).toMatchObject({ status: "submitted", teacher_note: "[[DUZELTME]] Düzelt" });
@@ -269,9 +274,10 @@ describe("teacher: evaluating submissions", () => {
     expect(app.byId("sub_not_s1").value).toBe("Düzelt");
   });
 
-  it("alerts when both return updates fail", async () => {
+  it("legacy path: alerts when both return updates fail", async () => {
     app = await teacherApp({ seed: subSeed() });
     await app.call("teacherTab", "odevler");
+    rpcMissing(app);
     app.fake.failNext("homework_submissions", "e1", "update");
     app.fake.failNext("homework_submissions", "e2", "update");
     await app.call("returnSubmissionWithEvaluation", "s1", "sub_puan_s1", "sub_not_s1");

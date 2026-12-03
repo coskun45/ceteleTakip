@@ -69,7 +69,7 @@
      */
     const STUDENT_SCOPED = ["homeworks", "homework_submissions", "daily_activity_logs", "daily_activity_entries",
       "memorization_items", "memory_records", "student_activity_targets", "student_target_assignments",
-      "student_weekly_target_snapshots", "weekly_goals", "general_knowledge"];
+      "student_weekly_target_snapshots", "weekly_goals", "general_knowledge", "homework_reviews", "homework_review_media"];
     const CLASS_SCOPED = ["lesson_materials", "lesson_notes", "lesson_sessions"];
 
     function rlsScope(uid) {
@@ -276,6 +276,54 @@
 
     // Yeni yetki RPC'lerinin sade karşılıkları (gerçekleri SQL migration'ında).
     const DEFAULT_RPC = {
+      // 20261207_app_branding.sql → admin_set_app_icon karşılığı.
+      admin_set_app_icon(args, st, uid) {
+        if (!isAdminUid(uid)) return DENIED;
+        const t = table("app_branding");
+        if (!t.length) t.push({ id: 1, icon_version: 0, icon_paths: null, bg_color: null });
+        const row = t[0];
+        row.icon_version = (row.icon_version || 0) + 1;
+        row.icon_paths = clone(args.p_icon_paths || null);
+        row.bg_color = args.p_bg_color || null;
+        row.updated_at = new Date().toISOString();
+        row.updated_by = uid;
+        return { data: row.icon_version, error: null };
+      },
+      // 20261206_homework_reviews.sql → teacher_submit_homework_review karşılığı.
+      teacher_submit_homework_review(args, st, uid) {
+        const prof = profileOf(uid);
+        if (prof && String(prof.role).toLowerCase() === "student") return DENIED;
+        const sub = table("homework_submissions").find(r => String(r.id) === String(args.p_submission_id));
+        if (!sub) return { data: null, error: { message: "Ödev teslimi bulunamadı." } };
+        const scope = rlsScope(uid);
+        if (scope && !scope.studentIds.has(String(sub.student_id))) return DENIED;
+        if (!["approved", "revision"].includes(args.p_decision)) return { data: null, error: { message: "Geçersiz karar." } };
+        const prefix = "s/" + sub.student_id + "/odev_degerlendirme/" + args.p_review_id + "/";
+        const media = args.p_media || [];
+        for (const m of media) {
+          if (!m.path || m.path.indexOf(prefix) !== 0 || m.path.length <= prefix.length) return { data: null, error: { message: "Geçersiz dosya yolu.", code: "42501" } };
+          if (!["image", "audio", "video"].includes(m.kind)) return { data: null, error: { message: "Geçersiz dosya türü" } };
+          if (/^image\/hei[cf]$/i.test(m.mime || "") || /\.(heic|heif)$/i.test(m.path)) return { data: null, error: { message: "HEIC fotoğraf kabul edilmez; JPG olarak gönderin." } };
+        }
+        const note = args.p_note && String(args.p_note).trim() ? String(args.p_note).trim() : null;
+        table("homework_reviews").push({
+          id: args.p_review_id, submission_id: sub.id, homework_id: sub.homework_id, student_id: sub.student_id,
+          teacher_id: uid, teacher_name: (prof && prof.full_name) || "Öğretmen", decision: args.p_decision,
+          points: args.p_points, note, submission_submitted_at: sub.submitted_at || null,
+          created_at: new Date().toISOString()
+        });
+        media.forEach((m, i) => table("homework_review_media").push({
+          id: nextId("homework_review_media"), review_id: args.p_review_id, student_id: sub.student_id,
+          homework_id: sub.homework_id, teacher_id: uid, kind: m.kind, file_path: m.path, file_name: m.name || null,
+          mime_type: m.mime || null, size_bytes: m.size == null ? null : m.size, sort_order: i, created_at: new Date().toISOString()
+        }));
+        Object.assign(sub, {
+          status: args.p_decision === "approved" ? "reviewed" : "revision_requested",
+          teacher_points: args.p_points,
+          teacher_note: args.p_decision === "approved" ? note : (note || "Öğretmen ödevini inceledi ve düzeltme istedi.")
+        });
+        return { data: args.p_review_id, error: null };
+      },
       teacher_register_student(args, st, uid) {
         const classIds = args.p_class_ids || [];
         if (!isAdminUid(uid) && !classIds.length) return { data: null, error: { message: "Öğrenciyi yetkili olduğunuz en az bir sınıfa eklemelisiniz." } };

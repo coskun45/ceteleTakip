@@ -37,6 +37,10 @@ There is no build step and no linter. CI (`.github/workflows/tests.yml`, Node 24
 
 **Database changes** go in `supabase/migrations/YYYYMMDD_*.sql` and are applied manually to the live project (e.g. via Supabase MCP). Migrations are written to be idempotent and re-runnable, create backup tables first, and many must ship together with the matching `index.html` change (the header comment of each migration says so). `supabase/baseline/` holds a dump of the live schema used as the starting point for local RLS tests.
 
+**Homework reviews.** Each teacher evaluation is a row in `homework_reviews` (+ files in `homework_review_media`), written only through the `teacher_submit_homework_review` RPC, which also sets `homework_submissions.status` (`reviewed` / `revision_requested`). A resubmission overwrites the submission row but never the reviews (history). Review files go to `s/<student_id>/odev_degerlendirme/<review_id>/` in the private bucket; size/type limits live in `REVIEW_MEDIA_LIMITS` (client) and in the RPC (server). Files ≥ 2 MB upload via XHR (`uploadFileWithProgress`) to show progress. If the RPC is missing, the client falls back to the legacy `legacy*SubmissionWithEvaluation` path.
+
+**App icon.** Central setting in `app_branding` (single row), PNGs in the public `app-assets` bucket under a new folder per save; only admins change it (`admin_set_app_icon`). On Netlify, `_redirects` proxies `/manifest.json` to the `app-manifest` Edge Function (`supabase/functions/app-manifest`, deploy with `--no-verify-jwt`), which builds the manifest icons from `app_branding`. The static `manifest.json` is only what local dev/tests see. iOS never refreshes an installed home-screen icon; the app shows a one-time re-add notice (`maybeShowIconUpdateNotice`).
+
 ## Testing
 
 All JS tests run against the **unmodified `index.html`** with an in-memory fake backend — no Supabase project or secrets needed:

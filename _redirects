@@ -1,0 +1,5 @@
+# Netlify: PWA manifest'i merkezi simge ayarına göre Supabase Edge Function üretir
+# (supabase/functions/app-manifest). "200!" = proxy: tarayıcı adres olarak yine /manifest.json görür,
+# böylece göreli start_url/scope ve kurulu uygulamanın kimliği değişmez.
+# Edge Function yayına alınmadan bu dosya yayına alınmamalıdır (yoksa manifest 404 olur).
+/manifest.json  https://fzvaffjvmkypgwuyppsm.supabase.co/functions/v1/app-manifest  200!
