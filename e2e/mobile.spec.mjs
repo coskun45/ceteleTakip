@@ -184,6 +184,66 @@ test("tablet width: student menu is a dropdown, not a scrolling chip row", async
   await expectNoHorizontalOverflow(page, "tablet");
 });
 
+test.describe("weekly homework tracking (Haftalık Ödev Takibi)", () => {
+  const A = { id: "wa-1", title: "Yasin Suresi Ezberi", description: "", week_start: "2026-11-23", week_end: "2026-11-29", due_date: "2026-11-29", created_by: "teacher-1", created_by_name: "Ayşe Öğretmen", created_at: "2026-11-23T08:00:00Z", archived_at: null };
+  const B = { ...A, id: "wa-2", title: "Kitap Okuma", week_start: "2026-11-16", week_end: "2026-11-22", due_date: "2026-11-22", created_at: "2026-11-16T08:00:00Z" };
+  test.use({ seedData: seed({
+    homework_assignments: [A, B],
+    homework_assignment_classes: [{ assignment_id: "wa-1", class_id: "cls-5a", class_name: "5-A" }, { assignment_id: "wa-2", class_id: "cls-5a", class_name: "5-A" }],
+    homeworks: [
+      { id: "wh-1", student_id: "stu-ali", title: A.title, description: "", assigned_at: "2026-11-23", due_date: "2026-11-29", assignment_id: "wa-1", class_id: "cls-5a" },
+      { id: "wh-2", student_id: "stu-ayse", title: A.title, description: "", assigned_at: "2026-11-23", due_date: "2026-11-29", assignment_id: "wa-1", class_id: "cls-5a" },
+      { id: "wh-3", student_id: "stu-ali", title: B.title, description: "", assigned_at: "2026-11-16", due_date: "2026-11-22", assignment_id: "wa-2", class_id: "cls-5a" }
+    ],
+    homework_submissions: [{ id: "s-1", homework_id: "wh-1", student_id: "stu-ali", answer_text: "x", status: "reviewed", submitted_at: "2026-11-24T09:00:00Z" }]
+  }) });
+
+  for (const [label, size] of [["phone", null], ["tablet", { width: 820, height: 1100 }]]) {
+    test(`18 ${label}: teacher and student week/homework accordions open and close without overflow`, async ({ page }, testInfo) => {
+      if (size) await page.setViewportSize(size);
+      await loginTeacher(page);
+      await page.evaluate(() => window.teacherTab("haftalikodev"));
+      const week = page.locator('#weeklyHwWeeks > .weekly-week[data-week="2026-11-23"]');
+      const btn = week.locator(".weekly-week-btn");
+      await expect(btn).toBeVisible();
+      expect((await btn.boundingBox()).height).toBeGreaterThanOrEqual(44);
+      await expect(week.locator(".weekly-week-body")).toBeHidden();
+      await btn.tap();
+      await expect(week.locator(".weekly-week-body")).toBeVisible();
+      const itemBtn = week.locator(".weekly-hw-item-btn").first();
+      expect((await itemBtn.boundingBox()).height).toBeGreaterThanOrEqual(44);
+      await itemBtn.tap();
+      await expect(week.locator(".weekly-hw-row")).toHaveCount(2);
+      await week.locator('.weekly-hw-filter[data-filter="missing"]').tap();
+      await expect(week.locator('.weekly-hw-row[data-student-id="stu-ali"]')).toBeHidden();
+      await expectNoHorizontalOverflow(page, `${label} teacher weekly homework`);
+      await shot(page, `${label}-teacher-weekly-homework`, testInfo);
+      await page.locator('#weeklyHwWeeks > .weekly-week[data-week="2026-11-16"] .weekly-week-btn').tap();
+      await expect(week.locator(".weekly-week-body")).toBeHidden();
+
+      await page.locator("#headerLogoutBtn").click();
+      await page.locator("#agbOnayKutusu").check();
+      await page.locator("#girisTuru").selectOption("ogrenci");
+      await page.locator("#email").fill("ali@test.local");
+      await page.locator("#password").fill("ali12345");
+      await page.locator("#password").press("Enter");
+      await expect(page.locator("#ogrenciPaneli")).toBeVisible();
+      await page.evaluate(() => window.ogrenciTab("haftalikodev"));
+      const sweek = page.locator('#ogrenciHaftalikOdevler > .weekly-week[data-week="2026-11-23"]');
+      await expect(sweek.locator(".weekly-week-body")).toBeHidden();
+      await sweek.locator(".weekly-week-btn").tap();
+      await expect(sweek).toContainText("Onaylandı");
+      await sweek.locator(".weekly-hw-item-btn").first().tap();
+      await expect(sweek.locator(".weekly-hw-item-body").first()).toBeVisible();
+      await expectNoHorizontalOverflow(page, `${label} student weekly homework`);
+      await shot(page, `${label}-student-weekly-homework`, testInfo);
+      await sweek.locator(".weekly-week-btn").tap();
+      await expect(sweek.locator(".weekly-week-body")).toBeHidden();
+      expect(page.appErrors).toEqual([]);
+    });
+  }
+});
+
 test.describe("weekly tracker history (Haftalık Çetele Geçmişi)", () => {
   test.use({ seedData: seed({
     daily_activity_logs: [

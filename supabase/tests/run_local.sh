@@ -39,4 +39,8 @@ run supabase/migrations/20261208_class_students_multi_class.sql
 echo "==> 20261208 ikinci kez (tekrar çalıştırılabilirlik)"
 run supabase/migrations/20261208_class_students_multi_class.sql
 run supabase/tests/class_students_multi_rls.sql
+run supabase/migrations/20261209_weekly_homework_tracking.sql
+echo "==> 20261209 ikinci kez (tekrar çalıştırılabilirlik)"
+run supabase/migrations/20261209_weekly_homework_tracking.sql
+run supabase/tests/weekly_homework_rls.sql
 echo "TÜM RLS TESTLERİ GEÇTİ"

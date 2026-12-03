@@ -90,6 +90,12 @@
       if (tableName === "students") return scope.studentIds.has(String(row.id));
       if (STUDENT_SCOPED.includes(tableName)) return scope.studentIds.has(String(row.student_id));
       if (CLASS_SCOPED.includes(tableName)) return row.class_id != null && scope.classIds.has(String(row.class_id));
+      // 20261209: haftalık ödev yalnızca sınıflarından birine yetkili öğretmene görünür.
+      if (tableName === "homework_assignment_classes") return scope.classIds.has(String(row.class_id));
+      if (tableName === "homework_assignments") {
+        return (state.tables.homework_assignment_classes || []).some(ac =>
+          String(ac.assignment_id) === String(row.id) && scope.classIds.has(String(ac.class_id)));
+      }
       return true;
     }
 
@@ -226,8 +232,19 @@
             }
           });
         } else if (this.op === "delete") {
+          // 20261209 tetikleyicisi: haftalık ödeve bağlı satırı yalnızca yönetici silebilir.
+          if (this.tableName === "homeworks" && !isAdminUid(this.getUid()) &&
+              rows.some(r => r.assignment_id != null && this._matches(r))) {
+            return { data: null, error: { message: "Haftalık takipteki ödev silinemez; Haftalık Takip sayfasından arşivleyin.", code: "42501" }, count: null };
+          }
           for (let i = rows.length - 1; i >= 0; i--) {
             if (this._matches(rows[i])) affected.unshift(rows.splice(i, 1)[0]);
+          }
+          // 20261209: haftalık ödev silinince sınıf satırları da silinir (ON DELETE CASCADE).
+          if (this.tableName === "homework_assignments" && affected.length) {
+            const ids = new Set(affected.map(r => String(r.id)));
+            const list = state.tables.homework_assignment_classes;
+            if (Array.isArray(list)) for (let i = list.length - 1; i >= 0; i--) if (ids.has(String(list[i].assignment_id))) list.splice(i, 1);
           }
           // ON DELETE CASCADE: sınıf silinince üyelikler ve öğretmen yetkileri de silinir.
           if (this.tableName === "teacher_classes" && affected.length) {
@@ -280,6 +297,18 @@
       return !!p && String(p.role).toLowerCase() === "admin";
     }
     const DENIED = { data: null, error: { message: "permission denied", code: "42501" } };
+
+    function addDays(iso, n) {
+      const d = new Date(String(iso).slice(0, 10) + "T12:00:00Z");
+      d.setUTCDate(d.getUTCDate() + n);
+      return d.toISOString().slice(0, 10);
+    }
+    // ISO hafta başı (Pazartesi), SQL'deki isodow hesabıyla aynı.
+    function weekStartOf(iso) {
+      const d = new Date(String(iso).slice(0, 10) + "T12:00:00Z");
+      const isodow = ((d.getUTCDay() + 6) % 7) + 1;
+      return addDays(iso, -(isodow - 1));
+    }
 
     // Yeni yetki RPC'lerinin sade karşılıkları (gerçekleri SQL migration'ında).
     const DEFAULT_RPC = {
@@ -420,6 +449,93 @@
         for (let j = cs.length - 1; j >= 0; j--) if (String(cs[j].student_id) === sid) cs.splice(j, 1);
         return { data: null, error: null };
       },
+      // 20261209_weekly_homework_tracking.sql → haftalık ödev RPC'leri.
+      teacher_create_weekly_homework(args, st, uid) {
+        const prof = profileOf(uid);
+        if (!prof || String(prof.role).toLowerCase() === "student") return DENIED;
+        const title = String(args.p_title || "").trim();
+        if (!title) return { data: null, error: { message: "Ödev başlığı gerekli." } };
+        if (!args.p_week_start) return { data: null, error: { message: "Ödevin verildiği hafta gerekli." } };
+        const week = weekStartOf(args.p_week_start);
+        if (args.p_due_date && args.p_due_date < week) return { data: null, error: { message: "Son teslim tarihi haftanın başlangıcından önce olamaz." } };
+        const classIds = Array.from(new Set((args.p_class_ids || []).map(String).filter(Boolean)));
+        if (!classIds.length) return { data: null, error: { message: "En az bir sınıf seçin." } };
+        const assignments = table("homework_assignments");
+        if (args.p_request_id) {
+          const same = assignments.find(a => a.client_request_id === args.p_request_id);
+          if (same) return { data: same.id, error: null };
+        }
+        const scope = rlsScope(uid);
+        for (const cid of classIds) {
+          if (scope && !scope.classIds.has(cid)) return { data: null, error: { message: "Bu sınıfa ödev verme yetkiniz yok.", code: "42501" } };
+          if (!table("teacher_classes").some(c => String(c.id) === cid)) return { data: null, error: { message: "Sınıf bulunamadı." } };
+        }
+        const norm = s => String(s || "").trim().replace(/\s+/g, " ").toLowerCase();
+        const acs = table("homework_assignment_classes");
+        const dup = assignments.some(a => !a.archived_at && a.week_start === week && norm(a.title) === norm(title) &&
+          acs.some(ac => ac.assignment_id === a.id && classIds.includes(String(ac.class_id))));
+        if (dup) return { data: null, error: { message: "Bu hafta seçilen sınıfa aynı başlıklı ödev zaten verilmiş.", code: "23505" } };
+        const id = nextId("homework_assignments");
+        const today = new Date().toLocaleDateString("en-CA");
+        assignments.push({
+          id, title, description: args.p_description || "", week_start: week, week_end: addDays(week, 6),
+          due_date: args.p_due_date || null, file_path: args.p_file_path || null, file_name: args.p_file_path ? (args.p_file_name || null) : null,
+          created_by: uid, created_by_name: prof.full_name || "Öğretmen", client_request_id: args.p_request_id || null,
+          created_at: new Date().toISOString(), archived_at: null, archived_by: null
+        });
+        classIds.forEach(cid => acs.push({ assignment_id: id, class_id: cid, class_name: (table("teacher_classes").find(c => String(c.id) === cid) || {}).name || null }));
+        const assignedAt = today >= week && today <= addDays(week, 6) ? today : week;
+        const seen = new Set();
+        table("class_students").filter(m => classIds.includes(String(m.class_id))).forEach(m => {
+          const sid = String(m.student_id);
+          if (seen.has(sid)) return;
+          seen.add(sid);
+          table("homeworks").push({
+            id: nextId("homeworks"), student_id: m.student_id, title, description: args.p_description || "",
+            file_path: args.p_file_path || null, file_name: args.p_file_path ? (args.p_file_name || null) : null,
+            assigned_at: assignedAt, due_date: args.p_due_date || null, assignment_id: id, class_id: String(m.class_id),
+            created_at: new Date().toISOString()
+          });
+        });
+        return { data: id, error: null };
+      },
+      teacher_assign_weekly_homework_missing(args, st, uid) {
+        const prof = profileOf(uid);
+        if (!prof || String(prof.role).toLowerCase() === "student") return DENIED;
+        const a = table("homework_assignments").find(x => String(x.id) === String(args.p_assignment_id));
+        if (!a) return { data: null, error: { message: "Haftalık ödev bulunamadı." } };
+        const scope = rlsScope(uid);
+        const classIds = table("homework_assignment_classes").filter(ac => ac.assignment_id === a.id).map(ac => String(ac.class_id))
+          .filter(cid => !scope || scope.classIds.has(cid));
+        if (!classIds.length) return DENIED;
+        if (a.archived_at) return { data: null, error: { message: "Arşivlenmiş ödeve öğrenci eklenemez." } };
+        const hws = table("homeworks");
+        let n = 0;
+        table("class_students").filter(m => classIds.includes(String(m.class_id))).forEach(m => {
+          if (hws.some(h => h.assignment_id === a.id && String(h.student_id) === String(m.student_id))) return;
+          hws.push({
+            id: nextId("homeworks"), student_id: m.student_id, title: a.title, description: a.description,
+            file_path: a.file_path, file_name: a.file_name, assigned_at: new Date().toLocaleDateString("en-CA"),
+            due_date: a.due_date, assignment_id: a.id, class_id: String(m.class_id), created_at: new Date().toISOString()
+          });
+          n++;
+        });
+        return { data: n, error: null };
+      },
+      teacher_set_weekly_homework_archived(args, st, uid) {
+        const prof = profileOf(uid);
+        if (!prof || String(prof.role).toLowerCase() === "student") return DENIED;
+        const a = table("homework_assignments").find(x => String(x.id) === String(args.p_assignment_id));
+        if (!a) return { data: null, error: { message: "Haftalık ödev bulunamadı." } };
+        const scope = rlsScope(uid);
+        const classIds = table("homework_assignment_classes").filter(ac => ac.assignment_id === a.id).map(ac => String(ac.class_id));
+        const allowed = !scope || classIds.every(c => scope.classIds.has(c)) ||
+          (a.created_by === uid && classIds.some(c => scope.classIds.has(c)));
+        if (!allowed) return DENIED;
+        a.archived_at = args.p_archived === false ? null : (a.archived_at || new Date().toISOString());
+        a.archived_by = args.p_archived === false ? null : (a.archived_by || uid);
+        return { data: null, error: null };
+      },
       admin_set_class_id(args, st, uid) {
         if (!isAdminUid(uid)) return DENIED;
         const row = table(args.p_table).find(r => String(r.id) === String(args.p_id));
@@ -523,6 +639,8 @@
         state.failures.push({ table: tableName, op, error: typeof error === "string" ? { message: error } : error });
       },
       rows(name) { return table(name); },
+      /** Built-in RPC implementations, e.g. to wrap one in state.rpcHandlers. */
+      defaultRpc: DEFAULT_RPC,
       queries(filter) {
         return state.calls.filter(c => c.type === "query" && Object.keys(filter || {}).every(k => c[k] === filter[k]));
       }

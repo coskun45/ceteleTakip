@@ -1261,6 +1261,131 @@ table.ezber-matrix-table thead td {
   background: var(--surface-2);
   border-top: 1px solid var(--border);
 }
+
+/* ---------- Haftalık ödev takibi ---------- */
+.weekly-hw-create {
+  margin: 12px 0;
+  padding: 10px 12px;
+  border: 1.5px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface-2);
+}
+.weekly-hw-create > summary {
+  cursor: pointer;
+  font-weight: 800;
+  min-height: 32px;
+  display: flex;
+  align-items: center;
+}
+.weekly-hw-week-label { display: block; margin: 4px 0 8px; color: var(--muted, #64748b); }
+.weekly-hw-classes { border: 0; padding: 0; margin: 8px 0; }
+.weekly-hw-classes legend { font-weight: 700; margin-bottom: 6px; }
+.weekly-hw-classes #weeklyHwClassList { display: flex; flex-wrap: wrap; gap: 8px; }
+.weekly-hw-class-chip { margin: 0; cursor: pointer; }
+.weekly-hw-toolbar { display: flex; justify-content: flex-end; margin: 8px 0; }
+.weekly-hw-archive-toggle { display: inline-flex; align-items: center; gap: 6px; font-size: 13.5px; cursor: pointer; }
+.weekly-hw-archive-toggle input { width: auto; margin: 0; }
+.weekly-hw-empty { color: var(--muted, #64748b); }
+.weekly-week {
+  margin: 10px 0;
+  border: 1.5px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+  background: #ffffff;
+  box-shadow: var(--shadow-sm);
+}
+.weekly-week-btn {
+  width: 100%;
+  margin: 0;
+  min-height: 52px;
+  padding: 12px 15px;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  background: linear-gradient(135deg, #eef2ff 0%, #f8fafc 100%);
+  color: #1e293b;
+}
+.weekly-week-btn:hover { filter: brightness(0.98); transform: none; }
+.weekly-week.is-open .weekly-week-btn { background: linear-gradient(135deg, #e0e7ff 0%, #eef2ff 100%); }
+.weekly-week-arrow { font-size: 12px; width: 14px; flex: 0 0 auto; }
+.weekly-week-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.weekly-week-title { font-weight: 800; font-size: 15px; }
+.weekly-week-meta { font-size: 12.5px; color: #475569; font-weight: 600; }
+.weekly-week-body { padding: 10px; background: var(--surface-2); border-top: 1px solid var(--border); }
+.weekly-hw-item {
+  margin: 8px 0;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: #ffffff;
+  overflow: hidden;
+}
+.weekly-hw-item.is-archived { opacity: 0.7; }
+.weekly-hw-item-btn {
+  width: 100%;
+  margin: 0;
+  min-height: 46px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: #ffffff;
+  color: #0f172a;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 10px;
+  text-align: left;
+}
+.weekly-hw-item-btn:hover { background: #f8fafc; transform: none; }
+.weekly-hw-item-title { font-weight: 700; }
+.weekly-hw-mini-row { display: inline-flex; flex-wrap: wrap; gap: 6px; font-size: 12.5px; font-weight: 700; }
+.weekly-hw-item-body { padding: 10px 12px; border-top: 1px solid var(--border); }
+.weekly-hw-meta { margin: 2px 0 6px; }
+.weekly-hw-desc { margin: 6px 0; white-space: pre-wrap; }
+.weekly-hw-summary { margin: 8px 0; font-size: 13.5px; line-height: 1.6; }
+.weekly-hw-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+.weekly-hw-actions button { margin: 0; }
+.weekly-hw-filters { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.weekly-hw-filter {
+  margin: 0;
+  width: auto;
+  min-height: 36px;
+  padding: 6px 10px;
+  font-size: 12.5px;
+  border-radius: 999px;
+  background: #f1f5f9;
+  color: #334155;
+  border: 1px solid var(--border);
+  box-shadow: none;
+}
+.weekly-hw-filter.is-active { background: #1e293b; color: #ffffff; border-color: #1e293b; }
+.weekly-hw-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.weekly-hw-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.weekly-hw-table th, .weekly-hw-table td { padding: 7px 6px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; }
+.weekly-hw-table th { font-size: 12px; color: #475569; }
+.weekly-hw-table tr[hidden] { display: none; }
+.weekly-hw-table .weekly-hw-act { text-align: right; white-space: nowrap; }
+.weekly-hw-table .weekly-hw-act button { margin: 0; width: auto; min-height: 34px; padding: 5px 10px; font-size: 12.5px; }
+.weekly-hw-submit-btn { margin-top: 10px; }
+.wk-badge { white-space: nowrap; }
+.wk-approved { background: #dcfce7; color: #166534; }
+.wk-pending { background: #fef9c3; color: #854d0e; }
+.wk-resubmitted { background: #dbeafe; color: #1e40af; }
+.wk-revise { background: #ffedd5; color: #9a3412; }
+.wk-missing { background: #fee2e2; color: #991b1b; }
+.wk-unassigned { background: #f1f5f9; color: #475569; }
+.weekly-mini.wk-approved, .weekly-mini.wk-pending, .weekly-mini.wk-resubmitted, .weekly-mini.wk-revise,
+.weekly-mini.wk-missing, .weekly-mini.wk-unassigned { padding: 2px 7px; border-radius: 999px; }
+@media (max-width: 480px) {
+  .weekly-hw-table .weekly-hw-sent { display: none; }
+  .weekly-week-btn { padding: 12px; }
+  .weekly-hw-item-btn { padding: 10px; }
+}
  
 .media-player-card {
   background: #ffffff;
@@ -2531,6 +2656,35 @@ button, [role="button"], a, label, select, input { touch-action: manipulation; }
     <div id="teacherRevisionHomeworks" style="display:none;"></div>
     <div id="teacherCompletedHomeworks" style="display:none;"></div>
   </div>
+
+  <div class="card" id="haftalikOdevBolumu" style="display:none;">
+    <h2>🗓️ Haftalık Ödev Takibi</h2>
+    <small>Sınıflara haftalık ödev ver; her ödevde sınıftaki bütün öğrencilerin durumunu gör. Gönderim ve değerlendirme mevcut ödev sistemiyle yapılır.</small>
+    <details class="weekly-hw-create" id="weeklyHwCreateBox" open>
+      <summary>➕ Yeni haftalık ödev</summary>
+      <label for="weeklyHwTitle">Ödev başlığı</label>
+      <input id="weeklyHwTitle" maxlength="200" placeholder="Örn. Yasin Suresi Ezberi">
+      <label for="weeklyHwDetail">Açıklama <small>(isteğe bağlı)</small></label>
+      <textarea id="weeklyHwDetail" placeholder="Ödevle ilgili açıklama..."></textarea>
+      <label for="weeklyHwWeek">Verildiği hafta <small>(haftadan herhangi bir gün)</small></label>
+      <input id="weeklyHwWeek" type="date" onchange="weeklyHwWeekChanged()">
+      <small id="weeklyHwWeekLabel" class="weekly-hw-week-label" aria-live="polite"></small>
+      <label for="weeklyHwDueDate">Son teslim tarihi</label>
+      <input id="weeklyHwDueDate" type="date" onchange="weeklyHwDueEdited()">
+      <fieldset class="weekly-hw-classes">
+        <legend>Verileceği sınıf(lar)</legend>
+        <div id="weeklyHwClassList"><small>Sınıflar yükleniyor...</small></div>
+      </fieldset>
+      <label for="weeklyHwFile">📎 Ödev dosyası <small>(isteğe bağlı)</small></label>
+      <input id="weeklyHwFile" type="file" multiple accept=".pdf,image/*,video/*,audio/*">
+      <button type="button" id="weeklyHwSaveBtn" onclick="createWeeklyHomework()">Haftalık Ödevi Kaydet</button>
+      <p id="weeklyHwMsg" class="form-msg" aria-live="polite"></p>
+    </details>
+    <div class="weekly-hw-toolbar">
+      <label class="weekly-hw-archive-toggle"><input type="checkbox" id="weeklyHwShowArchived" onchange="weeklyHwToggleArchived(this.checked)"> Arşivlenenleri göster</label>
+    </div>
+    <div id="weeklyHwWeeks" class="weekly-hw-weeks">Haftalık ödevler yükleniyor...</div>
+  </div>
  
   <div class="card" id="dersNotlariBolumu" style="display:none;">
     <h2>📖 Ders Notları</h2>
@@ -2767,6 +2921,12 @@ button, [role="button"], a, label, select, input { touch-action: manipulation; }
     </div>
     <div id="ogrenciOdevler">Henüz ödev yok.</div>
   </div>
+
+  <div class="card" id="ogrHaftalikOdevKart" style="display:none;">
+    <h2>🗓️ Haftalık Ödevlerim</h2>
+    <small>Haftaya dokun, o haftanın ödevleri açılsın. Ödeve dokununca öğretmeninin değerlendirmesini görürsün.</small>
+    <div id="ogrenciHaftalikOdevler" class="weekly-hw-weeks">Haftalık ödevler yükleniyor...</div>
+  </div>
  
   <div class="card" id="ogrOdevGonderKart" style="display:none;">
     <h2>📤 Ödevimi Gönder</h2>
@@ -2933,6 +3093,7 @@ const TEACHER_PAGE_ORDER = [
 { key: "ogrenciekle", label: "➕ Öğrenci Ekle", group: "sinif", focusId: "studentName" },
 { key: "odevgonder", label: "📤 Ödev Gönder", group: "odev", focusId: "homeworkTitle" },
 { key: "odevler", label: "📚 Ödevler", group: "odev", focusId: "odevlerBolumu" },
+{ key: "haftalikodev", label: "🗓️ Haftalık Takip", group: "odev", focusId: "weeklyHwWeeks" },
 { key: "derskatilim", label: "📅 Ders & Katılım", group: "takip", focusId: "lessonSessionTitle" },
 { key: "hedefler", label: "🎯 Hedefler", group: "takip", focusId: "targetAmount" },
 { key: "ezber", label: "🧠 Ezber Çizelgesi", group: "takip", focusId: "memorizationStudentSelect" },
@@ -2957,6 +3118,7 @@ const STUDENT_PAGE_ORDER = [
 { key: "hedefler", label: "🎯 Hedeflerim", group: "takip", focusId: "ogrenciHedefler" },
 { key: "ezber", label: "🧠 Ezber Çizelgem", group: "takip", focusId: "studentMemSearch" },
 { key: "odev", label: "📚 Ödevlerim", group: "ders", focusId: "ogrenciOdevler" },
+{ key: "haftalikodev", label: "🗓️ Haftalık Ödevlerim", group: "ders", focusId: "ogrenciHaftalikOdevler" },
 { key: "not", label: "📝 Notlarım", group: "ders", focusId: "ogrenciNotlar" },
 { key: "dersnotlari", label: "📖 Ders Notları", group: "ders", focusId: "ogrenciDersNotlari" },
 { key: "derskatilim", label: "📅 Ders & Katılımım", group: "ders", focusId: "studentLessonSessionsTable" }
@@ -4838,7 +5000,8 @@ const [odevRes, subRes, studentRes] = await Promise.all([
 const studentName = studentRes.value?.data?.full_name || "Öğrenci";
 const odevler = odevRes.value?.data || [];
 const gonderimler = subRes.value?.data || [];
- 
+const weeklyLinkedIds = await fetchWeeklyLinkedHomeworkIds(studentId);
+
 box.innerHTML = `
   <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
     <h3 style="margin:0;">📚 ${escapeHTML(studentName)} — Ödevleri (${odevler.length})</h3>
@@ -4926,7 +5089,9 @@ for (let i = 0; i < odevler.length; i++) {
     `<p style="margin:6px 0;">${escapeHTML(odevAciklama || "Açıklama yok.")}</p>` +
     odevDosyaHtml +
     gonderimHtml +
-    `<button type="button" class="danger" style="margin-top:10px;" onclick="deleteHomework('${escapeHTML(o.id)}').then(() => openStudentCardHomeworks('${escapeHTML(studentId)}'))">🗑️ Ödevi Sil</button>`;
+    (weeklyLinkedIds.has(String(o.id)) && !isAdminUser()
+      ? `<p style="margin-top:10px;"><span class="status-badge status-pending">🗓️ Haftalık takipte</span> <small>Silinmez; Haftalık Takip sayfasından arşivlenir.</small></p>`
+      : `<button type="button" class="danger" style="margin-top:10px;" onclick="deleteHomework('${escapeHTML(o.id)}').then(() => openStudentCardHomeworks('${escapeHTML(studentId)}'))">🗑️ Ödevi Sil</button>`);
  
   buckets[bucketKey].push(tagHomeworkNode(createAccordionNode(hwHeaderHtml, hwBodyHtml, false).wrap, o, g, [
     `#${hwNo}`, o.title, odevAciklama, o.file_name, o.assigned_at, o.due_date, studentName, submissionSearchText(g, bucketKey)
@@ -5461,7 +5626,8 @@ await Promise.all([
   loadHomeworks(),
   loadSubmissions(),
   loadTeacherNotesList(),
-  loadTeacherDashboardSummary(true)
+  loadTeacherDashboardSummary(true),
+  refreshWeeklyHomeworksIfVisible()
 ]);
 }
  
@@ -8924,6 +9090,7 @@ const ids = [
   "puanAyarlariBolumu",
   "odevGonderBolumu",
   "odevlerBolumu",
+  "haftalikOdevBolumu",
   "dersNotlariBolumu",
   "dersKatilimBolumu",
   "ezberBolumu",
@@ -9002,6 +9169,13 @@ if (tab === "siniflarim") {
   document.getElementById("odevlerBolumu").style.display = "block";
   await loadHomeworks();
   await loadSubmissions();
+} else if (tab === "haftalikodev") {
+  document.getElementById("haftalikOdevBolumu").style.display = "block";
+  // Sayfa her açılışta haftaların yalnızca başlıklarıyla (kapalı) gelir.
+  weeklyHwOpenWeek = null;
+  weeklyHwOpenItems = new Set();
+  prepareWeeklyHomeworkForm();
+  await loadWeeklyHomeworks();
 } else if (tab === "puanlar") {
   document.getElementById("puanAyarlariBolumu").style.display = "block";
   await loadActivityPoints();
@@ -9065,6 +9239,7 @@ const map = {
   gelisim: ["ogrGelisimKart"],
   hedefler: ["ogrHedeflerKart"],
   odev: ["ogrOdevlerKart", "ogrOdevGonderKart"],
+  haftalikodev: ["ogrHaftalikOdevKart"],
   not: ["ogrNotlarKart"],
   dersnotlari: ["ogrDersNotlariKart"],
   derskatilim: ["ogrDersKatilimKart"],
@@ -9103,6 +9278,9 @@ if (opts && opts.skipLoad) {
   loadStudentTargetsAndProgress(aktifOgrenciId);
 } else if (tab === "odev" && aktifOgrenciId) {
   loadStudentHomeworks(aktifOgrenciId);
+} else if (tab === "haftalikodev" && aktifOgrenciId) {
+  studentWeeklyHwOpenWeek = null;
+  loadStudentWeeklyHomeworks(aktifOgrenciId);
 } else if (tab === "not" && aktifOgrenciId) {
   loadStudentNotes(aktifOgrenciId);
 } else if (tab === "dersnotlari") {
@@ -10997,11 +11175,12 @@ const pool = getScopeStudentPool();
 const nameMap = new Map(pool.map(s => [s.id, s.full_name]));
 const idSet = new Set(pool.map(s => String(s.id)));
  
-const [hwRes, subRes] = await Promise.all([
+const [hwRes, subRes, weeklyLinked] = await Promise.all([
   safeQuery(() => db.from("homeworks").select("id, student_id, title, description, file_path, file_name, assigned_at, due_date").order("assigned_at", { ascending: true }).order("id", { ascending: true }), () => ({ value: { data: [] } })),
-  safeQuery(() => db.from("homework_submissions").select("id, homework_id, student_id, answer_text, file_path, file_name, file_type, submitted_at, status, teacher_note, teacher_points").order("submitted_at", { ascending: false }), () => ({ value: { data: [] } }))
+  safeQuery(() => db.from("homework_submissions").select("id, homework_id, student_id, answer_text, file_path, file_name, file_type, submitted_at, status, teacher_note, teacher_points").order("submitted_at", { ascending: false }), () => ({ value: { data: [] } })),
+  fetchWeeklyLinkedHomeworkIds()
 ]);
- 
+
 const homeworks = (hwRes.value?.data || []).filter(h =>
   seciliSinifId === "ALL" ? true : idSet.has(String(h.student_id))
 );
@@ -11039,7 +11218,9 @@ for (const h of homeworks) {
     filesHtml +
     `<div class="audio-row" style="margin-top:8px;">` +
       `<button type="button" class="info" onclick="teacherTab('ogrenciler'); openStudentActionCard('${escapeHTML(h.student_id)}', 'odevler')">📋 Gönderimi İncele / Puanla</button>` +
-      `<button type="button" class="danger" onclick="deleteHomework('${escapeHTML(h.id)}')">🗑️ Ödevi Sil</button>` +
+      (weeklyLinked.has(String(h.id)) && !isAdminUser()
+        ? `<span class="status-badge status-pending" title="Haftalık takipteki ödev silinmez; Haftalık Takip sayfasından arşivlenir.">🗓️ Haftalık takipte</span>`
+        : `<button type="button" class="danger" onclick="deleteHomework('${escapeHTML(h.id)}')">🗑️ Ödevi Sil</button>`) +
     `</div>`;
 
 
@@ -11636,6 +11817,786 @@ async function odevGonderInner() {
 
  
 let studentHomeworksLoadToken = 0;
+/* ==================== HAFTALIK ÖDEV TAKİBİ ==================== */
+// Haftalık ödev = homework_assignments satırı (başlık + hafta) → verildiği sınıflar
+// (homework_assignment_classes) → her öğrenciye bugünkü gibi bir homeworks satırı (assignment_id ile bağlı).
+// Gönderim, dosyalar, değerlendirme ve puan MEVCUT ödev sistemiyle yapılır; haftalık durum
+// homework_submissions + homework_reviews kayıtlarından türetilir. Sunucu kuralları:
+// supabase/migrations/20261209_weekly_homework_tracking.sql (yazma yalnızca RPC, okuma RLS ile sınıf bazlı).
+
+const WEEKLY_HW_STATUS = {
+  approved:    { icon: "🟢", label: "Onaylandı", cls: "wk-approved" },
+  pending:     { icon: "🟡", label: "Onay bekliyor", cls: "wk-pending" },
+  resubmitted: { icon: "🔵", label: "Tekrar gönderildi", cls: "wk-resubmitted" },
+  revise:      { icon: "🟠", label: "Düzeltilecek", cls: "wk-revise" },
+  missing:     { icon: "🔴", label: "Yapmadı", studentLabel: "Yapılmadı", cls: "wk-missing" },
+  unassigned:  { icon: "⚪", label: "Atanmadı", cls: "wk-unassigned" }
+};
+const WEEKLY_HW_STATUS_ORDER = ["approved", "pending", "resubmitted", "revise", "missing", "unassigned"];
+
+let weeklyHwOpenWeek = null;          // öğretmen: açık hafta (aynı anda tek hafta açık)
+let weeklyHwOpenItems = new Set();    // öğretmen: açık ödev başlıkları (yeniden yüklemede açık kalır)
+let weeklyHwShowArchived = false;
+let weeklyHwSaving = false;
+let weeklyHwLoadToken = 0;
+let weeklyHwDueAuto = true;           // son teslim tarihi elle değiştirilmediyse hafta sonuna göre güncellenir
+let weeklyHwLastData = null;
+let weeklyHwPending = null;           // { key, requestId, uploaded }: sonucu belirsiz kalan kayıt denemesi
+const WEEKLY_HW_DETAIL_MAX = 15000;   // sunucu sınırı 20000 (dosya listesi dahil)
+let studentWeeklyHwOpenWeek = null;
+let studentWeeklyHwLoadToken = 0;
+
+function weeklyHwWeekStart(isoDate) {
+  return getCurrentWeekBounds(isoDate || todayISO()).min;
+}
+
+function weeklyHwWeekEnd(weekStart) {
+  return addDaysISO(weekStart, 6);
+}
+
+function formatWeekRangeTR(weekStart) {
+  return `${formatDateTR(weekStart)} – ${formatDateTR(weeklyHwWeekEnd(weekStart))}`;
+}
+
+// Sunucudaki mükerrer kuralıyla aynı: lower(regexp_replace(btrim(title), '\s+', ' ', 'g')).
+function normalizeWeeklyHwTitle(title) {
+  return String(title || "").trim().replace(/\s+/g, " ").toLowerCase();
+}
+
+// Bir öğrencinin haftalık ödevdeki durumu. Gönderme ile onay birbirine karışmaz: yalnızca öğretmenin
+// onayı "approved"dır; düzeltme istenen ödev onaylanana kadar tamamlanmış sayılmaz.
+function getWeeklyHomeworkStatus(homework, submission, reviews = []) {
+  if (!homework) return "unassigned";
+  if (!submission) return "missing";
+  if (isSubmissionNeedsRevision(submission)) return "revise";
+  if (submission.status === "reviewed" || submission.status === "completed") return "approved";
+  const latest = (reviews || []).slice()
+    .sort((a, b) => String(b.created_at || "").localeCompare(String(a.created_at || "")))[0];
+  if (latest && latest.decision === "revision") return "resubmitted";
+  return "pending";
+}
+
+function countWeeklyStatuses(statusKeys) {
+  const counts = { total: 0 };
+  WEEKLY_HW_STATUS_ORDER.forEach(k => { counts[k] = 0; });
+  (statusKeys || []).forEach(k => {
+    if (counts[k] === undefined) return;
+    counts[k] += 1;
+    if (k !== "unassigned") counts.total += 1;
+  });
+  return counts;
+}
+
+function weeklyStatusBadgeHTML(key, role = "teacher") {
+  const st = WEEKLY_HW_STATUS[key] || WEEKLY_HW_STATUS.missing;
+  const label = role === "student" && st.studentLabel ? st.studentLabel : st.label;
+  return `<span class="status-badge wk-badge ${st.cls}">${st.icon} ${escapeHTML(label)}</span>`;
+}
+
+// Haftalar en yeni üstte; hafta içinde ödevler veriliş sırasına göre.
+function groupWeeklyAssignmentsByWeek(assignments) {
+  const map = new Map();
+  (assignments || []).forEach(a => {
+    const wk = a.week_start;
+    if (!map.has(wk)) map.set(wk, []);
+    map.get(wk).push(a);
+  });
+  return Array.from(map.entries())
+    .sort((x, y) => String(y[0]).localeCompare(String(x[0])))
+    .map(([weekStart, items]) => ({
+      weekStart,
+      items: items.slice().sort((a, b) =>
+        String(a.created_at || "").localeCompare(String(b.created_at || "")) || String(a.id).localeCompare(String(b.id)))
+    }));
+}
+
+function weeklyHwRpcErrorText(error, prefix) {
+  const m = String(error?.message || error || "");
+  if (error?.code === "PGRST202" || /could not find the function|schema cache/i.test(m)) {
+    return "Haftalık ödev takibi için veritabanı güncellemesi (20261209) henüz uygulanmamış.";
+  }
+  return `${prefix}: ${m}`;
+}
+
+// Haftalık ödeve bağlı homeworks satırları (eski listelerde "Sil" yerine etiket göstermek için).
+// Sütun yoksa (migration uygulanmamış) boş küme döner.
+async function fetchWeeklyLinkedHomeworkIds(studentId = null) {
+  const res = await fetchAllRowsPaged(() => {
+    let q = db.from("homeworks").select("id").not("assignment_id", "is", null);
+    if (studentId) q = q.eq("student_id", studentId);
+    return q.order("id");
+  });
+  return new Set((res.rows || []).map(r => String(r.id)));
+}
+
+function latestSubmissionByHomework(subs) {
+  const map = new Map();
+  (subs || []).forEach(s => {
+    const k = String(s.homework_id);
+    const prev = map.get(k);
+    if (!prev || String(s.submitted_at || "") > String(prev.submitted_at || "")) map.set(k, s);
+  });
+  return map;
+}
+
+/* ---------- Öğretmen: oluşturma formu ---------- */
+function prepareWeeklyHomeworkForm() {
+  const weekEl = document.getElementById("weeklyHwWeek");
+  if (weekEl && !weekEl.value) weekEl.value = todayISO();
+  weeklyHwWeekChanged();
+  renderWeeklyHwClassOptions();
+  const arch = document.getElementById("weeklyHwShowArchived");
+  if (arch) arch.checked = weeklyHwShowArchived;
+}
+
+function weeklyHwWeekChanged() {
+  const weekEl = document.getElementById("weeklyHwWeek");
+  const label = document.getElementById("weeklyHwWeekLabel");
+  const due = document.getElementById("weeklyHwDueDate");
+  if (!weekEl) return;
+  const ws = weeklyHwWeekStart(weekEl.value || todayISO());
+  if (label) label.textContent = `Hafta: ${formatWeekRangeTR(ws)}`;
+  if (due && (weeklyHwDueAuto || !due.value)) {
+    due.value = weeklyHwWeekEnd(ws);
+    weeklyHwDueAuto = true;
+  }
+}
+
+function weeklyHwDueEdited() {
+  weeklyHwDueAuto = false;
+}
+
+function renderWeeklyHwClassOptions() {
+  const box = document.getElementById("weeklyHwClassList");
+  if (!box) return;
+  const prev = new Set(Array.from(box.querySelectorAll('input[name="weeklyHwClass"]:checked')).map(i => String(i.value)));
+  if (!ogretmenSiniflari.length) {
+    box.innerHTML = `<small>Size atanmış sınıf yok; haftalık ödev veremezsiniz. Yöneticinizle iletişime geçin.</small>`;
+    return;
+  }
+  box.innerHTML = ogretmenSiniflari.map(cls => {
+    const cid = String(cls.id);
+    const checked = prev.size
+      ? prev.has(cid)
+      : ((seciliSinifId !== "ALL" && String(seciliSinifId) === cid) || ogretmenSiniflari.length === 1);
+    const count = getStudentsInClass(cls.id).length;
+    return `<label class="class-chip weekly-hw-class-chip">` +
+      `<input type="checkbox" name="weeklyHwClass" value="${escapeHTML(cid)}" ${checked ? "checked" : ""}>` +
+      `<span>🏫 ${escapeHTML(cls.name)} <small>(${count} öğrenci)</small></span></label>`;
+  }).join("");
+}
+
+async function createWeeklyHomework() {
+  if (weeklyHwSaving) return;
+  const msg = document.getElementById("weeklyHwMsg");
+  const setMsg = (text, ok = false) => {
+    if (!msg) return;
+    msg.textContent = text;
+    msg.className = "form-msg" + (text ? (ok ? " is-success" : " is-error") : "");
+  };
+  const title = (document.getElementById("weeklyHwTitle").value || "").trim();
+  const detail = (document.getElementById("weeklyHwDetail").value || "").trim();
+  const weekStart = weeklyHwWeekStart(document.getElementById("weeklyHwWeek").value || todayISO());
+  const dueDate = document.getElementById("weeklyHwDueDate").value || null;
+  const classIds = Array.from(document.querySelectorAll('#weeklyHwClassList input[name="weeklyHwClass"]:checked'))
+    .map(i => String(i.value));
+  const fileInput = document.getElementById("weeklyHwFile");
+  const files = Array.from(fileInput?.files || []);
+
+  if (!title) { setMsg("Lütfen ödev başlığı girin."); return; }
+  if (title.length > 200) { setMsg("Ödev başlığı en fazla 200 karakter olabilir."); return; }
+  if (!classIds.length) { setMsg("Lütfen ödevin verileceği en az bir sınıf seçin."); return; }
+  if (dueDate && dueDate < weekStart) { setMsg("Son teslim tarihi haftanın başlangıcından önce olamaz."); return; }
+  const dup = (weeklyHwLastData?.assignments || []).find(a =>
+    !a.archived_at && a.week_start === weekStart &&
+    normalizeWeeklyHwTitle(a.title) === normalizeWeeklyHwTitle(title) &&
+    (a.classIds || []).some(c => classIds.includes(String(c))));
+  if (dup) { setMsg("Bu hafta seçilen sınıfa aynı başlıklı ödev zaten verilmiş."); return; }
+  if (detail.length > WEEKLY_HW_DETAIL_MAX) { setMsg(`Açıklama en fazla ${WEEKLY_HW_DETAIL_MAX} karakter olabilir.`); return; }
+
+  // Aynı form tekrar gönderilirse (ör. önceki deneme bağlantı hatasıyla bitti) aynı istek kimliği ve
+  // zaten yüklenmiş dosyalar kullanılır: sunucu kaydetmişse aynı ödev döner, dosyalar sahipsiz kalmaz.
+  const formKey = JSON.stringify([title, detail, weekStart, dueDate, classIds.slice().sort(),
+    files.map(f => `${f.name}:${f.size}`)]);
+  if (!weeklyHwPending || weeklyHwPending.key !== formKey) {
+    weeklyHwPending = { key: formKey, requestId: newReviewUuid(), uploaded: null };
+  }
+  const pending = weeklyHwPending;
+
+  weeklyHwSaving = true;
+  const btn = document.getElementById("weeklyHwSaveBtn");
+  const btnText = btn ? btn.textContent : "";
+  if (btn) { btn.disabled = true; btn.textContent = "Kaydediliyor…"; btn.setAttribute("aria-busy", "true"); }
+  setMsg("");
+  try {
+    if (!pending.uploaded) {
+      const uploaded = [];
+      try {
+        const prefix = getTeacherUploadPrefix("odevler_ogretmen", classIds[0]);
+        for (const f of files) uploaded.push(await uploadSingleFileToStorage(f, prefix, f.name));
+      } catch (err) {
+        await removeUploadedFiles(uploaded);
+        weeklyHwPending = null;
+        setMsg("Dosya yüklenemedi: " + (err?.message || err));
+        return;
+      }
+      pending.uploaded = uploaded;
+    }
+    const uploaded = pending.uploaded;
+    const primary = uploaded[0] || null;
+    const packedDetail = detail + packAttachmentsTag("OGRETMEN_DOSYALAR", uploaded.slice(1));
+    let error = null;
+    try {
+      ({ error } = await db.rpc("teacher_create_weekly_homework", {
+        p_request_id: pending.requestId,
+        p_title: title,
+        p_description: packedDetail,
+        p_week_start: weekStart,
+        p_due_date: dueDate,
+        p_class_ids: classIds,
+        p_file_path: primary ? primary.path : null,
+        p_file_name: primary ? primary.name : null
+      }));
+    } catch (err) {
+      error = { message: String(err?.message || err) }; // ağ hatası: kodu yok
+    }
+    if (error) {
+      if (error.code) {
+        // Sunucu kesin olarak reddetti (yetki, mükerrer, geçersiz veri): kayıt yok, dosyalar silinir.
+        await removeUploadedFiles(uploaded);
+        weeklyHwPending = null;
+        setMsg(weeklyHwRpcErrorText(error, "Ödev kaydedilemedi"));
+      } else {
+        // Bağlantı hatası: sunucu kaydetmiş olabilir. Dosyalar korunur; tekrar denemede aynı istek kimliği gider.
+        setMsg("Bağlantı sorunu nedeniyle kaydın sonucu alınamadı. Bilgileri değiştirmeden tekrar “Kaydet”e basın.");
+      }
+      return;
+    }
+    weeklyHwPending = null;
+    document.getElementById("weeklyHwTitle").value = "";
+    document.getElementById("weeklyHwDetail").value = "";
+    if (fileInput) fileInput.value = "";
+    weeklyHwOpenWeek = weekStart;
+    setMsg(`✅ "${title}" ödevi ${formatWeekRangeTR(weekStart)} haftasına kaydedildi.`, true);
+    showToast("✅ Haftalık ödev kaydedildi");
+    await loadWeeklyHomeworks();
+  } finally {
+    weeklyHwSaving = false;
+    if (btn) { btn.disabled = false; btn.textContent = btnText || "Haftalık Ödevi Kaydet"; btn.removeAttribute("aria-busy"); }
+  }
+}
+
+/* ---------- Öğretmen: veri ---------- */
+async function fetchWeeklyHomeworkData() {
+  const aRes = await fetchAllRowsPaged(() => db.from("homework_assignments")
+    .select("id, title, description, week_start, due_date, file_path, file_name, created_by, created_by_name, created_at, archived_at")
+    .order("id"));
+  if (aRes.errorMsg) return { errorMsg: aRes.errorMsg, assignments: [] };
+  const raw = aRes.rows || [];
+  const ids = raw.map(a => String(a.id));
+  if (!ids.length) return { errorMsg: null, assignments: [] };
+
+  const [cRes, hRes] = await Promise.all([
+    fetchRowsForStudents(ids, c => db.from("homework_assignment_classes")
+      .select("assignment_id, class_id, class_name").in("assignment_id", c).order("assignment_id").order("class_id")),
+    fetchRowsForStudents(ids, c => db.from("homeworks")
+      .select("id, student_id, assignment_id, class_id").in("assignment_id", c).order("id"))
+  ]);
+  if (cRes.errorMsg || hRes.errorMsg) return { errorMsg: cRes.errorMsg || hRes.errorMsg, assignments: [] };
+  const hwRows = hRes.rows || [];
+  const hwIds = hwRows.map(h => String(h.id));
+  const sRes = hwIds.length
+    ? await fetchRowsForStudents(hwIds, c => db.from("homework_submissions")
+        .select("id, homework_id, student_id, status, teacher_note, submitted_at").in("homework_id", c).order("id"))
+    : { rows: [], errorMsg: null };
+  if (sRes.errorMsg) return { errorMsg: sRes.errorMsg, assignments: [] };
+  const subs = sRes.rows || [];
+  const subIds = subs.map(s => String(s.id));
+  // Değerlendirme tablosu yoksa (eski sunucu) "tekrar gönderildi" ayrımı yapılamaz; liste yine çalışır.
+  const rRes = subIds.length
+    ? await fetchRowsForStudents(subIds, c => db.from("homework_reviews")
+        .select("id, submission_id, decision, created_at").in("submission_id", c).order("id"))
+    : { rows: [], errorMsg: null };
+
+  const classesBy = new Map();
+  (cRes.rows || []).forEach(r => {
+    const k = String(r.assignment_id);
+    if (!classesBy.has(k)) classesBy.set(k, []);
+    classesBy.get(k).push({ id: String(r.class_id), name: r.class_name || "" });
+  });
+  const subByHw = latestSubmissionByHomework(subs);
+  const reviewsBySub = new Map();
+  (rRes.rows || []).forEach(r => {
+    const k = String(r.submission_id);
+    if (!reviewsBySub.has(k)) reviewsBySub.set(k, []);
+    reviewsBySub.get(k).push(r);
+  });
+  const rowsBy = new Map();
+  hwRows.forEach(h => {
+    const k = String(h.assignment_id);
+    const sub = subByHw.get(String(h.id)) || null;
+    const reviews = sub ? (reviewsBySub.get(String(sub.id)) || []) : [];
+    if (!rowsBy.has(k)) rowsBy.set(k, []);
+    rowsBy.get(k).push({
+      homeworkId: String(h.id), studentId: String(h.student_id), classId: h.class_id ? String(h.class_id) : null,
+      submission: sub, status: getWeeklyHomeworkStatus(h, sub, reviews)
+    });
+  });
+
+  const assignments = raw.map(a => {
+    const classes = classesBy.get(String(a.id)) || [];
+    return { ...a, id: String(a.id), classes, classIds: classes.map(c => c.id), rows: rowsBy.get(String(a.id)) || [] };
+  });
+  return { errorMsg: null, assignments };
+}
+
+async function loadWeeklyHomeworks() {
+  const box = document.getElementById("weeklyHwWeeks");
+  if (!box) return;
+  const token = ++weeklyHwLoadToken;
+  if (!box.children.length) box.textContent = "Haftalık ödevler yükleniyor...";
+  const data = await fetchWeeklyHomeworkData();
+  if (token !== weeklyHwLoadToken) return;
+  weeklyHwLastData = data;
+  renderWeeklyHomeworkWeeks();
+}
+
+async function refreshWeeklyHomeworksIfVisible() {
+  const card = document.getElementById("haftalikOdevBolumu");
+  if (!card || card.style.display === "none") return;
+  renderWeeklyHwClassOptions();
+  await loadWeeklyHomeworks();
+}
+
+function weeklyHwToggleArchived(checked) {
+  weeklyHwShowArchived = !!checked;
+  renderWeeklyHomeworkWeeks();
+}
+
+// Aktif sınıf filtresi: belirli bir sınıf seçiliyse yalnızca o sınıfa verilen ödevler ve o sınıfın öğrencileri.
+function weeklyHwScopedView(assignment) {
+  const scoped = seciliSinifId && seciliSinifId !== "ALL" ? String(seciliSinifId) : null;
+  const myClassIds = new Set(ogretmenSiniflari.map(c => String(c.id)));
+  const rows = scoped
+    ? assignment.rows.filter(r => r.classId === scoped || isStudentInClass(r.studentId, scoped))
+    : assignment.rows.slice();
+  const assigned = new Set(assignment.rows.map(r => r.studentId));
+  const unassigned = [];
+  if (!assignment.archived_at) {
+    const classIds = assignment.classIds.filter(cid => myClassIds.has(cid) && (!scoped || cid === scoped));
+    const seen = new Set();
+    classIds.forEach(cid => getStudentsInClass(cid).forEach(s => {
+      const sid = String(s.id);
+      if (assigned.has(sid) || seen.has(sid)) return;
+      seen.add(sid);
+      unassigned.push({ homeworkId: null, studentId: sid, classId: cid, submission: null, status: "unassigned" });
+    }));
+  }
+  return { rows, unassigned };
+}
+
+/* ---------- Öğretmen: görünüm ---------- */
+function renderWeeklyHomeworkWeeks() {
+  const box = document.getElementById("weeklyHwWeeks");
+  if (!box) return;
+  const data = weeklyHwLastData;
+  if (!data) return;
+  if (data.errorMsg) {
+    const missing = /homework_assignments|does not exist|schema cache|could not find/i.test(data.errorMsg);
+    box.innerHTML = missing
+      ? `<p class="form-msg is-error">Haftalık ödev takibi için veritabanı güncellemesi (20261209) henüz uygulanmamış.</p>`
+      : `<p class="form-msg is-error">Haftalık ödevler yüklenemedi: ${escapeHTML(data.errorMsg)}</p>`;
+    return;
+  }
+  const scoped = seciliSinifId && seciliSinifId !== "ALL" ? String(seciliSinifId) : null;
+  const list = data.assignments.filter(a =>
+    (weeklyHwShowArchived || !a.archived_at) && (!scoped || a.classIds.includes(scoped)));
+  if (!list.length) {
+    box.innerHTML = `<p class="weekly-hw-empty">Henüz haftalık ödev yok. Yukarıdaki formdan ilk ödevi verebilirsin.</p>`;
+    return;
+  }
+  const groups = groupWeeklyAssignmentsByWeek(list);
+  if (weeklyHwOpenWeek && !groups.some(g => g.weekStart === weeklyHwOpenWeek)) weeklyHwOpenWeek = null;
+  const nameMap = new Map(tumOgrenciListesi.map(s => [String(s.id), s.full_name]));
+
+  box.innerHTML = "";
+  groups.forEach(g => {
+    const views = g.items.map(a => ({ a, ...weeklyHwScopedView(a) }));
+    const studentIds = new Set();
+    views.forEach(v => v.rows.forEach(r => studentIds.add(r.studentId)));
+    const meta = `${g.items.length} ödev · ${studentIds.size} öğrenci`;
+    const section = createWeeklyWeekSection(g.weekStart, meta, "teacher");
+    const body = section.querySelector(".weekly-week-body");
+    views.forEach(v => body.appendChild(renderWeeklyAssignmentItem(v.a, v.rows, v.unassigned, nameMap)));
+    box.appendChild(section);
+  });
+  applyWeeklyWeekOpenState(box, weeklyHwOpenWeek);
+}
+
+function createWeeklyWeekSection(weekStart, metaText, role) {
+  const section = document.createElement("div");
+  section.className = "weekly-week";
+  section.dataset.week = weekStart;
+  const bodyId = `${role === "teacher" ? "weeklyWeekBody" : "studentWeeklyWeekBody"}_${weekStart}`;
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "weekly-week-btn";
+  btn.setAttribute("aria-expanded", "false");
+  btn.setAttribute("aria-controls", bodyId);
+  btn.innerHTML =
+    `<span class="weekly-week-arrow" aria-hidden="true">▶</span>` +
+    `<span class="weekly-week-text"><span class="weekly-week-title">${escapeHTML(formatWeekRangeTR(weekStart))}</span>` +
+    `<span class="weekly-week-meta">${escapeHTML(metaText)}</span></span>`;
+  const body = document.createElement("div");
+  body.className = "weekly-week-body";
+  body.id = bodyId;
+  body.hidden = true;
+  btn.addEventListener("click", () => toggleWeeklyWeek(section.parentElement, weekStart, role));
+  section.appendChild(btn);
+  section.appendChild(body);
+  return section;
+}
+
+function toggleWeeklyWeek(rootEl, weekStart, role) {
+  if (!rootEl) return;
+  const current = role === "teacher" ? weeklyHwOpenWeek : studentWeeklyHwOpenWeek;
+  const next = current === weekStart ? null : weekStart;
+  if (role === "teacher") weeklyHwOpenWeek = next;
+  else studentWeeklyHwOpenWeek = next;
+  applyWeeklyWeekOpenState(rootEl, next);
+}
+
+// Aynı anda yalnızca bir hafta açık.
+function applyWeeklyWeekOpenState(rootEl, openWeek) {
+  rootEl.querySelectorAll(":scope > .weekly-week").forEach(sec => {
+    const open = openWeek != null && sec.dataset.week === openWeek;
+    const btn = sec.querySelector(":scope > .weekly-week-btn");
+    const body = sec.querySelector(":scope > .weekly-week-body");
+    const arrow = btn?.querySelector(".weekly-week-arrow");
+    sec.classList.toggle("is-open", open);
+    if (btn) btn.setAttribute("aria-expanded", open ? "true" : "false");
+    if (body) body.hidden = !open;
+    if (arrow) arrow.textContent = open ? "▼" : "▶";
+  });
+}
+
+function weeklyMiniCountsHTML(counts) {
+  const parts = WEEKLY_HW_STATUS_ORDER
+    .filter(k => counts[k] > 0)
+    .map(k => `<span class="weekly-mini ${WEEKLY_HW_STATUS[k].cls}" title="${escapeHTML(WEEKLY_HW_STATUS[k].label)}">${WEEKLY_HW_STATUS[k].icon} ${counts[k]}</span>`);
+  return parts.length ? parts.join(" ") : `<span class="weekly-mini">Öğrenci yok</span>`;
+}
+
+function renderWeeklyAssignmentItem(a, rows, unassigned, nameMap) {
+  const counts = countWeeklyStatuses(rows.map(r => r.status).concat(unassigned.map(() => "unassigned")));
+  const item = document.createElement("div");
+  item.className = "weekly-hw-item" + (a.archived_at ? " is-archived" : "");
+  item.dataset.assignmentId = a.id;
+  const bodyId = `weeklyHwItemBody_${a.id}`;
+  const open = weeklyHwOpenItems.has(a.id);
+
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "weekly-hw-item-btn";
+  btn.setAttribute("aria-expanded", open ? "true" : "false");
+  btn.setAttribute("aria-controls", bodyId);
+  btn.innerHTML =
+    `<span class="weekly-hw-item-title">📘 ${escapeHTML(a.title)}` +
+      (a.archived_at ? ` <span class="status-badge wk-badge wk-unassigned">🗄️ Arşivlendi</span>` : "") + `</span>` +
+    `<span class="weekly-hw-mini-row">${weeklyMiniCountsHTML(counts)}</span>`;
+
+  const body = document.createElement("div");
+  body.className = "weekly-hw-item-body";
+  body.id = bodyId;
+  body.hidden = !open;
+
+  const classNames = a.classes.map(c => c.name || c.id).join(", ") || "-";
+  const { cleanText, attachments } = unpackAttachmentsTag("OGRETMEN_DOSYALAR", a.description);
+  const summary =
+    `<p class="weekly-hw-summary">` +
+      `<b>Toplam öğrenci: ${counts.total}</b> · ✅ Yapan (onaylı): <b>${counts.approved}</b> · ` +
+      `❌ Yapmayan: <b>${counts.missing}</b> · 🟡 Onay bekleyen: <b>${counts.pending}</b> · ` +
+      `🔵 Tekrar gönderilen: <b>${counts.resubmitted}</b> · 🟠 Düzeltilecek: <b>${counts.revise}</b>` +
+      (counts.unassigned ? ` · ⚪ Atanmadı: <b>${counts.unassigned}</b>` : "") +
+    `</p>`;
+  const actions =
+    `<div class="weekly-hw-actions">` +
+      (unassigned.length && !a.archived_at
+        ? `<button type="button" class="info weekly-hw-assign-missing" data-action="assign-missing">➕ Eksiklere de ver (${unassigned.length})</button>`
+        : "") +
+      (a.archived_at
+        ? `<button type="button" class="secondary" data-action="unarchive">♻️ Arşivden çıkar</button>`
+        : `<button type="button" class="secondary" data-action="archive">🗄️ Arşivle</button>`) +
+    `</div>`;
+  const filterButtons = [`<button type="button" class="weekly-hw-filter is-active" data-filter="all" aria-pressed="true">Tümü (${counts.total + counts.unassigned})</button>`]
+    .concat(WEEKLY_HW_STATUS_ORDER
+      .filter(k => k !== "unassigned" || counts.unassigned)
+      .map(k => `<button type="button" class="weekly-hw-filter" data-filter="${k}" aria-pressed="false">${WEEKLY_HW_STATUS[k].icon} ${escapeHTML(WEEKLY_HW_STATUS[k].label)} (${counts[k]})</button>`))
+    .join("");
+
+  const allRows = rows.concat(unassigned).slice().sort((x, y) =>
+    String(nameMap.get(x.studentId) || "").localeCompare(String(nameMap.get(y.studentId) || ""), "tr"));
+  const tableRows = allRows.map(r => {
+    const name = nameMap.get(r.studentId) || "Öğrenci";
+    const sent = r.submission?.submitted_at ? escapeHTML(formatMsgTime(r.submission.submitted_at)) : "—";
+    const action = r.homeworkId
+      ? `<button type="button" class="secondary weekly-hw-open-student" data-student-id="${escapeHTML(r.studentId)}">İncele</button>`
+      : "";
+    return `<tr class="weekly-hw-row" data-status="${r.status}" data-student-id="${escapeHTML(r.studentId)}">` +
+      `<td class="weekly-hw-name">${escapeHTML(name)}</td>` +
+      `<td>${weeklyStatusBadgeHTML(r.status, "teacher")}</td>` +
+      `<td class="weekly-hw-sent">${sent}</td>` +
+      `<td class="weekly-hw-act">${action}</td></tr>`;
+  }).join("");
+
+  body.innerHTML =
+    `<p class="weekly-hw-meta"><small>🏫 ${escapeHTML(classNames)} · Son teslim: <b>${escapeHTML(a.due_date ? formatDateTR(a.due_date) : "Belirtilmemiş")}</b>` +
+      (a.created_by_name ? ` · Veren: ${escapeHTML(a.created_by_name)}` : "") + `</small></p>` +
+    (cleanText ? `<p class="weekly-hw-desc">${escapeHTML(cleanText)}</p>` : "") +
+    `<div class="weekly-hw-files"></div>` +
+    summary + actions +
+    `<div class="weekly-hw-filters" role="group" aria-label="Duruma göre filtrele">${filterButtons}</div>` +
+    (allRows.length
+      ? `<div class="weekly-hw-table-wrap"><table class="weekly-hw-table">` +
+          `<thead><tr><th>Öğrenci</th><th>Ödev durumu</th><th class="weekly-hw-sent">Gönderim</th><th class="weekly-hw-act"></th></tr></thead>` +
+          `<tbody>${tableRows}</tbody></table></div>` +
+        `<p class="weekly-hw-filter-empty" hidden><small>Bu filtrede öğrenci yok.</small></p>`
+      : `<p><small>Bu ödevin verildiği sınıflarda öğrenci yok.</small></p>`);
+
+  let filesLoaded = false;
+  const loadFiles = async () => {
+    if (filesLoaded || (!a.file_path && !attachments.length)) return;
+    filesLoaded = true;
+    const filesBox = body.querySelector(".weekly-hw-files");
+    try {
+      if (filesBox) filesBox.innerHTML = await renderAttachmentsHTML(a.file_path ? { path: a.file_path, name: a.file_name } : null, attachments);
+    } catch (_) {
+      filesLoaded = false; // bir sonraki açılışta yeniden denenir
+      if (filesBox) filesBox.innerHTML = `<p class="form-msg is-error">Ödev dosyaları yüklenemedi.</p>`;
+    }
+  };
+  if (open) loadFiles();
+
+  btn.addEventListener("click", () => {
+    const willOpen = body.hidden;
+    body.hidden = !willOpen;
+    btn.setAttribute("aria-expanded", willOpen ? "true" : "false");
+    if (willOpen) { weeklyHwOpenItems.add(a.id); loadFiles(); } else weeklyHwOpenItems.delete(a.id);
+  });
+  body.addEventListener("click", ev => {
+    const el = ev.target.closest("button");
+    if (!el || !body.contains(el)) return;
+    if (el.dataset.filter) applyWeeklyHwFilter(item, el.dataset.filter);
+    else if (el.dataset.action === "assign-missing") weeklyHwAssignMissing(a.id, el);
+    else if (el.dataset.action === "archive") weeklyHwSetArchived(a.id, true, a.title);
+    else if (el.dataset.action === "unarchive") weeklyHwSetArchived(a.id, false, a.title);
+    else if (el.classList.contains("weekly-hw-open-student")) openWeeklyHwStudent(el.dataset.studentId);
+  });
+
+  item.appendChild(btn);
+  item.appendChild(body);
+  return item;
+}
+
+function applyWeeklyHwFilter(itemEl, key) {
+  if (!itemEl) return;
+  itemEl.querySelectorAll(".weekly-hw-filter").forEach(b => {
+    const on = b.dataset.filter === key;
+    b.classList.toggle("is-active", on);
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+  let visible = 0;
+  itemEl.querySelectorAll(".weekly-hw-row").forEach(tr => {
+    const show = key === "all" || tr.dataset.status === key;
+    tr.hidden = !show;
+    if (show) visible++;
+  });
+  const empty = itemEl.querySelector(".weekly-hw-filter-empty");
+  if (empty) empty.hidden = visible > 0;
+}
+
+async function weeklyHwAssignMissing(assignmentId, btn) {
+  if (btn) btn.disabled = true;
+  const { data, error } = await db.rpc("teacher_assign_weekly_homework_missing", { p_assignment_id: assignmentId });
+  if (error) {
+    if (btn) btn.disabled = false;
+    alert(weeklyHwRpcErrorText(error, "Öğrencilere verilemedi"));
+    return;
+  }
+  weeklyHwOpenItems.add(String(assignmentId));
+  showToast(`✅ Ödev ${Number(data) || 0} öğrenciye daha verildi`);
+  await loadWeeklyHomeworks();
+}
+
+async function weeklyHwSetArchived(assignmentId, archived, title = "") {
+  if (archived && !confirm(`"${title}" ödevi arşivlensin mi?\nÖdev ve öğrenci kayıtları silinmez; "Arşivlenenleri göster" ile tekrar görebilirsin.`)) return;
+  const { error } = await db.rpc("teacher_set_weekly_homework_archived", { p_assignment_id: assignmentId, p_archived: !!archived });
+  if (error) {
+    alert(weeklyHwRpcErrorText(error, archived ? "Arşivlenemedi" : "Arşivden çıkarılamadı"));
+    return;
+  }
+  showToast(archived ? "🗄️ Ödev arşivlendi" : "♻️ Ödev arşivden çıkarıldı");
+  await loadWeeklyHomeworks();
+}
+
+async function openWeeklyHwStudent(studentId) {
+  if (!studentId) return;
+  await teacherTab("ogrenciler");
+  await openStudentActionCard(studentId, "odevler");
+}
+
+/* ---------- Öğrenci: Haftalık Ödevlerim ---------- */
+// Öğrenci yalnızca KENDİ homeworks satırlarını ve bağlı haftalık ödevleri okur (RLS de bunu zorlar);
+// başka öğrencilerin adı veya durumu hiç sorgulanmaz.
+async function loadStudentWeeklyHomeworks(studentId) {
+  const box = document.getElementById("ogrenciHaftalikOdevler");
+  if (!box || !studentId) return;
+  const token = ++studentWeeklyHwLoadToken;
+  const isStale = () => token !== studentWeeklyHwLoadToken;
+  if (!box.children.length) box.textContent = "Haftalık ödevler yükleniyor...";
+
+  const hwRes = await fetchAllRowsPaged(() => db.from("homeworks")
+    .select("id, student_id, title, description, file_path, file_name, assigned_at, due_date, assignment_id")
+    .eq("student_id", studentId).not("assignment_id", "is", null).order("id"));
+  if (isStale()) return;
+  if (hwRes.errorMsg) {
+    box.innerHTML = `<p>Haftalık ödevler şu an yüklenemedi. Lütfen daha sonra tekrar dene.</p>`;
+    return;
+  }
+  const homeworks = hwRes.rows || [];
+  const assignmentIds = Array.from(new Set(homeworks.map(h => String(h.assignment_id))));
+  const [aRes, sRes] = await Promise.all([
+    assignmentIds.length
+      ? fetchRowsForStudents(assignmentIds, c => db.from("homework_assignments")
+          .select("id, title, week_start, due_date, archived_at, created_at").in("id", c).order("id"))
+      : Promise.resolve({ rows: [], errorMsg: null }),
+    homeworks.length
+      ? fetchAllRowsPaged(() => db.from("homework_submissions")
+          .select("id, homework_id, student_id, answer_text, file_path, file_name, file_type, submitted_at, status, teacher_note, teacher_points")
+          .eq("student_id", studentId).order("id"))
+      : Promise.resolve({ rows: [], errorMsg: null })
+  ]);
+  if (isStale()) return;
+  if (aRes.errorMsg || sRes.errorMsg) {
+    // Eksik veriyle yanlış durum ("Yapılmadı") göstermektense hata göster.
+    box.innerHTML = `<p>Haftalık ödevler şu an yüklenemedi. Lütfen daha sonra tekrar dene.</p>`;
+    return;
+  }
+  const aMap = new Map((aRes.rows || []).map(a => [String(a.id), a]));
+  const subByHw = latestSubmissionByHomework(sRes.rows || []);
+  let reviewsBySub = new Map();
+  try { reviewsBySub = await loadReviewsForSubmissions(Array.from(subByHw.values()).map(s => s.id)); } catch (_) {}
+  if (isStale()) return;
+
+  const items = homeworks.map(h => {
+    const a = aMap.get(String(h.assignment_id));
+    const sub = subByHw.get(String(h.id)) || null;
+    const reviews = sub ? (reviewsBySub.get(String(sub.id)) || []) : [];
+    return { h, a, sub, reviews, status: getWeeklyHomeworkStatus(h, sub, reviews) };
+  }).filter(x => x.a && !x.a.archived_at);
+
+  if (!items.length) {
+    box.innerHTML = `<p>Henüz sana verilmiş haftalık ödev bulunmuyor.</p>`;
+    return;
+  }
+  const groups = groupWeeklyAssignmentsByWeek(items.map(x => ({ ...x.a, id: String(x.h.id), created_at: x.a.created_at, _item: x })));
+  if (studentWeeklyHwOpenWeek && !groups.some(g => g.weekStart === studentWeeklyHwOpenWeek)) studentWeeklyHwOpenWeek = null;
+
+  box.innerHTML = "";
+  groups.forEach(g => {
+    const counts = countWeeklyStatuses(g.items.map(i => i._item.status));
+    const meta = `${g.items.length} ödev · ✅ ${counts.approved} onaylı`;
+    const section = createWeeklyWeekSection(g.weekStart, meta, "student");
+    const body = section.querySelector(".weekly-week-body");
+    g.items.forEach(i => body.appendChild(renderStudentWeeklyItem(i._item)));
+    box.appendChild(section);
+  });
+  applyWeeklyWeekOpenState(box, studentWeeklyHwOpenWeek);
+}
+
+function renderStudentWeeklyItem(x) {
+  const { h, a, sub, reviews, status } = x;
+  const item = document.createElement("div");
+  item.className = "weekly-hw-item weekly-hw-student-item";
+  item.dataset.homeworkId = String(h.id);
+  item.dataset.status = status;
+  const bodyId = `studentWeeklyHwBody_${h.id}`;
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "weekly-hw-item-btn";
+  btn.setAttribute("aria-expanded", "false");
+  btn.setAttribute("aria-controls", bodyId);
+  btn.innerHTML = `<span class="weekly-hw-item-title">📘 ${escapeHTML(h.title || a.title)}</span>${weeklyStatusBadgeHTML(status, "student")}`;
+  const body = document.createElement("div");
+  body.className = "weekly-hw-item-body";
+  body.id = bodyId;
+  body.hidden = true;
+
+  let built = false;
+  const build = async () => {
+    if (built) return;
+    built = true;
+    body.innerHTML = "<p><small>Yükleniyor...</small></p>";
+    try {
+      await buildBody();
+    } catch (err) {
+      built = false; // bir sonraki açılışta yeniden denenir
+      body.innerHTML = `<p class="form-msg is-error">Ödev ayrıntıları yüklenemedi. Kapatıp yeniden açarak tekrar dene.</p>`;
+    }
+  };
+  const buildBody = async () => {
+    const { cleanText, attachments } = unpackAttachmentsTag("OGRETMEN_DOSYALAR", h.description);
+    const filesHtml = await renderAttachmentsHTML(h.file_path ? { path: h.file_path, name: h.file_name } : null, attachments);
+    const isLate = h.due_date && h.due_date < todayISO() && (status === "missing" || status === "revise");
+    let feedback = "";
+    if (sub) {
+      if (reviews.length) {
+        feedback = (await renderReviewBubbleHTML(reviews[0], "student", { highlight: true })) +
+          (await renderReviewHistoryHTML(reviews.slice(1), "student"));
+      } else if (status === "revise") {
+        feedback = renderMsgBubble("teacher", msgText(getRevisionNote(sub)), { selfRole: "student", tag: "Düzeltme" });
+      } else if (status === "approved" && sub.teacher_note) {
+        feedback = renderMsgBubble("teacher", msgText(sub.teacher_note), { selfRole: "student", tag: "Değerlendirme" });
+      }
+    }
+    const btnLabel = { missing: "📤 Ödevi Gönder", revise: "✏️ Düzeltip Tekrar Gönder", pending: "🔄 Gönderimi Güncelle", resubmitted: "🔄 Gönderimi Güncelle" }[status];
+    body.innerHTML =
+      `<p class="weekly-hw-meta"><small>Son teslim: <b class="${isLate ? "deadline-late" : ""}">${escapeHTML(h.due_date ? formatDateTR(h.due_date) : "Belirtilmemiş")}</b>` +
+        (sub?.submitted_at ? ` · Gönderim: ${escapeHTML(formatMsgTime(sub.submitted_at))}` : "") + `</small></p>` +
+      `<p class="weekly-hw-desc">${escapeHTML(cleanText || "Açıklama yok.")}</p>` +
+      filesHtml +
+      (status === "revise" ? `<div class="msg-status">✏️ Öğretmenin düzeltme istedi. Düzeltip tekrar gönderebilirsin.</div>` : "") +
+      feedback +
+      (btnLabel ? `<button type="button" class="weekly-hw-submit-btn" data-homework-id="${escapeHTML(h.id)}">${btnLabel}</button>` : "");
+    const submitBtn = body.querySelector(".weekly-hw-submit-btn");
+    if (submitBtn) submitBtn.addEventListener("click", () => goSubmitWeeklyHomework(h.id));
+  };
+
+  btn.addEventListener("click", () => {
+    const willOpen = body.hidden;
+    body.hidden = !willOpen;
+    btn.setAttribute("aria-expanded", willOpen ? "true" : "false");
+    if (willOpen) build();
+  });
+  item.appendChild(btn);
+  item.appendChild(body);
+  return item;
+}
+
+// Gönderim mevcut "Ödevimi Gönder" formuyla yapılır: ödev orada seçili gelir.
+async function goSubmitWeeklyHomework(homeworkId) {
+  if (!aktifOgrenciId) return;
+  const moved = ogrenciTab("odev", { skipLoad: true });
+  if (moved === false) return;
+  await loadStudentHomeworks(aktifOgrenciId);
+  const sel = document.getElementById("gonderilecekOdev");
+  if (sel) {
+    sel.value = String(homeworkId);
+    updateHomeworkSubmitContext();
+  }
+  focusElementSmooth("gonderilecekOdev");
+}
+
 async function loadStudentHomeworks(studentId) {
 const loadToken = ++studentHomeworksLoadToken;
 const isStale = () => loadToken !== studentHomeworksLoadToken;
@@ -12109,6 +13070,10 @@ if (mode === "daily") {
   }
   await db.from("homework_submissions").delete().not("id", "is", null);
   const { error } = await db.from("homeworks").delete().not("id", "is", null);
+  // Haftalık ödevler de silinir: yoksa haftalık takip herkesi "Atanmadı" gösterip eski ödevleri yeniden
+  // dağıtmayı önerirdi. Tablo yoksa (20261209 uygulanmamış) hata yok sayılır.
+  if (!error) await safeQuery(() => db.from("homework_assignments").delete().not("id", "is", null), () => ({ value: null }));
+  weeklyHwLastData = null;
   msg.textContent = error ? "Hata: " + error.message : "✅ Tüm ödevler ve gönderiler sıfırlandı.";
 }
 }
