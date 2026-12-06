@@ -108,4 +108,35 @@ describe("teacher homework lists (egress)", () => {
     expect(app.text("odevlerBolumu")).not.toContain("Ayşe ödevi");
     expect(app.text("odevlerBolumu")).toContain("Ali birinci");
   });
+
+  it("a failed read in class mode shows an error instead of an empty list", async () => {
+    app = await teacherApp({ user: MAIN_TEACHER, seed: seed() });
+    await app.call("teacherTab", "odevler");
+    await app.flush();
+    await selectClass("c-a");
+    app.fake.failNext("homeworks", "network down");
+    await app.call("loadHomeworks");
+    await app.flush();
+    expect(app.text("odevlerBolumu")).toContain("Ödevler şu anda yüklenemedi");
+    expect(app.text("odevlerBolumu")).not.toContain("Bu başlıkta ödev bulunmuyor");
+  });
+});
+
+describe("client-side sort matches Postgres ORDER BY", () => {
+  it("nulls last for ascending, first for descending; byte order; id tiebreak", async () => {
+    app = await teacherApp({ user: MAIN_TEACHER, seed: seed() });
+    const cmp = (rows, asc) => rows.slice().sort((a, b) =>
+      app.call("compareLikePostgres", a.t, b.t, asc) || app.call("compareIdLike", a.id, b.id)
+    ).map(r => r.id);
+    const rows = [
+      { id: 3, t: "2026-11-20T10:00:00+00:00" },
+      { id: 1, t: null },
+      { id: 2, t: "2026-11-20T10:00:00.5+00:00" },
+      { id: 4, t: "2026-11-20T10:00:00+00:00" }
+    ];
+    // '+' (0x2B) < '.' (0x2E): tam saniye, kesirliden önce gelir (Postgres metin/zaman sırası)
+    expect(cmp(rows, true)).toEqual([3, 4, 2, 1]);
+    expect(cmp(rows, false)).toEqual([1, 2, 3, 4]);
+    expect(app.call("compareIdLike", 9, 10)).toBeLessThan(0);
+  });
 });

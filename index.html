@@ -8105,6 +8105,7 @@ aktifOgrenciId = null;
 aktifOgrenciProfili = null;
 aktifOgretmenUserId = data.user.id;
 aktifRol = roleForTeacherSession(role, data.user.id);
+bindSignedUrlCacheToUser(data.user.id);
 document.getElementById("login").style.display = "none";
 document.getElementById("ogrenciPaneli").style.display = "none";
 document.getElementById("app").style.display = "block";
@@ -8155,6 +8156,7 @@ if (role === "teacher" || role === "admin" || !ogr || ogrError) {
 aktifOgrenciId = ogr.id;
 aktifOgrenciProfili = ogr;
 aktifOgretmenUserId = null;
+bindSignedUrlCacheToUser(data.user.id);
  
 document.getElementById("login").style.display = "none";
 document.getElementById("app").style.display = "none";
@@ -10867,58 +10869,122 @@ const geciciDosyaHatalari = new Set();
 /* İmzalı URL önbelleği (Supabase egress tasarrufu): aynı dosya için her ekranda yeni URL
    üretilirse adres değişir ve tarayıcı dosyayı her seferinde baştan indirir. URL süresi
    dolmaya yaklaşana kadar aynı adres yeniden kullanılır; sayfa yenilense de localStorage'dan
-   okunur. Çıkışta silinir (aynı cihazda başka kullanıcı açarsa kullanılmasın). */
-const SIGNED_URL_CACHE_STORAGE_KEY = "gelisim_takip_imzali_url_v1";
+   okunur.
+   Güvenlik: önbellek giriş yapan kullanıcıya bağlıdır (owner). Kullanıcı girişi doğrulanmadan
+   (bindSignedUrlCacheToUser) önbellek hiç kullanılmaz; başka bir kullanıcı girerse, oturum
+   kapanırsa (başka sekmede bile) veya oturumun kullanıcısı değişirse önbellek silinir. */
+const SIGNED_URL_CACHE_STORAGE_KEY = "gelisim_takip_imzali_url_v2";
 const SIGNED_URL_TTL_SEC = 86400;
 const SIGNED_URL_MIN_REMAINING_MS = 2 * 60 * 60 * 1000;
 const SIGNED_URL_CACHE_MAX = 400;
 let signedUrlCache = null;
+let signedUrlCacheOwner = null;
+let signedUrlCacheSaveTimer = null;
+
+// URL'nin gerçek bitişi: Supabase imzalı URL'sindeki token'ın (JWT) exp alanı. Okunamazsa null.
+function signedUrlExpiryMs(url) {
+  try {
+    const token = new URL(url).searchParams.get("token");
+    const part = token && token.split(".")[1];
+    if (!part) return null;
+    const json = JSON.parse(atob(part.replace(/-/g, "+").replace(/_/g, "/").padEnd(Math.ceil(part.length / 4) * 4, "=")));
+    const exp = Number(json?.exp);
+    return Number.isFinite(exp) && exp > 0 ? exp * 1000 : null;
+  } catch (_) {
+    return null;
+  }
+}
+
+function isSignedUrlEntryUsable(entry, now = Date.now()) {
+  if (!entry || typeof entry.url !== "string") return false;
+  const exp = Number(entry.exp);
+  if (!Number.isFinite(exp)) return false;
+  // Saat geri alınmışsa (bitiş, TTL'den daha uzak görünüyorsa) güvenme.
+  if (exp - now > SIGNED_URL_TTL_SEC * 1000 + 5 * 60 * 1000) return false;
+  return exp - now > SIGNED_URL_MIN_REMAINING_MS;
+}
 
 function loadSignedUrlCache() {
   if (signedUrlCache) return signedUrlCache;
   signedUrlCache = new Map();
+  if (!signedUrlCacheOwner) return signedUrlCache;
   try {
-    const raw = JSON.parse(localStorage.getItem(SIGNED_URL_CACHE_STORAGE_KEY) || "{}");
+    const raw = JSON.parse(localStorage.getItem(SIGNED_URL_CACHE_STORAGE_KEY) || "null");
+    if (!raw || raw.owner !== signedUrlCacheOwner) return signedUrlCache;
     const now = Date.now();
-    for (const [k, v] of Object.entries(raw || {})) {
-      if (v && typeof v.url === "string" && Number(v.exp) - now > SIGNED_URL_MIN_REMAINING_MS) {
-        signedUrlCache.set(k, { url: v.url, exp: Number(v.exp) });
-      }
+    for (const [k, v] of Object.entries(raw.items || {})) {
+      if (isSignedUrlEntryUsable(v, now)) signedUrlCache.set(k, { url: v.url, exp: Number(v.exp) });
     }
   } catch (_) {}
   return signedUrlCache;
 }
 
 function saveSignedUrlCache() {
-  if (!signedUrlCache) return;
+  if (signedUrlCacheSaveTimer) { clearTimeout(signedUrlCacheSaveTimer); signedUrlCacheSaveTimer = null; }
+  if (!signedUrlCache || !signedUrlCacheOwner) return;
   try {
     while (signedUrlCache.size > SIGNED_URL_CACHE_MAX) {
       signedUrlCache.delete(signedUrlCache.keys().next().value);
     }
-    localStorage.setItem(SIGNED_URL_CACHE_STORAGE_KEY, JSON.stringify(Object.fromEntries(signedUrlCache)));
+    localStorage.setItem(SIGNED_URL_CACHE_STORAGE_KEY, JSON.stringify({
+      owner: signedUrlCacheOwner,
+      items: Object.fromEntries(signedUrlCache)
+    }));
   } catch (_) {}
 }
 
+// Bir listede onlarca dosya için URL alınırken her seferinde localStorage'a yazılmasın: tek seferde yazılır.
+function scheduleSignedUrlCacheSave() {
+  if (signedUrlCacheSaveTimer) return;
+  signedUrlCacheSaveTimer = setTimeout(saveSignedUrlCache, 400);
+}
+
 function getCachedSignedUrl(cleanPath) {
+  if (!signedUrlCacheOwner) return null;
   const cache = loadSignedUrlCache();
   const hit = cache.get(cleanPath);
   if (!hit) return null;
-  if (hit.exp - Date.now() > SIGNED_URL_MIN_REMAINING_MS) return hit.url;
   cache.delete(cleanPath);
-  return null;
+  if (!isSignedUrlEntryUsable(hit)) { scheduleSignedUrlCacheSave(); return null; }
+  cache.set(cleanPath, hit); // sık kullanılan en sona: en son o atılır
+  return hit.url;
 }
 
 function rememberSignedUrl(cleanPath, url) {
+  if (!signedUrlCacheOwner) return;
   const cache = loadSignedUrlCache();
   cache.delete(cleanPath);
-  cache.set(cleanPath, { url, exp: Date.now() + SIGNED_URL_TTL_SEC * 1000 });
-  saveSignedUrlCache();
+  cache.set(cleanPath, { url, exp: signedUrlExpiryMs(url) || Date.now() + SIGNED_URL_TTL_SEC * 1000 });
+  scheduleSignedUrlCacheSave();
 }
 
 function clearSignedUrlCache() {
+  if (signedUrlCacheSaveTimer) { clearTimeout(signedUrlCacheSaveTimer); signedUrlCacheSaveTimer = null; }
   signedUrlCache = new Map();
+  signedUrlCacheOwner = null;
   try { localStorage.removeItem(SIGNED_URL_CACHE_STORAGE_KEY); } catch (_) {}
 }
+
+// Giriş doğrulandıktan sonra çağrılır: önbellek yalnızca bu kullanıcı için kullanılır.
+function bindSignedUrlCacheToUser(uid) {
+  const id = uid ? String(uid) : null;
+  if (signedUrlCacheOwner === id) return;
+  let storedOwner = null;
+  try { storedOwner = JSON.parse(localStorage.getItem(SIGNED_URL_CACHE_STORAGE_KEY) || "null")?.owner || null; } catch (_) {}
+  if (!id || (storedOwner && storedOwner !== id)) clearSignedUrlCache();
+  signedUrlCache = null;
+  signedUrlCacheOwner = id;
+}
+
+// Oturum kapanırsa (başka sekmede veya token yenilenemediği için) ya da kullanıcı değişirse önbelleği sil.
+try {
+  db.auth.onAuthStateChange((event, session) => {
+    const uid = session?.user?.id ? String(session.user.id) : null;
+    if (event === "SIGNED_OUT" || (signedUrlCacheOwner && uid && uid !== signedUrlCacheOwner)) {
+      clearSignedUrlCache();
+    }
+  });
+} catch (_) {}
 
 async function resolveAccessibleFileUrl(path) {
   if (!path) return null;
@@ -10948,6 +11014,17 @@ async function resolveAccessibleFileUrl(path) {
 }
 
  
+// preload="none" videoda ilk kare yoktur: boş siyah kutu bozuk dosya sanılmasın diye
+// (indirme yapmayan) gömülü bir "oynat" görseli gösterilir.
+const VIDEO_TAP_POSTER = "data:image/svg+xml," + encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="320" height="180" viewBox="0 0 320 180">' +
+  '<rect width="320" height="180" fill="#1f2937"/>' +
+  '<circle cx="160" cy="78" r="34" fill="#ffffff" fill-opacity="0.92"/>' +
+  '<path d="M150 60 L150 96 L180 78 Z" fill="#15803d"/>' +
+  '<text x="160" y="146" font-family="sans-serif" font-size="16" fill="#ffffff" text-anchor="middle">Videoyu oynatmak için dokunun</text>' +
+  '</svg>'
+);
+
 // Görseller listede otomatik indirilmez (egress tasarrufu); butona basınca gösterilir.
 function showLazyImage(btn) {
   const src = btn?.getAttribute("data-img-src");
@@ -11025,7 +11102,7 @@ for (const att of list) {
     parts.push(
       `<div class="media-player-card">` +
         `<div><a href="${escapeHTML(url)}" target="_blank" rel="noopener noreferrer">🎬 <b>Videoyu Aç</b></a></div>` +
-        `<video controls preload="none" playsinline style="max-width:100%;max-height:240px;border-radius:10px;margin-top:6px;" src="${escapeHTML(url)}"></video>` +
+        `<video controls preload="none" playsinline poster="${VIDEO_TAP_POSTER}" style="max-width:100%;max-height:240px;border-radius:10px;margin-top:6px;" src="${escapeHTML(url)}"></video>` +
       `</div>`
     );
   } else {
@@ -11252,11 +11329,22 @@ await refreshTeacherHomeworkListsIfVisible();
  
 // Supabase egress tasarrufu: sınıf seçiliyken ödev/gönderim satırları sunucuda o sınıfın
 // öğrencilerine göre süzülür (önceden tüm okul çekilip tarayıcıda süzülüyordu).
-// Sıra, tek sorgudaki gibidir: orderCol (asc/desc), eşitlikte id artan.
+// Sıra, tek sorgudaki gibidir (Postgres): orderCol artan/azalan (NULL'lar artanda sonda,
+// azalanda başta), eşitlikte id artan. Okuma hatasında null döner (boş liste sanılmasın).
 function compareIdLike(a, b) {
   const na = Number(a), nb = Number(b);
   if (Number.isFinite(na) && Number.isFinite(nb)) return na - nb;
-  return String(a ?? "").localeCompare(String(b ?? ""));
+  const sa = String(a ?? ""), sb = String(b ?? "");
+  return sa < sb ? -1 : (sa > sb ? 1 : 0);
+}
+
+function compareLikePostgres(va, vb, ascending) {
+  if (va === vb) return 0;
+  if (va == null) return ascending ? 1 : -1;
+  if (vb == null) return ascending ? -1 : 1;
+  const sa = String(va), sb = String(vb);
+  const c = sa < sb ? -1 : (sa > sb ? 1 : 0);
+  return ascending ? c : -c;
 }
 
 async function fetchTeacherHomeworkRows(table, columns, orderCol, ascending) {
@@ -11274,18 +11362,18 @@ async function fetchTeacherHomeworkRows(table, columns, orderCol, ascending) {
     .select(columns)
     .in("student_id", chunk)
     .order("id", { ascending: true }));
-  const rows = (res.rows || []).slice();
-  rows.sort((a, b) => {
-    const va = a[orderCol], vb = b[orderCol];
-    if (va !== vb) {
-      if (va == null) return 1;
-      if (vb == null) return -1;
-      const c = String(va).localeCompare(String(vb));
-      if (c) return ascending ? c : -c;
-    }
-    return compareIdLike(a.id, b.id);
-  });
+  if (res.errorMsg || !Array.isArray(res.rows)) return null;
+  const rows = res.rows.slice();
+  rows.sort((a, b) => compareLikePostgres(a[orderCol], b[orderCol], ascending) || compareIdLike(a.id, b.id));
   return rows;
+}
+
+function renderTeacherHomeworkLoadError(sections) {
+  sections.forEach((el, i) => {
+    el.innerHTML = i === 0
+      ? `<p style="margin:0;color:#b45309;font-weight:600;">⚠️ Ödevler şu anda yüklenemedi. Bağlantınızı kontrol edip sayfayı yenileyin.</p>`
+      : "";
+  });
 }
 
 // Ödev listeleri yalnızca "Ödevler" sayfası açıkken yenilenir; sayfa açılınca zaten baştan yüklenir.
@@ -11316,6 +11404,10 @@ const [hwRows, subRows, weeklyLinked] = await Promise.all([
   fetchTeacherHomeworkRows("homework_submissions", "id, homework_id, student_id, answer_text, file_path, file_name, file_type, submitted_at, status, teacher_note, teacher_points", "submitted_at", false),
   fetchWeeklyLinkedHomeworkIds()
 ]);
+if (!hwRows || !subRows) {
+  renderTeacherHomeworkLoadError([secTodo, secRevise, secPending, secDone]);
+  return;
+}
 
 const homeworks = hwRows.filter(h =>
   seciliSinifId === "ALL" ? true : idSet.has(String(h.student_id))
@@ -11420,6 +11512,8 @@ const [subRows, hwRows] = await Promise.all([
   fetchTeacherHomeworkRows("homework_submissions", "id, homework_id, student_id, answer_text, file_path, file_name, file_type, submitted_at, status, teacher_note, teacher_points", "submitted_at", false),
   fetchTeacherHomeworkRows("homeworks", "id, student_id, title, assigned_at, due_date", "assigned_at", true)
 ]);
+// Hata mesajını loadHomeworks zaten gösterir; burada bölümlere bir şey eklenmez.
+if (!subRows || !hwRows) return;
  
 const subs = subRows.filter(s =>
   seciliSinifId === "ALL" ? true : idSet.has(String(s.student_id))
@@ -13242,6 +13336,7 @@ if (data?.session?.user) {
   } else if (isTeacherAccount(role, uid)) {
     aktifOgretmenUserId = uid;
     aktifRol = roleForTeacherSession(role, uid);
+    bindSignedUrlCacheToUser(uid);
     document.getElementById("login").style.display = "none";
     document.getElementById("app").style.display = "block";
     applyAdminVisibility();
@@ -13264,6 +13359,7 @@ if (data?.session?.user) {
     } else if (ogr) {
       aktifOgrenciId = ogr.id;
       aktifOgrenciProfili = ogr;
+      bindSignedUrlCacheToUser(uid);
       document.getElementById("login").style.display = "none";
       document.getElementById("ogrenciPaneli").style.display = "block";
       document.getElementById("ogrenciAdi").textContent = "Hoş geldin, " + ogr.full_name + "!";
