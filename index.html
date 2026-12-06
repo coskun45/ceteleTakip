@@ -1400,6 +1400,20 @@ table.ezber-matrix-table thead td {
   margin-top: 6px;
 }
  
+.media-lazy-img-btn {
+  width: auto;
+  margin: 6px 0 0;
+  padding: 8px 12px;
+  min-height: 40px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: #fff;
+  color: inherit;
+  font-weight: 600;
+  font-size: 13.5px;
+  box-shadow: none;
+}
+ 
 .attachment-preview-img {
   display: block;
   max-width: 100%;
@@ -8071,12 +8085,14 @@ const role = await getUserRoleFromDB(data.user.id);
 const isTeacher = isTeacherAccount(role, data.user.id);
 
 if (!isTeacher && role === ROLE_LOOKUP_FAILED) {
+  clearSignedUrlCache();
   await db.auth.signOut();
   messageEl.textContent = "Hesap bilgileri alınamadı (bağlantı sorunu). Lütfen biraz sonra tekrar deneyin.";
   return;
 }
 
 if (!isTeacher) {
+  clearSignedUrlCache();
   await db.auth.signOut();
   messageEl.textContent = role === "student"
     ? "Bu hesap öğrenci hesabına ait. Lütfen 'Öğrenci Girişi' seçin."
@@ -8131,6 +8147,7 @@ const { data: ogr, error: ogrError } = await db
   .maybeSingle();
  
 if (role === "teacher" || role === "admin" || !ogr || ogrError) {
+  clearSignedUrlCache();
   await db.auth.signOut();
   messageEl.textContent = "Bu hesap öğretmen hesabına ait veya öğrenci kaydı bulunamadı. Herkes kendi hesabıyla giriş yapmalıdır.";
   return;
@@ -8191,6 +8208,7 @@ seciliSinifId = "ALL";
 seciliOgrenciKartId = null;
 aktifKartAltBolum = null;
 setHeaderNotificationCount(0);
+clearSignedUrlCache();
 await db.auth.signOut();
 setLoggedInChrome(false);
 try { history.replaceState(null, "", location.pathname + location.search); } catch (_) {}
@@ -10846,16 +10864,76 @@ return {
  
 // Geçici bir hata (ağ vb.) nedeniyle imzalı URL'si alınamayan dosya yolları (yetki hatası değil).
 const geciciDosyaHatalari = new Set();
+
+/* İmzalı URL önbelleği (Supabase egress tasarrufu): aynı dosya için her ekranda yeni URL
+   üretilirse adres değişir ve tarayıcı dosyayı her seferinde baştan indirir. URL süresi
+   dolmaya yaklaşana kadar aynı adres yeniden kullanılır; sayfa yenilense de localStorage'dan
+   okunur. Çıkışta silinir (aynı cihazda başka kullanıcı açarsa kullanılmasın). */
+const SIGNED_URL_CACHE_STORAGE_KEY = "gelisim_takip_imzali_url_v1";
+const SIGNED_URL_TTL_SEC = 86400;
+const SIGNED_URL_MIN_REMAINING_MS = 2 * 60 * 60 * 1000;
+const SIGNED_URL_CACHE_MAX = 400;
+let signedUrlCache = null;
+
+function loadSignedUrlCache() {
+  if (signedUrlCache) return signedUrlCache;
+  signedUrlCache = new Map();
+  try {
+    const raw = JSON.parse(localStorage.getItem(SIGNED_URL_CACHE_STORAGE_KEY) || "{}");
+    const now = Date.now();
+    for (const [k, v] of Object.entries(raw || {})) {
+      if (v && typeof v.url === "string" && Number(v.exp) - now > SIGNED_URL_MIN_REMAINING_MS) {
+        signedUrlCache.set(k, { url: v.url, exp: Number(v.exp) });
+      }
+    }
+  } catch (_) {}
+  return signedUrlCache;
+}
+
+function saveSignedUrlCache() {
+  if (!signedUrlCache) return;
+  try {
+    while (signedUrlCache.size > SIGNED_URL_CACHE_MAX) {
+      signedUrlCache.delete(signedUrlCache.keys().next().value);
+    }
+    localStorage.setItem(SIGNED_URL_CACHE_STORAGE_KEY, JSON.stringify(Object.fromEntries(signedUrlCache)));
+  } catch (_) {}
+}
+
+function getCachedSignedUrl(cleanPath) {
+  const cache = loadSignedUrlCache();
+  const hit = cache.get(cleanPath);
+  if (!hit) return null;
+  if (hit.exp - Date.now() > SIGNED_URL_MIN_REMAINING_MS) return hit.url;
+  cache.delete(cleanPath);
+  return null;
+}
+
+function rememberSignedUrl(cleanPath, url) {
+  const cache = loadSignedUrlCache();
+  cache.delete(cleanPath);
+  cache.set(cleanPath, { url, exp: Date.now() + SIGNED_URL_TTL_SEC * 1000 });
+  saveSignedUrlCache();
+}
+
+function clearSignedUrlCache() {
+  signedUrlCache = new Map();
+  try { localStorage.removeItem(SIGNED_URL_CACHE_STORAGE_KEY); } catch (_) {}
+}
+
 async function resolveAccessibleFileUrl(path) {
   if (!path) return null;
   if (/^https?:\/\//i.test(path)) return path;
 
   const cleanPath = String(path).replace(/^\/+/, "");
+  const cached = getCachedSignedUrl(cleanPath);
+  if (cached) return cached;
 
   try {
-    const { data, error } = await db.storage.from(STORAGE_BUCKET).createSignedUrl(cleanPath, 86400);
+    const { data, error } = await db.storage.from(STORAGE_BUCKET).createSignedUrl(cleanPath, SIGNED_URL_TTL_SEC);
     if (!error && data?.signedUrl) {
       geciciDosyaHatalari.delete(cleanPath);
+      rememberSignedUrl(cleanPath, data.signedUrl);
       return data.signedUrl;
     }
     // Yetki yok / dosya yok: ek hiç gösterilmez. Diğer hatalar (ağ vb.) için yer tutucu gösterilir.
@@ -10871,6 +10949,17 @@ async function resolveAccessibleFileUrl(path) {
 }
 
  
+// Görseller listede otomatik indirilmez (egress tasarrufu); butona basınca gösterilir.
+function showLazyImage(btn) {
+  const src = btn?.getAttribute("data-img-src");
+  if (!src) return;
+  const img = document.createElement("img");
+  img.src = src;
+  img.alt = "Görsel Materyal";
+  img.className = "attachment-preview-img";
+  btn.replaceWith(img);
+}
+
 async function renderAttachmentsHTML(primaryFile, extraAttachments = []) {
 const list = [];
 if (primaryFile && primaryFile.path) {
@@ -10919,7 +11008,7 @@ for (const att of list) {
     parts.push(
       `<div class="media-player-card">` +
         `<div><small>🎙️ <b>Ses Kaydı ${audioIdx > 1 ? "#" + audioIdx : ""}</b></small></div>` +
-        `<audio controls preload="metadata" playsinline>` +
+        `<audio controls preload="none" playsinline>` +
           `<source src="${escapeHTML(url)}" type="${escapeHTML(safeAudioType)}">` +
           `<source src="${escapeHTML(url)}">` +
         `</audio>` +
@@ -10930,14 +11019,14 @@ for (const att of list) {
     parts.push(
       `<div class="media-player-card">` +
         `<a href="${escapeHTML(url)}" target="_blank" rel="noopener noreferrer">🖼️ <b>Görseli Aç</b></a>` +
-        `<img src="${escapeHTML(url)}" alt="Görsel Materyal" class="attachment-preview-img" loading="lazy">` +
+        `<div><button type="button" class="media-lazy-img-btn" data-img-src="${escapeHTML(url)}" onclick="showLazyImage(this)">🖼️ Görseli göster</button></div>` +
       `</div>`
     );
   } else if (isVideo) {
     parts.push(
       `<div class="media-player-card">` +
         `<div><a href="${escapeHTML(url)}" target="_blank" rel="noopener noreferrer">🎬 <b>Videoyu Aç</b></a></div>` +
-        `<video controls preload="metadata" playsinline style="max-width:100%;max-height:240px;border-radius:10px;margin-top:6px;" src="${escapeHTML(url)}"></video>` +
+        `<video controls preload="none" playsinline style="max-width:100%;max-height:240px;border-radius:10px;margin-top:6px;" src="${escapeHTML(url)}"></video>` +
       `</div>`
     );
   } else {
@@ -13102,6 +13191,7 @@ if (data?.session?.user) {
       '<a href="#" onclick="location.reload();return false;">Tekrar dene</a>';
   } else if (role === ROLE_INACTIVE) {
     // Erişimi yönetici tarafından kapatılmış öğretmen: kayıtlı oturumu kapat, girişteki mesajı göster.
+    clearSignedUrlCache();
     await db.auth.signOut();
     document.getElementById("login").style.display = "block";
     document.getElementById("message").textContent = INACTIVE_TEACHER_MESSAGE;
@@ -13153,6 +13243,7 @@ if (data?.session?.user) {
       openStudentInitialPage();
     } else {
       // Ne öğretmen ne öğrenci: oturumu kapat ve giriş ekranını göster (boş ekranda kalmasın).
+      clearSignedUrlCache();
       await db.auth.signOut();
       document.getElementById("login").style.display = "block";
       document.getElementById("message").textContent = "Bu hesaba bir rol tanımlanmamış. Lütfen öğretmeninizle iletişime geçin.";

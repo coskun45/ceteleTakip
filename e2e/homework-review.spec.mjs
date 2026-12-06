@@ -46,6 +46,8 @@ test.describe("teacher reviews a homework with photos, video and a note", () => 
     await list.getByRole("button", { name: /Fatiha ezberi/ }).first().click();
     await expect(list).toContainText("Son ayeti tekrar et");
     await expect(list).toContainText("Ayşe Öğretmen");
+    await expect(list.locator("img.attachment-preview-img")).toHaveCount(0);
+    await list.getByRole("button", { name: /Görseli göster/ }).click();
     await expect(list.locator("img.attachment-preview-img")).toHaveCount(1);
     await expect(list.locator("video[playsinline]")).toHaveCount(1);
     expect(page.appErrors).toEqual([]);

@@ -146,7 +146,7 @@ describe("teacher review composer", () => {
     details.dispatchEvent(new app.window.Event("toggle"));
     await app.flush();
     expect(signed().length).toBe(1);
-    expect(details.querySelector("img.attachment-preview-img")).not.toBeNull();
+    expect(details.querySelector("button.media-lazy-img-btn")).not.toBeNull();
   });
 
   it("review history is read in chunks (many submissions → no oversized URL), paged, newest first", async () => {
@@ -267,7 +267,14 @@ describe("student sees the teacher's review", () => {
     expect(box.textContent).toContain("Son ayeti tekrar et");
     expect(box.textContent).toContain("Ayşe Öğretmen");
     expect(box.textContent).toContain("Düzeltilecek");
+    // görsel otomatik indirilmez: butona basınca gösterilir
+    expect(box.querySelector("img.attachment-preview-img")).toBeNull();
+    const imgBtn = box.querySelector("button.media-lazy-img-btn");
+    expect(imgBtn.getAttribute("data-img-src")).toBe("https://fake.storage/signed/s/stu-ali/odev_degerlendirme/r1/foto_1.jpg");
+    imgBtn.click();
     expect(box.querySelector("img.attachment-preview-img").getAttribute("src")).toBe("https://fake.storage/signed/s/stu-ali/odev_degerlendirme/r1/foto_1.jpg");
+    expect(box.querySelector("audio").getAttribute("preload")).toBe("none");
+    expect(box.querySelector("video").getAttribute("preload")).toBe("none");
     expect(box.querySelector("audio source").getAttribute("src")).toContain("signed/s/stu-ali/odev_degerlendirme/r1/ses_1.m4a");
     expect(box.querySelector("video").getAttribute("src")).toContain("signed/s/stu-ali/odev_degerlendirme/r1/video_1.mp4");
     expect(box.querySelector("video").hasAttribute("playsinline")).toBe(true);
