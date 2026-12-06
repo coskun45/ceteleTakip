@@ -183,6 +183,7 @@
           type: "query",
           table: this.tableName,
           op: this.op,
+          cols: this.cols,
           payload: clone(this.payload),
           options: clone(this.options),
           filters: this.filters.map(f => f.desc)

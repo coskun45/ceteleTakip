@@ -5637,8 +5637,7 @@ await Promise.all([
   refreshVisibleWeeklyHistory(),
   loadTeacherLessonSessions(),
   loadTeacherMemorization(),
-  loadHomeworks(),
-  loadSubmissions(),
+  refreshTeacherHomeworkListsIfVisible(),
   loadTeacherNotesList(),
   loadTeacherDashboardSummary(true),
   refreshWeeklyHomeworksIfVisible()
@@ -11237,8 +11236,7 @@ async function addHomework() {
 
   alert(`✅ Ödev ${targetStudents.length} öğrenciye gönderildi!`);
   triggerDeviceNotification("Yeni Ödev Verildi", `${title} (${targetStudents.length} öğrenci)`);
-  await loadHomeworks();
-  await loadSubmissions();
+  await refreshTeacherHomeworkListsIfVisible();
 }
 
  
@@ -11249,10 +11247,59 @@ if (error) {
   alert("Ödev silinemedi: " + error.message);
   return;
 }
-await loadHomeworks();
-await loadSubmissions();
+await refreshTeacherHomeworkListsIfVisible();
 }
  
+// Supabase egress tasarrufu: sınıf seçiliyken ödev/gönderim satırları sunucuda o sınıfın
+// öğrencilerine göre süzülür (önceden tüm okul çekilip tarayıcıda süzülüyordu).
+// Sıra, tek sorgudaki gibidir: orderCol (asc/desc), eşitlikte id artan.
+function compareIdLike(a, b) {
+  const na = Number(a), nb = Number(b);
+  if (Number.isFinite(na) && Number.isFinite(nb)) return na - nb;
+  return String(a ?? "").localeCompare(String(b ?? ""));
+}
+
+async function fetchTeacherHomeworkRows(table, columns, orderCol, ascending) {
+  if (!seciliSinifId || seciliSinifId === "ALL") {
+    const res = await safeQuery(
+      () => db.from(table).select(columns).order(orderCol, { ascending }).order("id", { ascending: true }),
+      () => ({ value: { data: [] } })
+    );
+    return res.value?.data || [];
+  }
+  const ids = uniqueStudentIds(getScopeStudentPool().map(s => s.id));
+  if (!ids.length) return [];
+  const res = await fetchRowsForStudents(ids, chunk => db
+    .from(table)
+    .select(columns)
+    .in("student_id", chunk)
+    .order("id", { ascending: true }));
+  const rows = (res.rows || []).slice();
+  rows.sort((a, b) => {
+    const va = a[orderCol], vb = b[orderCol];
+    if (va !== vb) {
+      if (va == null) return 1;
+      if (vb == null) return -1;
+      const c = String(va).localeCompare(String(vb));
+      if (c) return ascending ? c : -c;
+    }
+    return compareIdLike(a.id, b.id);
+  });
+  return rows;
+}
+
+// Ödev listeleri yalnızca "Ödevler" sayfası açıkken yenilenir; sayfa açılınca zaten baştan yüklenir.
+function isTeacherHomeworkPageVisible() {
+  const el = document.getElementById("odevlerBolumu");
+  return !!el && el.style.display !== "none";
+}
+
+async function refreshTeacherHomeworkListsIfVisible() {
+  if (!isTeacherHomeworkPageVisible()) return;
+  await loadHomeworks();
+  await loadSubmissions();
+}
+
 async function loadHomeworks() {
 const secTodo = document.getElementById("teacherMenuHomeworkTodoSection");
 const secRevise = document.getElementById("teacherMenuHomeworkReviseSection");
@@ -11264,16 +11311,16 @@ const pool = getScopeStudentPool();
 const nameMap = new Map(pool.map(s => [s.id, s.full_name]));
 const idSet = new Set(pool.map(s => String(s.id)));
  
-const [hwRes, subRes, weeklyLinked] = await Promise.all([
-  safeQuery(() => db.from("homeworks").select("id, student_id, title, description, file_path, file_name, assigned_at, due_date").order("assigned_at", { ascending: true }).order("id", { ascending: true }), () => ({ value: { data: [] } })),
-  safeQuery(() => db.from("homework_submissions").select("id, homework_id, student_id, answer_text, file_path, file_name, file_type, submitted_at, status, teacher_note, teacher_points").order("submitted_at", { ascending: false }), () => ({ value: { data: [] } })),
+const [hwRows, subRows, weeklyLinked] = await Promise.all([
+  fetchTeacherHomeworkRows("homeworks", "id, student_id, title, description, file_path, file_name, assigned_at, due_date", "assigned_at", true),
+  fetchTeacherHomeworkRows("homework_submissions", "id, homework_id, student_id, answer_text, file_path, file_name, file_type, submitted_at, status, teacher_note, teacher_points", "submitted_at", false),
   fetchWeeklyLinkedHomeworkIds()
 ]);
 
-const homeworks = (hwRes.value?.data || []).filter(h =>
+const homeworks = hwRows.filter(h =>
   seciliSinifId === "ALL" ? true : idSet.has(String(h.student_id))
 );
-const submissions = (subRes.value?.data || []).filter(s =>
+const submissions = subRows.filter(s =>
   seciliSinifId === "ALL" ? true : idSet.has(String(s.student_id))
 );
  
@@ -11369,15 +11416,15 @@ const pool = getScopeStudentPool();
 const nameMap = new Map(pool.map(s => [s.id, s.full_name]));
 const idSet = new Set(pool.map(s => String(s.id)));
  
-const [subRes, hwRes] = await Promise.all([
-  safeQuery(() => db.from("homework_submissions").select("id, homework_id, student_id, answer_text, file_path, file_name, file_type, submitted_at, status, teacher_note, teacher_points").order("submitted_at", { ascending: false }), () => ({ value: { data: [] } })),
-  safeQuery(() => db.from("homeworks").select("id, student_id, title, assigned_at, due_date").order("assigned_at", { ascending: true }).order("id", { ascending: true }), () => ({ value: { data: [] } }))
+const [subRows, hwRows] = await Promise.all([
+  fetchTeacherHomeworkRows("homework_submissions", "id, homework_id, student_id, answer_text, file_path, file_name, file_type, submitted_at, status, teacher_note, teacher_points", "submitted_at", false),
+  fetchTeacherHomeworkRows("homeworks", "id, student_id, title, assigned_at, due_date", "assigned_at", true)
 ]);
  
-const subs = (subRes.value?.data || []).filter(s =>
+const subs = subRows.filter(s =>
   seciliSinifId === "ALL" ? true : idSet.has(String(s.student_id))
 );
-const homeworks = hwRes.value?.data || [];
+const homeworks = hwRows;
 const hwMap = new Map(homeworks.map(h => [String(h.id), h]));
  
 const perStudentHwSeq = new Map();
@@ -11550,8 +11597,7 @@ return { points, noteText };
 }
 
 async function afterHomeworkReviewSaved() {
-await loadHomeworks();
-await loadSubmissions();
+await refreshTeacherHomeworkListsIfVisible();
 await loadTeacherDashboardSummary(true);
 }
 
@@ -11622,8 +11668,7 @@ if (audiosLinked) {
   await removeUploadedFiles(uploadedAudios);
   showToast("⚠️ Ödev onaylandı ama ses kayıtları bağlanamadı. Kayıtlar duruyor, tekrar deneyin.");
 }
-await loadHomeworks();
-await loadSubmissions();
+await refreshTeacherHomeworkListsIfVisible();
 await loadTeacherDashboardSummary(true);
 }
  
@@ -11686,8 +11731,7 @@ if (audiosLinked) {
   await removeUploadedFiles(uploadedAudios);
   showToast("⚠️ Ödev geri gönderildi ama ses kayıtları bağlanamadı. Kayıtlar duruyor, tekrar deneyin.");
 }
-await loadHomeworks();
-await loadSubmissions();
+await refreshTeacherHomeworkListsIfVisible();
 await loadTeacherDashboardSummary(true);
 }
  
